@@ -118,6 +118,25 @@ if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_ker
     fi
 fi
 run=("${sandbox[@]}" "$ninja" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
+if [[ ! -x $work/tools/create_minidebuginfo ]]; then
+    # Ninja lists the MiniDebugInfo tool even for strip rules that never invoke it.
+    # The empty dependency can be read, but cannot serve as an executable.
+    touch -- "$work/tools/create_minidebuginfo"
+    intermediate="$build/soong/.intermediates"
+    minidebug="$intermediate/art/tools/create_minidebuginfo/create_minidebuginfo/linux_glibc_x86_64/create_minidebuginfo"
+    libcxx="$intermediate/prebuilts/clang/host/linux-x86/libc++/linux_glibc_x86_64_shared/libc++.so"
+    "${run[@]}" -j"${BUILD_JOBS:-8}" "$minidebug" "$libcxx" >&2
+    mkdir -p "$work/tools/art-host"
+    "${sandbox[@]}" /bin/cp -- "$minidebug" "$libcxx" /mnt/work/tools/art-host/
+    cat > "$work/tools/create_minidebuginfo" <<'MINIDEBUG'
+#!/bin/sh
+set -eu
+tool_dir=${0%/*}/art-host
+export LD_LIBRARY_PATH="$tool_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$tool_dir/create_minidebuginfo" "$@"
+MINIDEBUG
+    chmod 0755 -- "$work/tools/create_minidebuginfo"
+fi
     "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
      /external\/chromium-webview\/prebuilt\/x86_64\/webview\.apk/ { webview++ }
      /external\/aac\/|libFraunhofer(AAC|XHEAACEnc)|libaac_ffi/ { fdk++ }

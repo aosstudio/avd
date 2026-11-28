@@ -1,0 +1,69 @@
+{
+  "build/blueprint": {
+    "sha256": "f94a47f9cd96ef06d2ebf0d9108404409f5e5cc4758f445f81ce0d112cdd6589",
+    "tree": "35fcb3452b518ad89da2fb5f6d15aaa393f16280"
+  },
+  "build/make": {
+    "sha256": "bed314e1785c2770e948f23186db0776dface0fd05967abeb20ef42200b82e58"
+  },
+  "build/release": {
+    "sha256": "f7dc7e9f8794306e35b43d34f8df79420cb87409d33ec0f4da496eb4a2d85600",
+    "tree": "aa508d3c80985fd3eb96e5c0b1adaa3eb72a7c1a"
+  },
+  "build/soong": {
+    "sha256": "f8657af767772f7c4148a13cb8b830776fd20d71b9a44a1e6b6d0712dc936629"
+  },
+  "device/generic/goldfish": {
+    "sha256": "0169887c665115ce0893a17ea21aba702e1e94cf0efedfe0d4cb50bad802432f"
+  },
+  "external/golang-protobuf": {
+    "sha256": "0d388112a02e2ed877b2166f4f308aa371f062070d8bab35c670a962d529c834",
+    "tree": "7491db0593370a208c0222ca1913cf9e7b0e97bf"
+  },
+  "external/jarjar": {
+    "sha256": "76cd6f9772a8e2a646032122e7fe5aa6440421d57e98edac7c003eef75fc81d0",
+    "tree": "47b51fbc9aa73ad6bd07b3e2a8f21876dc2a5930"
+  },
+  "external/one-true-awk": {
+    "sha256": "c41878bf63c2f3596102f9871ffa2cd47a65e47f5d77845a5da1a1ba8c3872f4",
+    "tree": "d0f6e7ce509cc9b098576c0623dee81efc98aa0c"
+  },
+  "external/pogreb": {
+    "sha256": "cbeeebd9dd4121be7082b268dc68c71ba09cebd474ba2fac434a6e93647bbd28",
+    "tree": "eec42ccf19d36dfbc5fa5e8401fa3f7ee8f472ab"
+  },
+  "external/rust/android-crates-io/crates/aho-corasick": {
+    "sha256": "c1a00cabc3d2ad316a85f55c3c0bfe7606b687a1cb3415d5997885ad2b87a10e",
+    "tree": "a2ba3db31f5ff67f1edab569c37480e45bb837ba"
+  },
+  "external/rust/android-crates-io/crates/hashbrown": {
+    "sha256": "24c90bc3f5b9b32bc875bb9b292406c2b1ed78be433710b3a163dcaa2f4134f2",
+    "tree": "0596b50c16fe86bb681a39cc63e8775818fca7b0"
+  },
+  "external/rust/android-crates-io/crates/libc": {
+    "sha256": "3c3935bfae219492f8eb85f5089fd7409dea7951f9a971f37686ebfc1cbda7bb",
+    "tree": "e74103e9adb95bdc9755bc8366d30c455c158602"
+  },
+  "external/rust/android-crates-io/crates/serde": {
+    "sha256": "6a812550c9a682c6730235e30bc521ea6b507ae27e0b94029a384a852f7b7d86",
+    "tree": "a11bdc31306fa25d9e24a0c44f02517ee50ff373"
+  },
+  "external/rust/android-crates-io/crates/thiserror": {
+    "sha256": "5a44685e202f538df9e710fcbc246ae5a0e5bb54aa0fc40a6dcad4ce71599c7a",
+    "tree": "43eec4c1d34a6f19b00786dfd6b556676b6cb7ce"
+  },
+  "external/rust/android-crates-io/crates/tokio": {
+    "sha256": "a0c210d1b0628b39287c6c7bf859e8afa53a0b1478f659518174778908a6eca0",
+    "tree": "33251bcaef042abf537897746be9139a00a6e93b"
+  },
+  "external/starlark-go": {
+    "sha256": "ed6a6ef1a594439bbf5111df114a73978b9ff41480f1c813f3e5512cd8ff943f",
+    "tree": "be42740e449bbf4c4378de09c611a0b8edaa7682"
+  },
+  "frameworks/base": {
+    "sha256": "a57a7233bede76f9487707268ff50025a0e8f721203021ed591c5a52e9bf4fb5"
+  },
+  "vendor/lineage": {
+    "sha256": "62bfe0db32d982715cdc55ab8778bb6d08d1ada9727ce0d9a997425aa9cbe755"
+  }
+}

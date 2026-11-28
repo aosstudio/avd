@@ -6,6 +6,9 @@ on:
       stage:
         required: true
         type: string
+      cache_only:
+        type: boolean
+        default: false
     outputs:
       matrices:
         value: ${{ jobs.stage.outputs.matrices }}
@@ -31,18 +34,18 @@ jobs:
 
       - name: Check the branch draft
         id: cache
-        if: inputs.stage != 'verify'
+        if: inputs.stage != 'verify' && !inputs.cache_only
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py lookup "$STAGE"
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'verify'
+        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'plan' || inputs.stage == 'verify'
         with:
           version: '1.4.0'
 
       - name: Authenticate to the private input registry
-        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'verify'
+        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'plan' || inputs.stage == 'verify'
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: |
@@ -51,16 +54,23 @@ jobs:
             --username "$GITHUB_ACTOR" --password-stdin
           printf 'AVD_GHCR_CONFIG=%s\n' "$config" >> "$GITHUB_ENV"
 
+      - name: Cache locked upstream inputs
+        if: inputs.stage == 'plan'
+        run: |
+          mkdir -p out/split
+          python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
+            --report out/split/input-disk.jsonl -- python scripts/stage.py inputs plan
+
       - name: Install build prerequisites
-        if: steps.cache.outputs.hit == 'false'
+        if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            bison build-essential bubblewrap flex gperf libncurses-dev libssl-dev \
-            libxml2-utils lz4 rsync unzip zip zlib1g-dev zstd
+            bc bison build-essential bubblewrap file flex gperf libncurses-dev libssl-dev \
+            libxml2-utils lz4 rsync unzip xxd zip zlib1g-dev zstd
 
       - name: Build and save the stage output
-        if: steps.cache.outputs.hit == 'false'
+        if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
         env:
           GH_TOKEN: ${{ github.token }}
           AVD_SOURCE_OCI: ${{ vars.AVD_SOURCE_OCI }}
@@ -69,15 +79,17 @@ jobs:
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
 
       - name: Report stage disk measurements
-        if: always() && steps.cache.outputs.hit == 'false'
+        if: always() && (steps.cache.outputs.hit == 'false' || inputs.stage == 'plan')
         run: |
-          if [[ -f out/split/disk.jsonl ]]; then
-            jq -c 'select(.event != "sample")' out/split/disk.jsonl
-          fi
+          for report in out/split/input-disk.jsonl out/split/disk.jsonl; do
+            if [[ -f "$report" ]]; then
+              jq -c 'select(.event != "sample")' "$report"
+            fi
+          done
 
       - name: Set job matrices
         id: matrices
-        if: inputs.stage == 'plan'
+        if: inputs.stage == 'plan' && !inputs.cache_only
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py matrices "$STAGE"
@@ -88,7 +100,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             acl bubblewrap libasound2t64 libgl1 libnss3 libpulse0 libx11-xcb1 libxcb-cursor0 \
-            libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zstd
+            libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zip zstd
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
@@ -97,7 +109,6 @@ jobs:
         if: inputs.stage == 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
-          AVD_SAMPLES_OCI: ${{ vars.AVD_SAMPLES_OCI }}
         run: |
           mkdir -p out/split
           python scripts/measure.py --stage verify --disk out --min-free-gib 8 \

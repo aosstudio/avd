@@ -11,8 +11,10 @@ import sys
 from tempfile import TemporaryDirectory
 from typing import cast
 
+from input_cache import Download, InputCache
 from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
 from release_cache import ReleaseCache
+from source_inputs import checkout, projects
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
@@ -22,6 +24,11 @@ WORK = STATE / "work"
 IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
 ENTRY = "combined-lineage_sdk_phone_x86_64.ninja"
+MINIDEBUG = [
+    "create_minidebuginfo",
+    "art-host/create_minidebuginfo",
+    "art-host/libc++.so",
+]
 
 
 def output(name: str, value: str) -> None:
@@ -38,6 +45,50 @@ def ensure_disk() -> None:
         raise ValueError(f"Use a disk-backed build directory: {STATE}")
     if shutil.disk_usage(STATE).free < 8 * 1024**3:
         raise ValueError("The AVD build needs at least 8 GiB of free space in reserve")
+
+
+def registry_input_cache() -> InputCache:
+    repository = os.environ["GITHUB_REPOSITORY"].lower()
+    return InputCache(
+        f"ghcr.io/{repository}-build-inputs",
+        ["--registry-config", os.environ["AVD_GHCR_CONFIG"]],
+    )
+
+
+def restore_releases(stage: str) -> None:
+    lock = json.loads((ROOT / "locks/inputs.json").read_text())
+    entries = {
+        role: Download(entry["name"], entry["url"], entry["sha256"])
+        for role, entry in lock["releases"].items()
+    }
+    webview = lock["webview"]
+    entries["webview"] = Download(
+        webview["name"], webview["url"], webview["archive_sha256"]
+    )
+    cache = registry_input_cache()
+    inputs = list(entries.values())
+    archive_dir = OUT / "archives"
+    if stage == "seed":
+        cache.seed(inputs, archive_dir)
+    else:
+        roles = ["jdk", "guest-kernel", "webview"]
+        if stage == "verify":
+            roles.extend(
+                [
+                    "emulator",
+                    "platform-tools",
+                    "cmdline-tools",
+                    "sdk-platform",
+                    "build-tools",
+                    "kotlin-compiler",
+                    "sdk-examples",
+                ]
+            )
+        else:
+            roles.extend(["aosp-host-tools", "go"])
+            if stage == "plan":
+                roles.extend(["aosp-host-tools-java", "build-tools"])
+        cache.restore(inputs, [entries[role] for role in roles], archive_dir)
 
 
 def unpack_inputs(kind: str, target: Path) -> None:
@@ -94,16 +145,12 @@ def unpack_inputs(kind: str, target: Path) -> None:
                 raise OSError(f"Could not read {kind} bundle layers")
 
 
-def build_environment() -> dict[str, str]:
+def build_environment(stage: str) -> dict[str, str]:
     """Supply the same prepared source and tool roots as the local builder."""
     prepared = STATE / "prepared"
     unpack_inputs("SOURCE", prepared)
     roots = {
         "SOURCE": "source",
-        "HOST_TOOLS": "host-tools",
-        "HOST_PATH": "host-path",
-        "HOST_FRAMEWORK": "host-framework",
-        "GO": "go",
         "SDK_HISTORY": "sdk-history",
     }
     env = {
@@ -120,7 +167,49 @@ def build_environment() -> dict[str, str]:
         env.pop(variable, None)
     for variable, directory in roots.items():
         env[f"AVD_{variable}"] = str((prepared / directory).resolve(strict=True))
-    subprocess.run(["bash", "scripts/inputs.sh", "build"], env=env, check=True)
+    restore_releases(stage)
+    subprocess.run(
+        ["bash", "scripts/inputs.sh", stage, "--offline"], env=env, check=True
+    )
+    env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
+    selection = projects()
+    boot_paths = {"build/make", "external/one-true-awk"}
+    if stage == "plan":
+        boot_paths.add("external/jarjar")
+    boot_projects = [
+        project for project in selection if str(project.path) in boot_paths
+    ]
+    archive_dir = OUT / "source-archives"
+    registry_input_cache().restore(
+        [project.archive for project in selection],
+        [project.archive for project in boot_projects],
+        archive_dir,
+    )
+    with TemporaryDirectory(dir=STATE) as scratch:
+        bootstrap = Path(scratch) / "source"
+        checkout(boot_projects, archive_dir, bootstrap)
+        host_tools = STATE / "host-tools"
+        host_path = STATE / "host-path"
+        subprocess.run(
+            ["bash", "scripts/build-boot-tools.sh", bootstrap, host_tools, host_path],
+            env=env,
+            check=True,
+        )
+        if stage == "plan":
+            framework = STATE / "host-framework"
+            subprocess.run(
+                [
+                    "bash",
+                    "scripts/build-host-framework.sh",
+                    bootstrap / "external/jarjar",
+                    framework,
+                ],
+                env=env,
+                check=True,
+            )
+            env["AVD_HOST_FRAMEWORK"] = str(framework)
+    env["AVD_HOST_TOOLS"] = str(host_tools)
+    env["AVD_HOST_PATH"] = str(host_path)
     return env
 
 
@@ -156,7 +245,7 @@ def load_plan(directory: Path) -> Plan:
 
 
 def save_plan(destination: Path) -> None:
-    env = build_environment()
+    env = build_environment("plan")
     with (STATE / "graph.dot").open("xb") as dot:
         subprocess.run(
             ["bash", "scripts/build.sh", "graph"], env=env, stdout=dot, check=True
@@ -178,9 +267,11 @@ def save_plan(destination: Path) -> None:
     )
     if configure:
         tar_paths(WORK / "soong-avd-probe", PLAN / "configured.tar.zst", configure)
+    tar_paths(WORK / "tools", PLAN / "minidebug.tar.zst", MINIDEBUG)
     files = [
         "plan.json",
         "selection.json",
+        "minidebug.tar.zst",
         *(
             str(file.relative_to(PLAN))
             for file in sorted((PLAN / "manifests").rglob("*.ninja"))
@@ -260,7 +351,8 @@ def get_plan(cache: ReleaseCache, release: int) -> Plan:
 def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) -> None:
     plan = get_plan(cache, release)
     info = plan["stages"][stage]
-    env = build_environment()
+    env = build_environment("build")
+    tar_paths(STATE / "host-tools", PLAN / "minidebug.tar.zst", MINIDEBUG, extract=True)
     stage_workspace(PLAN, stage, WORK)
     tree = WORK / "soong-avd-probe"
     assets = cache.assets(release)
@@ -293,7 +385,6 @@ def verify(cache: ReleaseCache, release: int) -> None:
     archive = STATE / IMAGE
     cache.fetch(receipt, archive)
     samples = STATE / "samples"
-    unpack_inputs("SAMPLES", samples)
     env = {
         **os.environ,
         "AVD_ARCHIVE": str(archive),
@@ -303,14 +394,19 @@ def verify(cache: ReleaseCache, release: int) -> None:
         "AVD_AAC_PROBE": str(samples / "aac-codec-probe.jar"),
     }
     env.pop("GH_TOKEN", None)
-    subprocess.run(["bash", "scripts/inputs.sh", "verify"], env=env, check=True)
+    restore_releases("verify")
+    subprocess.run(
+        ["bash", "scripts/inputs.sh", "verify", "--offline"], env=env, check=True
+    )
+    subprocess.run(["bash", "scripts/build-samples.sh", samples], env=env, check=True)
     subprocess.run(["bash", "scripts/verify.sh"], env=env, check=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("lookup", "build", "matrices", "verify", "workspace")
+        "command",
+        choices=("lookup", "build", "matrices", "verify", "workspace", "inputs"),
     )
     parser.add_argument("stage")
     parser.add_argument("--directory", type=Path)
@@ -323,6 +419,14 @@ def main() -> None:
         stage_workspace(args.directory, args.stage, args.work)
         return
     ensure_disk()
+    if args.command == "inputs":
+        if args.stage != "plan":
+            parser.error("Only plan populates the input cache")
+        restore_releases("seed")
+        registry_input_cache().seed(
+            [project.archive for project in projects()], OUT / "source-archives"
+        )
+        return
     cache = ReleaseCache(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"])
     if args.command == "lookup":
         release = cache.find()

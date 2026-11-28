@@ -36,6 +36,36 @@
       "name": "aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz",
       "sha256": "8abfdce2075b055707f14a1e41d70af10d14d4656936f1416ef70f8f4f3b3579",
       "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz"
+    },
+    "aosp-host-tools-java": {
+      "name": "aosstudio-aosp-host-tools-java-17.0.0_r1-linux-x86_64.tar.gz",
+      "sha256": "9e446919fc1efdf347cf8052308cb11fea0781d8bcf5c7c94fbe84aa6ce2adf4",
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-java-17.0.0_r1-linux-x86_64.tar.gz"
+    },
+    "go": {
+      "name": "go1.25.4.linux-amd64.tar.gz",
+      "sha256": "9fa5ffeda4170de60f67f3aa0f824e426421ba724c21e133c1e35d6159ca1bec",
+      "url": "https://go.dev/dl/go1.25.4.linux-amd64.tar.gz"
+    },
+    "sdk-platform": {
+      "name": "aosstudio-sdk-platform-37.0.zip",
+      "sha256": "4221bc55f5b1dc7c493795d2ca6b667cbe73b1d0e86fe5e551e68810b432875d",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-37.0.zip"
+    },
+    "build-tools": {
+      "name": "aosstudio-build-tools-36.0.0-linux-x86_64.zip",
+      "sha256": "f4238d09a4680d1f292599f0fd85855614703b1666e438694a2d8ea7366e64e5",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-linux-x86_64.zip"
+    },
+    "kotlin-compiler": {
+      "name": "kotlin-compiler-2.2.0.zip",
+      "sha256": "1adb6f1a5845ba0aa5a59e412e44c8e405236b957de1a9683619f1dca3b16932",
+      "url": "https://github.com/JetBrains/kotlin/releases/download/v2.2.0/kotlin-compiler-2.2.0.zip"
+    },
+    "sdk-examples": {
+      "name": "sdk-examples-9111f201941e07bb8fb59149ed18e5b2a4924050.tar.gz",
+      "sha256": "240b6f09733e87f6694b03d76fd38a9a8fb25c45a30465c333b0e102fa1e9625",
+      "url": "https://codeload.github.com/aosstudio/sdk/tar.gz/9111f201941e07bb8fb59149ed18e5b2a4924050"
     }
   },
   "libxaac": {

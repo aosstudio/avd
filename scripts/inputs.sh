@@ -6,6 +6,8 @@ mkdir -p out/{archives,inputs,tmp}
 case $(findmnt -n -o FSTYPE -T out) in
     tmpfs|ramfs) printf 'Use disk-backed storage for AVD inputs.\n' >&2; exit 1 ;;
 esac
+offline=${2:-}
+[[ -z $offline || $offline == --offline ]]
 
 stage=$(mktemp -d "$PWD/out/tmp/intake.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -16,15 +18,19 @@ check_sha() {
 components=(jdk guest-kernel)
 case ${1:-all} in
     all) components+=(aosp-host-tools emulator platform-tools cmdline-tools) ;;
-    build) components+=(aosp-host-tools) ;;
-    verify) components+=(emulator platform-tools cmdline-tools) ;;
+    plan) components+=(aosp-host-tools aosp-host-tools-java build-tools go) ;;
+    build) components+=(aosp-host-tools go) ;;
+    verify) components+=(emulator platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
     *) exit 2 ;;
 esac
 for component in "${components[@]}"; do
     read -r name digest url < <(jq -er --arg component "$component" '.releases[$component] | [.name,.sha256,.url] | @tsv' locks/inputs.json)
     archive="out/archives/$name"
     if ! [[ -f $archive ]]; then
-        if [[ -n ${AVD_RELEASE_CACHE:-} ]]; then
+        if [[ $offline == --offline ]]; then
+            printf 'Missing cached input %s\n' "$archive" >&2
+            exit 1
+        elif [[ -n ${AVD_RELEASE_CACHE:-} ]]; then
             cp -- "$AVD_RELEASE_CACHE/$component/$name" "$stage/$name"
         else
             curl --disable --fail --location --retry 4 --proto '=https' --proto-redir '=https' "$url" --output "$stage/$name"
@@ -48,6 +54,13 @@ for component in "${components[@]}"; do
             # Release files use epoch timestamps. A different build tree may be newer.
             find "$stage/$component/prebuilts/qemu-kernel" -type f -exec touch -- {} +
         fi
+        if [[ $component == go ]]; then
+            # Blueprint's microfactory reads the standard packages directly under GOROOT.
+            GOROOT="$stage/go" GOCACHE="$stage/go-cache" GOPROXY=off GOSUMDB=off \
+                GOTOOLCHAIN=local GOENV=off GODEBUG=installgoroot=all CGO_ENABLED=0 \
+                "$stage/go/bin/go" install -p "${BUILD_JOBS:-4}" std
+            test -s "$stage/go/pkg/linux_amd64/fmt.a"
+        fi
         mv -T -- "$stage/$component" "$destination"
     fi
     ln -sfn -- "${destination##*/}" "out/inputs/$component"
@@ -58,6 +71,10 @@ webview_archive=${AVD_WEBVIEW_ARCHIVE:-}
 if [[ -z $webview_archive ]]; then
     webview_archive="out/archives/$name"
     if [[ ! -f $webview_archive ]]; then
+        if [[ $offline == --offline ]]; then
+            printf 'Missing cached input %s\n' "$webview_archive" >&2
+            exit 1
+        fi
         curl --disable --fail --location --retry 4 --proto '=https' --proto-redir '=https' "$url" --output "$stage/$name"
         check_sha "$archive_sha" "$stage/$name"
         mv -- "$stage/$name" "$webview_archive"
