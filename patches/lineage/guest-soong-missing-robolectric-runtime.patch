@@ -1,0 +1,21 @@
+Keep the Robolectric test's missing runtime as an explicit build error instead of dereferencing a missing module.
+
+--- a/build/soong/java/robolectric.go
++++ b/build/soong/java/robolectric.go
+@@ -252,9 +252,13 @@
+ 		installDeps = append(installDeps, installedResourceApk)
+ 	}
+ 
+-	runtimes := ctx.GetDirectDepProxyWithTag("robolectric-android-all-prebuilts", roboRuntimesTag)
+-	for _, runtime := range android.OtherModuleProviderOrDefault(ctx, runtimes, RobolectricRuntimesInfoProvider).Runtimes {
+-		installDeps = append(installDeps, runtime)
++	const runtimeModule = "robolectric-android-all-prebuilts"
++	runtimes := ctx.GetDirectDepProxyWithTag(runtimeModule, roboRuntimesTag)
++	if runtimes.IsNil() && ctx.Config().AllowMissingDependencies() {
++		ctx.AddMissingDependencies([]string{runtimeModule})
++	} else {
++		runtimeInfo := android.OtherModuleProviderOrDefault(ctx, runtimes, RobolectricRuntimesInfoProvider)
++		installDeps = append(installDeps, runtimeInfo.Runtimes...)
+ 	}
+ 
+ 	installedConfig := ctx.InstallFile(installPath, ctx.ModuleName()+".config", r.testConfig)

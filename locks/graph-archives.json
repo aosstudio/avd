@@ -1,0 +1,6 @@
+{
+  "external/emboss": {"sha256": "8800ea1f647a7b040ef4357990a85d60aea27b8c6ce6b172572c56d9fe51cdca", "tree": "81f06fe342962c5f00335fe553882391aa89caf5"},
+  "external/neon_2_sse": {"sha256": "b39d2c65525b6b4885dbd47b88a1843ae5a0aa39cb089391018112ce2cc636d7", "tree": "b74594106b475046ac4ad9c234fd111463760f16"},
+  "prebuilts/ndk/current/sources/cxx-stl/system/include": {"sha256": "cb5a54e24914b7ecfd6f534a6d59f5ee3033fc1f62ea9b02bb8349a80e4a419c", "tree": "d971fd842f48346fe931c02b455a02c79be32093"},
+  "prebuilts/ndk/current/sources/android/cpufeatures": {"sha256": "6ab28ad444ea3ab8d84a41f029d1197c50b6adb90c47f676ed84c6909d46545d", "tree": "91a88b642a76175f244abf49285797379bf15a40"}
+}

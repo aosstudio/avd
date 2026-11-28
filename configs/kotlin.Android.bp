@@ -1,0 +1,117 @@
+package {
+    default_applicable_licenses: ["kotlin_2_2_maven_license"],
+}
+
+license {
+    name: "kotlin_2_2_maven_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE", "license/NOTICE.txt"],
+}
+
+java_defaults {
+    name: "kotlin_stdlib_defaults",
+    host_supported: true,
+    sdk_version: "core_current",
+    apex_available: [
+        "//apex_available:anyapex",
+        "//apex_available:platform",
+    ],
+}
+
+java_import {
+    name: "kotlin-annotations",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: ["lib/annotations-13.0.jar"],
+}
+
+java_import {
+    name: "kotlin-reflect",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: ["lib/kotlin-reflect.jar"],
+    exclude_dirs: ["META-INF/versions"],
+}
+
+java_import {
+    name: "kotlin-stdlib",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: ["lib/kotlin-stdlib.jar"],
+    exclude_dirs: ["META-INF/versions"],
+}
+
+java_import {
+    name: "kotlin-stdlib-jdk7",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: ["lib/kotlin-stdlib-jdk7.jar"],
+    exclude_dirs: ["META-INF/versions"],
+}
+
+java_import {
+    name: "kotlin-stdlib-jdk8",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: [
+        "lib/kotlin-stdlib-jdk8.jar",
+        "lib/kotlin-stdlib-jdk7.jar",
+    ],
+    exclude_dirs: ["META-INF/versions"],
+}
+
+kotlin_plugin {
+    name: "kotlin-compose-compiler-plugin",
+    static_libs: ["kotlin-compose-compiler-hosted"],
+}
+
+java_import {
+    name: "kotlin-test",
+    defaults: ["kotlin_stdlib_defaults"],
+    jars: [
+        "lib/kotlin-test.jar",
+        "lib/kotlin-test-junit.jar",
+    ],
+    exclude_dirs: ["META-INF/versions"],
+}
+
+java_import_host {
+    name: "kotlin-serialize-compiler-plugin-lib",
+    jars: ["lib/kotlin-serialization-compiler-plugin.jar"],
+    sdk_version: "core_current",
+    exclude_dirs: ["META-INF/versions"],
+}
+
+kotlin_plugin {
+    name: "kotlin-serialize-compiler-plugin",
+    static_libs: ["kotlin-serialize-compiler-plugin-lib"],
+}
+
+java_import {
+    name: "kotlin-parcelize-runtime",
+    host_supported: true,
+    jars: ["lib/parcelize-runtime.jar"],
+    sdk_version: "core_current",
+    exclude_dirs: ["META-INF/versions"],
+    apex_available: [
+        "//apex_available:platform",
+        // AdServices is using androidx.datastore_datastore-core which requires the dependency
+        "com.android.adservices",
+        "com.android.extservices",
+        "com.android.ondevicepersonalization",
+    ],
+}
+
+java_import_host {
+    name: "kotlin-parcelize-compiler-plugin-lib",
+    jars: ["lib/parcelize-compiler.jar"],
+    sdk_version: "core_current",
+    exclude_dirs: ["META-INF/versions"],
+}
+
+kotlin_plugin {
+    name: "kotlin-parcelize-compiler-plugin",
+    static_libs: ["kotlin-parcelize-compiler-plugin-lib"],
+}
+
+java_import_host {
+    name: "kotlin-compose-compiler-hosted",
+    jars: ["lib/compose-compiler-plugin.jar"],
+    sdk_version: "core_current",
+}

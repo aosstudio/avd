@@ -4,17 +4,22 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 from typing import cast
 
 from input_cache import Download, InputCache
 from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
 from release_cache import ReleaseCache
-from source_inputs import ARCHIVE_LOCKS, checkout, projects
+from source_inputs import (
+    ARCHIVE_LOCKS,
+    SDK_PLATFORM_JARS,
+    files,
+    generated_api_files,
+    prepare,
+    projects,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
@@ -24,17 +29,33 @@ WORK = STATE / "work"
 IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
 ENTRY = "combined-lineage_sdk_phone_x86_64.ninja"
+HOST_OPENSSL = Path("prebuilts/build-tools/aosstudio-host-openssl")
 MINIDEBUG = [
     "create_minidebuginfo",
     "art-host/create_minidebuginfo",
     "art-host/libc++.so",
 ]
-
+SDK_HISTORY_FILES = [
+    "Android.bp",
+    "NOTICE.txt",
+    "MediaProvider-LICENSE",
+    *(f"37.0/public/{jar}" for jar in SDK_PLATFORM_JARS),
+    "current/system/android.jar",
+    "tools/core-lambda-stubs.jar",
+    "tools/keepanno-annotations.jar",
+    "tools/keepanno-LICENSE",
+    *(
+        f"extensions/22/{scope}/framework-mediaprovider.jar"
+        for scope in ("public", "system", "module-lib")
+    ),
+    *(f"baselines/{path}" for path in generated_api_files()),
+]
 SOURCE_CACHE_SAMPLES = {
     "build/blueprint",
     "external/go-cmp",
     "external/rust/android-crates-io/crates/android_log-sys",
     "prebuilts/clang/host/linux-x86/soong",
+    "external/emboss",
 }
 
 
@@ -92,64 +113,41 @@ def restore_releases(stage: str) -> None:
                 ]
             )
         else:
-            roles.extend(["aosp-host-tools", "go"])
+            roles.extend(["aosp-host-tools", "go", "kotlin-compiler"])
             if stage == "plan":
-                roles.extend(["aosp-host-tools-java", "build-tools"])
+                roles.extend(
+                    [
+                        "aosp-host-tools-java",
+                        "build-tools",
+                        "sdk-platform",
+                    ]
+                )
         cache.restore(inputs, [entries[role] for role in roles], archive_dir)
 
 
-def unpack_inputs(kind: str, target: Path) -> None:
-    variable = f"AVD_{kind}_OCI"
-    reference = os.environ.get(variable, "")
-    if not re.fullmatch(
-        r"ghcr\.io/aosstudio/avd-build-inputs@sha256:[0-9a-f]{64}", reference
-    ):
-        raise ValueError(f"Set {variable} to the reviewed GHCR artifact digest")
-    with TemporaryDirectory(dir=STATE) as scratch:
-        layers = Path(scratch)
-        subprocess.run(
-            [
-                "oras",
-                "pull",
-                "--registry-config",
-                os.environ["AVD_GHCR_CONFIG"],
-                "--output",
-                layers,
-                reference,
-            ],
-            check=True,
-        )
-        parts = sorted(layers.iterdir())
-        if (
-            not parts
-            or [part.name for part in parts]
-            != [f"bundle.part-{index:04d}" for index in range(len(parts))]
-            or any(not part.is_file() or part.is_symlink() for part in parts)
-        ):
-            raise ValueError(f"Unexpected {kind} bundle layers")
-        target.mkdir()
-        with subprocess.Popen(["cat", *parts], stdout=subprocess.PIPE) as stream:
-            assert stream.stdout is not None
-            try:
-                subprocess.run(
-                    [
-                        "tar",
-                        "--extract",
-                        "--zstd",
-                        "--no-same-owner",
-                        "--no-same-permissions",
-                        "-f",
-                        "-",
-                        "-C",
-                        target,
-                    ],
-                    stdin=stream.stdout,
-                    check=True,
-                )
-            finally:
-                stream.stdout.close()
-            if stream.wait():
-                raise OSError(f"Could not read {kind} bundle layers")
+def plan_inputs(*, seed: bool) -> Path:
+    lock = json.loads((ROOT / "locks/inputs.json").read_text())
+    inputs = [Download(**entry) for entry in lock["plan_inputs"]]
+    directory = OUT / "plan-archives"
+    cache = registry_input_cache()
+    if seed:
+        cache.seed(inputs, directory)
+    else:
+        cache.restore(inputs, inputs, directory)
+    return directory
+
+
+def source_archives(*, seed: bool) -> Path:
+    directory = OUT / "source-archives"
+    cache = registry_input_cache()
+    groups = [[project.archive for project in projects(lock)] for lock in ARCHIVE_LOCKS]
+    groups.append(list(files().values()))
+    for inputs in groups:
+        if seed:
+            cache.seed(inputs, directory)
+        else:
+            cache.restore(inputs, inputs, directory)
+    return directory
 
 
 def check_source_cache() -> None:
@@ -167,18 +165,28 @@ def check_source_cache() -> None:
         cache.restore([project.archive for project in selection], samples, directory)
 
 
+def stage_kotlin(source: Path) -> None:
+    distribution = OUT / "inputs/kotlin-compiler/kotlinc"
+    compiler = source / "external/kotlinc"
+    shutil.copytree(distribution / "bin", compiler / "bin")
+    shutil.copytree(distribution / "lib", compiler / "lib", dirs_exist_ok=True)
+    shutil.copytree(distribution / "license", compiler / "license")
+    shutil.copyfile(distribution / "license/LICENSE.txt", compiler / "LICENSE")
+    shutil.copyfile(ROOT / "configs/kotlin.Android.bp", compiler / "Android.bp")
+
+
 def build_environment(stage: str) -> dict[str, str]:
-    """Supply the same prepared source and tool roots as the local builder."""
-    prepared = STATE / "prepared"
-    unpack_inputs("SOURCE", prepared)
-    roots = {
-        "SOURCE": "source",
-        "SDK_HISTORY": "sdk-history",
-    }
+    source = STATE / "source"
+    host_tools = STATE / "host-tools"
+    host_path = STATE / "host-path"
     env = {
         **os.environ,
         "AVD_BUILDER_ROOT": "/",
         "AVD_WORK_DIR": str(WORK),
+        "AVD_SOURCE": str(source),
+        "AVD_SDK_HISTORY": str(STATE / "sdk-history"),
+        "AVD_HOST_TOOLS": str(host_tools),
+        "AVD_HOST_PATH": str(host_path),
     }
     for variable in (
         "AVD_BUILD_CACHE",
@@ -187,51 +195,62 @@ def build_environment(stage: str) -> dict[str, str]:
         "GH_TOKEN",
     ):
         env.pop(variable, None)
-    for variable, directory in roots.items():
-        env[f"AVD_{variable}"] = str((prepared / directory).resolve(strict=True))
     restore_releases(stage)
     subprocess.run(
         ["bash", "scripts/inputs.sh", stage, "--offline"], env=env, check=True
     )
     env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
-    selection = projects()
-    boot_paths = {"build/make", "external/one-true-awk"}
-    if stage == "plan":
-        boot_paths.add("external/jarjar")
-    boot_projects = [
-        project for project in selection if str(project.path) in boot_paths
-    ]
-    archive_dir = OUT / "source-archives"
-    registry_input_cache().restore(
-        [project.archive for project in selection],
-        [project.archive for project in boot_projects],
-        archive_dir,
+    prepare(source_archives(seed=False), source)
+    stage_kotlin(source)
+    openssl = source / HOST_OPENSSL
+    openssl.mkdir(parents=True)
+    shutil.copyfile(ROOT / "configs/host-openssl.Android.bp", openssl / "Android.bp")
+    subprocess.run(
+        ["bash", "scripts/build-boot-tools.sh", source, host_tools, host_path],
+        env=env,
+        check=True,
     )
-    with TemporaryDirectory(dir=STATE) as scratch:
-        bootstrap = Path(scratch) / "source"
-        checkout(boot_projects, archive_dir, bootstrap)
-        host_tools = STATE / "host-tools"
-        host_path = STATE / "host-path"
+    if stage == "plan":
+        inputs = plan_inputs(seed=False)
         subprocess.run(
-            ["bash", "scripts/build-boot-tools.sh", bootstrap, host_tools, host_path],
+            ["bash", "scripts/build-androidx.sh", source, STATE / "androidx-tools"],
             env=env,
             check=True,
         )
-        if stage == "plan":
-            framework = STATE / "host-framework"
-            subprocess.run(
-                [
-                    "bash",
-                    "scripts/build-host-framework.sh",
-                    bootstrap / "external/jarjar",
-                    framework,
-                ],
-                env=env,
-                check=True,
-            )
-            env["AVD_HOST_FRAMEWORK"] = str(framework)
-    env["AVD_HOST_TOOLS"] = str(host_tools)
-    env["AVD_HOST_PATH"] = str(host_path)
+        subprocess.run(
+            [
+                "bash",
+                "scripts/build-host-openssl.sh",
+                inputs / "openssl-3.5.9.tar.gz",
+                source,
+                openssl / "openssl-3.5.9",
+            ],
+            env=env,
+            check=True,
+        )
+        framework = STATE / "host-framework"
+        subprocess.run(
+            [
+                "bash",
+                "scripts/build-host-framework.sh",
+                source / "external/jarjar",
+                framework,
+            ],
+            env=env,
+            check=True,
+        )
+        env["AVD_HOST_FRAMEWORK"] = str(framework)
+        subprocess.run(
+            [
+                "bash",
+                "scripts/build-sdk-history.sh",
+                inputs,
+                env["AVD_SDK_HISTORY"],
+                source,
+            ],
+            env=env,
+            check=True,
+        )
     return env
 
 
@@ -290,10 +309,26 @@ def save_plan(destination: Path) -> None:
     if configure:
         tar_paths(WORK / "soong-avd-probe", PLAN / "configured.tar.zst", configure)
     tar_paths(WORK / "tools", PLAN / "minidebug.tar.zst", MINIDEBUG)
+    tar_paths(STATE / "sdk-history", PLAN / "sdk-history.tar.zst", SDK_HISTORY_FILES)
+    subprocess.run(
+        [
+            "tar",
+            "--create",
+            "--zstd",
+            "--file",
+            PLAN / "host-openssl.tar.zst",
+            "--directory",
+            STATE / "source" / HOST_OPENSSL,
+            "openssl-3.5.9",
+        ],
+        check=True,
+    )
     files = [
         "plan.json",
         "selection.json",
         "minidebug.tar.zst",
+        "sdk-history.tar.zst",
+        "host-openssl.tar.zst",
         *(
             str(file.relative_to(PLAN))
             for file in sorted((PLAN / "manifests").rglob("*.ninja"))
@@ -374,7 +409,28 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
     plan = get_plan(cache, release)
     info = plan["stages"][stage]
     env = build_environment("build")
+    subprocess.run(
+        [
+            "tar",
+            "--extract",
+            "--zstd",
+            "--no-same-owner",
+            "--no-same-permissions",
+            "--file",
+            PLAN / "host-openssl.tar.zst",
+            "--directory",
+            STATE / "source" / HOST_OPENSSL,
+            "openssl-3.5.9",
+        ],
+        check=True,
+    )
     tar_paths(STATE / "host-tools", PLAN / "minidebug.tar.zst", MINIDEBUG, extract=True)
+    tar_paths(
+        STATE / "sdk-history",
+        PLAN / "sdk-history.tar.zst",
+        SDK_HISTORY_FILES,
+        extract=True,
+    )
     stage_workspace(PLAN, stage, WORK)
     tree = WORK / "soong-avd-probe"
     assets = cache.assets(release)
@@ -448,10 +504,8 @@ def main() -> None:
         if args.stage != "plan":
             parser.error("Only plan populates the input cache")
         restore_releases("seed")
-        upstream = registry_input_cache()
-        for lock in ARCHIVE_LOCKS:
-            contents = [project.archive for project in projects(lock)]
-            upstream.seed(contents, OUT / "source-archives")
+        plan_inputs(seed=True)
+        source_archives(seed=True)
         return
     cache = ReleaseCache(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"])
     if args.command == "lookup":

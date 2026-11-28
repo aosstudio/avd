@@ -1,0 +1,18 @@
+--- a/core/sysprop.mk
++++ b/core/sysprop.mk
+@@ -222,7 +222,15 @@
+ 
+ $(eval $(call declare-1p-target,$(INSTALLED_VENDOR_BUILD_PROP_TARGET)))
+ 
++ifeq ($(TARGET_PRODUCT),lineage_sdk_phone_x86_64)
++# Refresh reused AVD output when the locked build identity changes.
++$(INSTALLED_VENDOR_BUILD_PROP_TARGET): $(BUILD_DATETIME_FILE) \
++    $(BUILD_NUMBER_FILE) \
++    $(BUILD_FINGERPRINT_FILE) \
++    $(SOONG_OUT_DIR)/build_uuid-$(TARGET_PRODUCT).txt
++endif
++
+ # -----------------------------------------------------------------
+ # product/etc/build.prop
+ #
+ # product/etc/build.prop is built by Soong. See product-build.prop module in

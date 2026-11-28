@@ -1,0 +1,374 @@
+[
+  {
+    "name": "flex-2.6.4-COPYING",
+    "path": "prebuilts/build-tools/aosstudio-parser-tools/include/COPYING",
+    "sha256": "97fd685958d93be7f8dab939bb8161dbd6afb0718c63bfc337c24321aea44273",
+    "url": "https://raw.githubusercontent.com/westes/flex/v2.6.4/COPYING"
+  },
+  {
+    "name": "flex-2.6.4-FlexLexer.h",
+    "path": "prebuilts/build-tools/aosstudio-parser-tools/include/FlexLexer.h",
+    "sha256": "ee9859d6b3027ed565f98f42744e438ab31b2cd2e9f797ddf870029ca2021686",
+    "url": "https://raw.githubusercontent.com/westes/flex/v2.6.4/src/FlexLexer.h"
+  },
+  {
+    "name": "pocketfft-LICENSE.md",
+    "path": "external/aosstudio-pocketfft/LICENSE.md",
+    "sha256": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056",
+    "url": "https://raw.githubusercontent.com/mreineck/pocketfft/33ae5dc94c9cdc7f1c78346504a85de87cadaa12/LICENSE.md"
+  },
+  {
+    "name": "pocketfft_hdronly.h",
+    "path": "external/aosstudio-pocketfft/pocketfft_hdronly.h",
+    "sha256": "50f4ddbe60432325f560c706b6f1c49f9e0949fc7f20ae6499f2299e37d9790c",
+    "url": "https://raw.githubusercontent.com/mreineck/pocketfft/33ae5dc94c9cdc7f1c78346504a85de87cadaa12/pocketfft_hdronly.h"
+  },
+  {
+    "name": "trove4j-1.0.20200330.jar",
+    "path": "external/kotlinc/lib/trove4j.jar",
+    "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.jar"
+  },
+  {
+    "name": "os_pickup.bp",
+    "path": "external/chromium-webview/Android.bp",
+    "sha256": "328aa0eb36b002d168039f3e062a805a9e25c584b32b6c27d88430932356bcca",
+    "url": "https://raw.githubusercontent.com/LineageOS/android_external_chromium-webview_patches/544b12e3d42a02b4337f31819f6ba917187dcccf/os_pickup.bp"
+  },
+  {
+    "name": "chromium-LICENSE.b64",
+    "path": "external/chromium-webview/LICENSE",
+    "sha256": "363eddfec00830d4826f38173bd40a17eeada40a947a8d93b935371a1ae5a6d1",
+    "url": "https://chromium.googlesource.com/chromium/src/+/337f55dc817e82871bf6f8275394f2e9222b81b0/LICENSE?format=TEXT"
+  },
+  {
+    "name": "clang-linux.Android.bp.b64",
+    "path": "prebuilts/clang/host/linux-x86/Android.bp",
+    "sha256": "c6fb991c736f0f624ea148f69449f2c4f5644cd50ea6d9abb8e11f6cf071c678",
+    "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/29182889399818f97baa65ea238c80e8117981eb/Android.bp?format=TEXT"
+  },
+  {
+    "name": "rust-linux.Android.bp.b64",
+    "path": "prebuilts/rust-toolchain/linux-x86/Android.bp",
+    "sha256": "f0b147bdda6aff2cfb6281722c8e7007a655f78e79ffb4383abb80ce22b86613",
+    "url": "https://android.googlesource.com/platform/prebuilts/rust-toolchain/linux-x86/+/fa2b1777b1f5c0471bb54ad4026feb1f6e94ea70/Android.bp?format=TEXT"
+  },
+  {
+    "name": "pgo-afdo_profiles.mk.b64",
+    "path": "toolchain/pgo-profiles/sampling/afdo_profiles.mk",
+    "sha256": "f40ee0369c00226d47667d30ef394acf11746721c9c73bfb160f240e2d90cd4b",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/afdo_profiles.mk?format=TEXT"
+  },
+  {
+    "name": "pgo-Android.bp.b64",
+    "path": "toolchain/pgo-profiles/sampling/Android.bp",
+    "sha256": "a6ddec99df854afc63eb54cbb0e11d0d1c33b429762c733489f6f428ff0b2446",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/Android.bp?format=TEXT"
+  },
+  {
+    "name": "pgo-keystore2.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/keystore2.afdo",
+    "sha256": "49a57b34b488a08a11b11aeb722c6e7b5cf5eafac04073ce092c342f1c9e24e1",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/keystore2.afdo?format=TEXT"
+  },
+  {
+    "name": "sdk-35-finalized-flags.b64",
+    "path": "prebuilts/sdk/35/finalized-flags.txt",
+    "sha256": "ec4f359c7e3839c3d5707cae96bd2bdefef2f5d325e1417df25b0e0ce0be2759",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/35/finalized-flags.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-36-finalized-flags.b64",
+    "path": "prebuilts/sdk/36/finalized-flags.txt",
+    "sha256": "956cb3b560da2cbcf06420b8c7acf65dec7d5f7b33365d5ae69d9372b6b9515b",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/36/finalized-flags.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-36.1-finalized-flags.b64",
+    "path": "prebuilts/sdk/36.1/finalized-flags.txt",
+    "sha256": "ca97837a219e19a389d2368d54f5099c9ffb896f520612fdb6bbf5808ae7df92",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/36.1/finalized-flags.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-finalized-flags.b64",
+    "path": "prebuilts/sdk/37.0/finalized-flags.txt",
+    "sha256": "1ef10447ac7a6d4d9a27a1aadbf09bc832f7ae27b4ec59adbf0b02ee3cac4a17",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/37.0/finalized-flags.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-current-finalized-flags.b64",
+    "path": "prebuilts/sdk/current/finalized-flags.txt",
+    "sha256": "ca97837a219e19a389d2368d54f5099c9ffb896f520612fdb6bbf5808ae7df92",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/current/finalized-flags.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-art.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/art.txt",
+    "sha256": "a4c72dcddeaacd63d7c8eb0563ecd0e519efc7a3aef7cdb104615024e4b39447",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/public/art.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-art-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/art-removed.txt",
+    "sha256": "4b968bd3321b587b890312f82aa33e111f69efbe1c8974d8b23cfa16a33b3904",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/public/art-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-service-art.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/service-art.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/public/service-art.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-service-art-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/service-art-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/public/service-art-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-art.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/art.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/system/art.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-art-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/art-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/system/art-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-art.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/art.txt",
+    "sha256": "57ac283537db7827463d25cf31d4461ce212c8ebf573980550776cecb6b49d93",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/module-lib/art.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-art-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/art-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/module-lib/art-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-server-api-service-art.txt.b64",
+    "path": "prebuilts/sdk/37.0/system-server/api/service-art.txt",
+    "sha256": "43b280f60573e04f67043a3e10732f7faa7fbd73cc8252bdc97d04416a365d41",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/system-server/service-art.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-server-api-service-art-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/system-server/api/service-art-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/sdk_library/system-server/service-art-removed.txt?format=TEXT"
+  },
+  {
+    "name": "art-module-NOTICE.b64",
+    "path": "prebuilts/sdk/NOTICE.art-module-sdk",
+    "sha256": "e815f37f212adc91cbbad77932064654df62a802cf7e0697a0e4240a42628886",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/art/+/28d24261d3f7d9b43e71feb9ecbfdbc2a4261457/current/sdk/licenses/art/NOTICE?format=TEXT"
+  },
+  {
+    "name": "sdk-LICENSE.conscrypt-module-sdk.b64",
+    "path": "prebuilts/sdk/LICENSE.conscrypt-module-sdk",
+    "sha256": "01cd5191f2c0ccdb7085cc8ec6db495c955eaed85546081304c1f9317699a368",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/licenses/external/conscrypt/LICENSE?format=TEXT"
+  },
+  {
+    "name": "sdk-LICENSE.harmony.conscrypt-module-sdk.b64",
+    "path": "prebuilts/sdk/LICENSE.harmony.conscrypt-module-sdk",
+    "sha256": "809de781cc0f213b7f149616cf0f71025a098690dee6c169f260fa7babf1be5b",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/licenses/external/conscrypt/licenses/LICENSE.harmony.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-LICENSE.netty.conscrypt-module-sdk.b64",
+    "path": "prebuilts/sdk/LICENSE.netty.conscrypt-module-sdk",
+    "sha256": "809de781cc0f213b7f149616cf0f71025a098690dee6c169f260fa7babf1be5b",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/licenses/external/conscrypt/licenses/LICENSE.netty.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-NOTICE.conscrypt-module-sdk.b64",
+    "path": "prebuilts/sdk/NOTICE.conscrypt-module-sdk",
+    "sha256": "0b3f28e618bfec92a80405125641724a5c029bbbe9eb21a1d9e1adf98a6ddb99",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/licenses/external/conscrypt/NOTICE?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-conscrypt-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/conscrypt-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/module-lib/conscrypt-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-conscrypt.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/conscrypt.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/module-lib/conscrypt.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-framework-conscrypt-nsc-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/framework-conscrypt-nsc-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/module-lib/framework-conscrypt-nsc-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-module-lib-api-framework-conscrypt-nsc.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/framework-conscrypt-nsc.txt",
+    "sha256": "36e2efebf033b3c0ea3b177b7928f79706b19884ec2c4a5f0a47a1751895af94",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/module-lib/framework-conscrypt-nsc.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-conscrypt-coreplatform-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/conscrypt-coreplatform-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/conscrypt-coreplatform-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-conscrypt-coreplatform.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/conscrypt-coreplatform.txt",
+    "sha256": "4bb4c19fc7d95ed4abe4edb02d030d3f3a64879746547c938b7b153b78d5cbda",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/conscrypt-coreplatform.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-conscrypt-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/conscrypt-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/conscrypt-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-conscrypt.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/conscrypt.txt",
+    "sha256": "424f0e6a835a4510aa4a04aa38208a7f42edef3e0d55fc7e1c10910dd746cb81",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/conscrypt.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-framework-conscrypt-nsc-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/framework-conscrypt-nsc-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/framework-conscrypt-nsc-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-public-api-framework-conscrypt-nsc.txt.b64",
+    "path": "prebuilts/sdk/37.0/public/api/framework-conscrypt-nsc.txt",
+    "sha256": "d137bb3f3c5440ccaaacc8688ed3ce7536e6545d3b63d813c3290464352a6b47",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/public/framework-conscrypt-nsc.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-conscrypt-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/conscrypt-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/system/conscrypt-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-conscrypt.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/conscrypt.txt",
+    "sha256": "a50f9d49cf5435c09ce0d08207c675cf3cf30066760f49da0e426f29009538aa",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/system/conscrypt.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-framework-conscrypt-nsc-removed.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/framework-conscrypt-nsc-removed.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/system/framework-conscrypt-nsc-removed.txt?format=TEXT"
+  },
+  {
+    "name": "sdk-37.0-system-api-framework-conscrypt-nsc.txt.b64",
+    "path": "prebuilts/sdk/37.0/system/api/framework-conscrypt-nsc.txt",
+    "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+    "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/conscrypt/+/b4558681b948c37ffd0d84c05bd424aa9214e642/current/sdk_library/system/framework-conscrypt-nsc.txt?format=TEXT"
+  },
+  {
+    "name": "listenablefuture-1.0.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/listenablefuture-1.0.jar",
+    "sha256": "e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar"
+  },
+  {
+    "name": "checker-qual-2.8.1.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/checker-qual-2.8.1.jar",
+    "sha256": "9103499008bcecd4e948da29b17864abb64304e15706444ae209d17ebe0575df",
+    "url": "https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/2.8.1/checker-qual-2.8.1.jar"
+  },
+  {
+    "name": "javax.annotation-api-1.3.2.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/javax.annotation-api-1.3.2.jar",
+    "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+    "url": "https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar"
+  },
+  {
+    "name": "caffeine-3.2.2.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/caffeine-3.2.2.jar",
+    "sha256": "c74a6c72221dfb76eb92f2bb40108ea561a7da2f315dc3b1e64afa8f077f210c",
+    "url": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.2/caffeine-3.2.2.jar"
+  },
+  {
+    "name": "dataflow-errorprone-3.39.0.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/dataflow-errorprone-3.39.0.jar",
+    "sha256": "d7e7c188268b1350ce2d2872375619592f6d46ed2b9093f51e71a27ec8a0bae7",
+    "url": "https://repo.maven.apache.org/maven2/org/checkerframework/dataflow-errorprone/3.39.0/dataflow-errorprone-3.39.0.jar"
+  },
+  {
+    "name": "checker-qual.LICENSE",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/checker-qual",
+    "sha256": "8ba1501ae6ff8fbc2ff434c00b367bc57dfbe8db7b3684e208d48f6d4049d91b",
+    "url": "https://raw.githubusercontent.com/typetools/checker-framework/checker-framework-2.8.1/LICENSE.txt"
+  },
+  {
+    "name": "hashmap-util.LICENSE",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/hashmap-util",
+    "sha256": "4dd35335fe61bc054d780bf75e2a80e5d1045a3c7d81cdbdfe1d2eed3fdb6ab8",
+    "url": "https://raw.githubusercontent.com/plume-lib/hashmap-util/d88d2ba5349474f6c9c7ebb4ea062d900097db5f/LICENSE"
+  },
+  {
+    "name": "plume-util.LICENSE",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/plume-util",
+    "sha256": "ecd836f02540fea5615df225b795ed5b714a3350cf6badc8006b9d1f9e5cc48e",
+    "url": "https://raw.githubusercontent.com/plume-lib/plume-util/v1.8.1/LICENSE"
+  },
+  {
+    "name": "reflection-util.LICENSE",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/reflection-util",
+    "sha256": "4d8d0d5a8a36846d1af7c1e85070ec26901374074799283435f7f8126cccf494",
+    "url": "https://raw.githubusercontent.com/plume-lib/reflection-util/v1.1.0/LICENSE"
+  },
+  {
+    "name": "jdk8-LICENSE.b64",
+    "path": "prebuilts/jdk/jdk8/linux-x86/LICENSE",
+    "sha256": "0c2cb9e6d488e311b7f31ce27b7cd461fddd6f4da7e4f442bdf21539b14e2fe0",
+    "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/LICENSE?format=TEXT"
+  },
+  {
+    "name": "jdk8-assembly-exception.b64",
+    "path": "prebuilts/jdk/jdk8/linux-x86/ASSEMBLY_EXCEPTION",
+    "sha256": "5a804a9dcd9233a22d47413a4ef09fbd608712d125ba5b2db8422dd18c961268",
+    "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/ASSEMBLY_EXCEPTION?format=TEXT"
+  },
+  {
+    "name": "jdk8-THIRD_PARTY_README.b64",
+    "path": "prebuilts/jdk/jdk8/linux-x86/THIRD_PARTY_README",
+    "sha256": "5771f8ea614c337751a8cd2e7d16683d626e9faacd111c1acb6ef7b436362828",
+    "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/THIRD_PARTY_README?format=TEXT"
+  },
+  {
+    "name": "jdk8-rt.jar.b64",
+    "path": "prebuilts/jdk/jdk8/linux-x86/jre/lib/rt.jar",
+    "sha256": "68be25be76c927796ef7acf801d8c06a1eb5eba7411c3ccbc7900c7f7ac45545",
+    "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/jre/lib/rt.jar?format=TEXT"
+  },
+  {
+    "name": "jdk8-jce.jar.b64",
+    "path": "prebuilts/jdk/jdk8/linux-x86/jre/lib/jce.jar",
+    "sha256": "795edeb286ea2e0e80d5f54a7f50b5a0458b1aa122d88d22e61b86c975099dc8",
+    "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/jre/lib/jce.jar?format=TEXT"
+  },
+  {
+    "name": "ndk-NOTICE.b64",
+    "path": "prebuilts/ndk/NOTICE",
+    "sha256": "aa7d956ca29876fdbeca018de00382cf5719520f7b8587c1e8153f02b899a6ba",
+    "url": "https://android.googlesource.com/platform/prebuilts/ndk/+/07e4c9cedacc5d60276ab061f52684f57d7dc87e/NOTICE?format=TEXT"
+  },
+  {
+    "name": "ndk-NOTICE.bionic-libstdcxx.b64",
+    "path": "prebuilts/ndk/NOTICE.bionic-libstdcxx",
+    "sha256": "5689aa194582b64919d4ba4d982bfcfa603d0f049a1ed68fcbac8ca4ad3787dc",
+    "url": "https://android.googlesource.com/platform/bionic/+/133bd09334cb28b45cca1ca0e5b4e22a9e5b68e5/libstdc%2B%2B/NOTICE?format=TEXT"
+  }
+]

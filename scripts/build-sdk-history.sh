@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+texts=$(realpath -e -- "${1:?Expected the verified API signature inputs}")
+output=$(realpath -m -- "${2:?Expected a new SDK history directory}")
+source_root=$(realpath -e -- "${3:?Expected the prepared LineageOS source directory}")
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+inputs=$PWD/out/inputs
+sdk=$inputs/sdk-platform/android-37.0
+metalava=$inputs/aosp-host-tools-java/framework/metalava.jar
+kotlinc=$inputs/kotlin-compiler/kotlinc/bin/kotlinc
+export JAVA_HOME=$inputs/jdk
+export PATH="$JAVA_HOME/bin:$PATH"
+
+mkdir -- "$output"
+work=$(mktemp -d "$output/work.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+export HOME=$work/home
+mkdir -- "$HOME"
+
+mkdir -p -- "$output/37.0/public"
+install -m 0644 -- "$sdk"/{android.jar,core-for-system-modules.jar} "$output/37.0/public/"
+install -D -m 0644 -- "$texts/aosstudio-system-stubs-37.0.jar" "$output/current/system/android.jar"
+install -D -m 0644 -- "$inputs/build-tools/build-tools/core-lambda-stubs.jar" "$output/tools/core-lambda-stubs.jar"
+install -m 0644 -- "$sdk/NOTICE.txt" "$output/NOTICE.txt"
+install -m 0644 -- configs/sdk-history.Android.bp "$output/Android.bp"
+base64 -d "$texts/media-22-license.b64" >"$output/MediaProvider-LICENSE"
+
+r8=("$inputs/build-tools/build-tools/lib"/r8-[0-9]*.jar)
+[[ ${#r8[@]} == 1 && -f ${r8[0]} ]]
+annotations=$work/keepanno
+mkdir -- "$annotations"
+(
+    cd -- "$annotations"
+    unzip -q "${r8[0]}" 'com/android/tools/r8/keepanno/annotations/*.class' META-INF/aosstudio/r8/LICENSE.upstream
+)
+jar --create --date=2026-06-05T00:00:00Z --file "$output/tools/keepanno-annotations.jar" -C "$annotations" com
+install -m 0644 -- "$annotations/META-INF/aosstudio/r8/LICENSE.upstream" "$output/tools/keepanno-LICENSE"
+
+# The adapter uses Metalava's internal stub writer from the locked release.
+"$kotlinc" -jvm-target 17 -no-stdlib -no-reflect -Xskip-metadata-version-check \
+    "-Xfriend-paths=$metalava" -classpath "$metalava" tools/WriteTypeOnlyStubs.kt -d "$work/writer.jar"
+signatures=()
+for scope in public system module-lib; do
+    base64 -d "$texts/media-22-$scope.txt.b64" >"$work/$scope.txt"
+    signatures+=("$work/$scope.txt")
+    target=$work/$scope
+    mkdir -p "$target/classes/META-INF" "$output/extensions/22/$scope"
+    java -cp "$work/writer.jar:$metalava" WriteTypeOnlyStubsKt "$target/stubs" "${signatures[@]}"
+    mapfile -d '' -t sources < <(find "$target/stubs" -name '*.java' -type f -print0 | sort -z)
+    javac --release 8 -Xlint:-options -classpath "$sdk/android.jar" -d "$target/classes" "${sources[@]}"
+    install -m 0644 -- "$output/MediaProvider-LICENSE" "$target/classes/META-INF/LICENSE"
+    jar --create --date=2026-06-05T00:00:00Z --file "$output/extensions/22/$scope/framework-mediaprovider.jar" \
+        -C "$target/classes" .
+done
+
+flag_dirs=$source_root/build/release/aconfig
+require_finalized_flag() {
+    local values=$flag_dirs/$1/$2/${3}_flag_values.textproto
+    grep -qx '  state: ENABLED' "$values"
+    grep -qx '  permission: READ_ONLY' "$values"
+}
+
+strip_finalized_flags() {
+    local input=$1 spec release package flag name
+    local -a filters=()
+    shift
+    for spec; do
+        IFS=: read -r release package flag <<<"$spec"
+        require_finalized_flag "$release" "$package" "$flag"
+        name=$package.$flag
+        filters+=(-e "s/@FlaggedApi\\(\"${name//./\\.}\"\\) //g")
+    done
+    sed -E "${filters[@]}" "$input"
+}
+
+location_flags=$work/location-flags.xml
+{
+    printf '%s\n' '<config xmlns="http://www.google.com/tools/metalava/config"><api-flags>'
+    while IFS=$'\t' read -r release flag; do
+        require_finalized_flag "$release" android.location.flags "$flag"
+        printf '<api-flag package="android.location.flags" name="%s" mutability="immutable" status="enabled" is-exported="true"/>\n' "$flag"
+    done <configs/sdk-location-flags.tsv
+    printf '%s\n' '</api-flags></config>'
+} >"$location_flags"
+
+# The finalized API keeps the attestation methods in the historical test surface.
+virtualization=$source_root/packages/modules/Virtualization/libs/framework-virtualization/api
+vm_flags='com\.android\.system\.virtualmachine\.flags'
+require_finalized_flag bp2a com.android.system.virtualmachine.flags promote_set_should_use_hugepages_to_system_api
+sed -E "/@FlaggedApi\(\"$vm_flags\.(microdroid_updatable_vm_attestation_support|virtualmachineexception_code)\"\)/d; s/@FlaggedApi\(\"$vm_flags\.promote_set_should_use_hugepages_to_system_api\"\) //" \
+    "$virtualization/system-current.txt" >"$work/virtualization-system.txt"
+grep -F '@FlaggedApi("com.android.system.virtualmachine.flags.microdroid_updatable_vm_attestation_support")' \
+    "$virtualization/system-current.txt" | sed -E 's/@FlaggedApi\("[^"]+"\) //' >"$work/virtualization-test-methods.txt"
+[[ $(wc -l <"$work/virtualization-test-methods.txt") == 2 ]]
+awk -v extra="$work/virtualization-test-methods.txt" '
+    /^    method public void testOnlyClearCache\(\);$/ {
+        while ((getline line < extra) > 0) print line
+        close(extra)
+        inserted = 1
+    }
+    { print }
+    END { if (!inserted) exit 1 }
+' "$virtualization/test-current.txt" | sed -E \
+    's/android\.system\.virtualmachine\.VirtualMachine\.(USE_CUSTOM_VIRTUAL_MACHINE|MANAGE_VIRTUAL_MACHINE)_PERMISSION/"android.permission.\1"/g' \
+    >"$work/virtualization-test.txt"
+
+baselines=()
+while IFS=$'\t' read -r module directory scopes finalized_flags; do
+    read -r -a surfaces <<<"$scopes"
+    read -r -a flags <<<"$finalized_flags"
+    for scope in "${surfaces[@]}"; do
+        prefix=
+        if [[ $scope != public ]]; then
+            prefix=$scope-
+        fi
+        input=$source_root/$directory/${prefix}current.txt
+        if ((${#flags[@]})); then
+            strip_finalized_flags "$input" "${flags[@]}" >"$work/$module-$scope.txt"
+            input=$work/$module-$scope.txt
+        fi
+        if [[ $module == framework-virtualization && ( $scope == system || $scope == test ) ]]; then
+            input=$work/virtualization-$scope.txt
+        fi
+        target=$output/baselines/37.0/$scope/api
+        mkdir -p -- "$target"
+        if [[ $module == framework-location ]]; then
+            java -jar "$metalava" main --source-files "$input" \
+                --config-file "$location_flags" --format 2.0 --api "$target/$module.txt"
+        else
+            cp -- "$input" "$target/$module.txt"
+            baselines+=("$target/$module.txt")
+        fi
+        cp -- "$source_root/$directory/${prefix}removed.txt" "$target/$module-removed.txt"
+        baselines+=("$target/$module-removed.txt")
+    done
+done <configs/sdk-baselines.tsv
+java -jar "$metalava" signature-reformat --format 2.0 "${baselines[@]}"

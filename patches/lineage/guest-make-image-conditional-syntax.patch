@@ -1,0 +1,24 @@
+Close two Make conditionals in the vendor DLKM notice and Java dex preoptimization rules.
+
+--- a/build/make/core/Makefile
++++ b/build/make/core/Makefile
+@@ -2077,7 +2077,7 @@
+ endif
+ 
+ ifdef BUILDING_VENDOR_DLKM_IMAGE
+-ifneq (,$(installed_vendor_dlkm_notice_xml_gz)
++ifneq (,$(installed_vendor_dlkm_notice_xml_gz))
+ ALL_DEFAULT_INSTALLED_MODULES += $(installed_vendor_dlkm_notice_xml_gz)
+ endif
+ endif
+--- a/build/make/core/java.mk
++++ b/build/make/core/java.mk
+@@ -167,7 +167,7 @@
+ # reasons anyway).
+ #
+ # Note that we set this only when called from package_internal.mk and not in other cases.
+-ifneq (,$(called_from_package_internal)
++ifneq (,$(called_from_package_internal))
+ dex_preopt_profile_src_file := $(LOCAL_BUILT_MODULE)
+ endif
+ 

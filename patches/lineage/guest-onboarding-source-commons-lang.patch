@@ -1,0 +1,26 @@
+Subject: Link Android Onboarding to the pinned Apache Commons Lang 3 sources
+
+The upstream dependency was declared here: https://android.googlesource.com/platform/external/android_onboarding/+/6820516188868f50c48aef56e3c2bb267800935b%5E1..6820516188868f50c48aef56e3c2bb267800935b/
+
+--- a/external/android_onboarding/java/com/android/onboarding/tasks/service/Android.bp
++++ b/external/android_onboarding/java/com/android/onboarding/tasks/service/Android.bp
+@@ -41,7 +41,7 @@
+         "android_onboarding.tasks.service.PersistableBundleStream",
+         "android_onboarding.utils.equality",
+         "android_onboarding.utils.persistable",
+-        "apache-commons-lang3",
++        "apache-commons-lang",
+     ],
+     sdk_version: "system_current",
+     dont_merge_manifests: true,
+--- a/external/android_onboarding/java/com/android/onboarding/testing/Android.bp
++++ b/external/android_onboarding/java/com/android/onboarding/testing/Android.bp
+@@ -20,7 +20,7 @@
+         "android_onboarding.nodes",
+         "android_onboarding.utils.persistable",
+         "androidx.test.core",
+-        "apache-commons-lang3",
++        "apache-commons-lang",
+         "error_prone_annotations",
+         "kotlin-reflect",
+         "kotlinx-coroutines-core",

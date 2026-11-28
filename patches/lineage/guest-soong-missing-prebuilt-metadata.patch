@@ -1,0 +1,15 @@
+Preserve the missing-input failure edge instead of dereferencing an absent source module during compliance analysis.
+
+--- a/build/soong/android/compliance_metadata.go
++++ b/build/soong/android/compliance_metadata.go
+@@ -239,6 +239,10 @@
+ func (c *ComplianceMetadataInfo) SetPrebuiltSrc(ctx ModuleContext, src string) {
+ 	if module, tag := SrcIsModuleWithTag(src); module != "" {
+ 		m := GetModuleProxyFromPathDep(ctx, module, tag)
++		if m.IsNil() && ctx.Config().AllowMissingDependencies() {
++			// Source resolution already recorded the missing dependency.
++			return
++		}
+ 		baseModuleType := OtherModuleProviderOrDefault(ctx, m, CommonModuleInfoProvider).BaseModuleType
+ 		if ctx.OtherModuleType(m) == "cipd_package" || baseModuleType == "cipd_package" ||
+ 			ctx.OtherModuleType(m) == "filegroup" || baseModuleType == "filegroup" {

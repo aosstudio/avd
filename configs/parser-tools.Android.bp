@@ -1,0 +1,64 @@
+license {
+    name: "aosstudio_avd_parser_tools_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-BSD-3-Clause",
+        "SPDX-license-identifier-GPL-2.0-or-later",
+        "SPDX-license-identifier-GPL-3.0-or-later",
+    ],
+    license_text: ["licenses/*"],
+}
+
+prebuilt_build_tool {
+    name: "bison",
+    enabled: false,
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+            src: "bin/bison",
+        },
+    },
+    export_to_make_var: "BISON",
+    licenses: ["aosstudio_avd_parser_tools_license"],
+}
+
+prebuilt_build_tool {
+    name: "flex",
+    enabled: false,
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+            src: "bin/flex",
+        },
+    },
+    export_to_make_var: "FLEX",
+    licenses: ["aosstudio_avd_parser_tools_license"],
+}
+
+prebuilt_build_tool {
+    name: "m4",
+    enabled: false,
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+            src: "bin/m4",
+        },
+    },
+    export_to_make_var: "M4",
+    licenses: ["aosstudio_avd_parser_tools_license"],
+}
+
+license {
+    name: "aosstudio_avd_flex_header_license",
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["include/COPYING"],
+}
+
+cc_library_headers {
+    name: "FlexLexer",
+    host_supported: true,
+    vendor_available: true,
+    native_bridge_supported: true,
+    licenses: ["aosstudio_avd_flex_header_license"],
+    export_include_dirs: ["include"],
+}

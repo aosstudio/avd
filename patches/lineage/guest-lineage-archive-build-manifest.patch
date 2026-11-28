@@ -1,0 +1,28 @@
+Allow archive builds to provide their verified upstream manifest baseline.
+
+Keep LineageOS's installed manifest and mirror its filtering. Repo checkouts
+still use the original revision-pinned export. Archive builds provide a
+separately labelled input without fabricating a Repo checkout.
+
+Upstream manifest generation was restored in:
+https://github.com/LineageOS/android_vendor_lineage/commit/8bf4dfddac2163c5f3ab84f22626c106700b2519
+
+--- a/vendor/lineage/build/tasks/build-manifest_xml.mk
++++ b/vendor/lineage/build/tasks/build-manifest_xml.mk
+@@ -16,9 +16,14 @@
+ MANIFEST_EXCLUDES := |$(MANIFEST_EXCLUDES)
+ endif
+ 
+-$(INSTALLED_BUILD_MANIFEST_XML_TARGET):
++ifneq ($(strip $(LINEAGE_BUILD_MANIFEST_XML_INPUT)),)
++lineage_build_manifest_source := cat "$(LINEAGE_BUILD_MANIFEST_XML_INPUT)"
++else
++lineage_build_manifest_source := REPO_TRACE=0 python3 .repo/repo/repo manifest -o - -r
++endif
++$(INSTALLED_BUILD_MANIFEST_XML_TARGET): $(LINEAGE_BUILD_MANIFEST_XML_INPUT)
+ 	mkdir -p $(dir $@)
+-	REPO_TRACE=0 python3 .repo/repo/repo manifest -o - -r | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
++	$(lineage_build_manifest_source) | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
+ 
+ .PHONY: build-manifest.xml
+ build-manifest.xml: $(INSTALLED_BUILD_MANIFEST_XML_TARGET)

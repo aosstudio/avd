@@ -17,7 +17,7 @@ Set these variables for the prepared LineageOS build environment.
 | `AVD_GO` | Audited Go toolchain used to build Soong. |
 | `AVD_SDK_HISTORY` | The audited source-built API history selected by the prepared tree. |
 
-`AVD_BUILD_CACHE` optionally supplies a matching Soong output tree. Bubblewrap mounts it as the read-only lower layer and writes changes under `out/work/`. Use it only with the exact source layout and product configuration that produced the cache. The first migration run imports the reviewed inputs from the existing local pilot. The cold source preparation and patch replay still need to move into this repository.
+`AVD_BUILD_CACHE` optionally supplies a matching Soong output tree. Bubblewrap mounts it as the read-only lower layer and writes changes under `out/work/`. Use it only with the exact source layout and product configuration that produced the cache.
 
 For a local rebuild from a previous Bubblewrap build, point `AVD_BUILD_CACHE_OVERLAY` at that run's `work/overlay` and keep its original `AVD_BUILD_CACHE` as the base layer. Set `AVD_BUILD_OUTPUT` to a fresh disk-backed directory under `out/`. Soong reevaluates the current sources before Ninja reuses outputs from either layer.
 
@@ -47,15 +47,13 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 ## Run the split build
 
-Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04. The first version uses a reviewed source bundle in the private `ghcr.io/aosstudio/avd-build-inputs` package while cold source intake and patch replay move into this repository. Grant the repository's Actions workflows access to the package and set the following repository variable.
+Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04 and uses the private `ghcr.io/aosstudio/avd-build-inputs` cache. Grant the repository's Actions workflows access to the package.
 
-Select **cache_only** to populate the upstream source and Release caches for the selected branch. This run only executes `plan` and needs no prepared source bundle.
+Select **cache_only** to populate the upstream source and Release caches for the selected branch. A separate job with read-only registry access restores a sample from each source archive group.
 
-| Variable | Input |
-| --- | --- |
-| `AVD_SOURCE_OCI` | OCI digest reference for a reviewed `tar.zst` with `source/` and `sdk-history/` at its root. The source tree must generate the pinned product graph without FDK AAC. |
+The `plan` job fills the OCI cache from the upstream archive and AOSStudio Release locks. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 
-Pack the prepared source bundle as a single compressed tar stream split into 768 MiB layers named `bundle.part-0000`, `bundle.part-0001` and so on. Use the `ghcr.io/aosstudio/avd-build-inputs@sha256:…` manifest digest so every job gets the same source. The `plan` job fills an OCI cache from the upstream archive and AOSStudio Release locks. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build and verification jobs restore only the cached blobs they use. Build jobs compile `acp`, awk and Blueprint's Go standard-library files offline. `plan` compiles Jar Jar and MiniDebugInfo, uses the released Turbine, and includes these tools in the plan handoff. Verification compiles and signs the Java and Kotlin SDK examples and builds the AAC probe using the cached SDK components. The verification runner needs access to `/dev/kvm`.
+The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 
 | Stage | Work and handoff |
 | --- | --- |

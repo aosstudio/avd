@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+source=$(realpath -e -- "${1:?Expected the prepared LineageOS source tree}")
+work=$(realpath -m -- "${2:?Expected a new host tool output directory}")
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+
+mkdir -- "$work"
+mkdir -- "$work"/{home,tmp}
+export HOME=$work/home TMPDIR=$work/tmp GOCACHE=$work/go-cache
+export GOROOT=${AVD_GO:?Set AVD_GO to the staged Go toolchain}
+export GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOENV=off GOTELEMETRY=off
+
+# Use the same Blueprint microfactory and Soong pom2bp as the locked checkout.
+# shellcheck disable=SC1091
+source "$source/build/blueprint/microfactory/microfactory.bash"
+BUILDDIR=$work SRCDIR=$source BLUEPRINTDIR=$source/build/blueprint \
+    EXTRA_ARGS="-pkg-path android/soong=$source/build/soong" \
+    build_go pom2bp android/soong/cmd/pom2bp
+
+cd -- "$source/prebuilts/sdk/current/androidx"
+# A released API keeps the annotation imports out of the framework-stub dependency cycle.
+# The replacement arguments use Go regexp capture references.
+# shellcheck disable=SC2016
+"$work/pom2bp" --sdk-version 37.0 --write-cmd=false --prepend "$root/configs/androidx-licenses.Android.bp" \
+    --rewrite '^(androidx\.[^:]+):(.+)-(android|jvm)$=${1}_${2}' \
+    --rewrite '^(androidx\.[^:]+):(.+)$=${1}_${2}' \
+    --rewrite '^org.jetbrains.kotlin:kotlin-stdlib$=kotlin-stdlib' \
+    --host-and-device androidx.annotation:annotation-jvm m2repository |
+    sed -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
+        -e '/^    name: "androidx.room_room-external-antlr",$/a\    licenses: ["aosstudio_androidx_antlr_license"],' \
+        >"$work/Android.bp"
+install -m 0644 -- "$work/Android.bp" Android.bp

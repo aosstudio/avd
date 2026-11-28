@@ -1,0 +1,34 @@
+Generate the LineageOS AVD source.properties in the image build.
+
+The generic SDK template macro moved out of normal Make discovery in
+https://github.com/LineageOS/android_development/commit/d58dd3d4e85094881ec6f41aaae0dd2b0189afb5
+(https://issuetracker.google.com/issues/336709919). The locked LineageOS
+SDK image uses its own template and needs the major SDK level in the
+AndroidVersion.ApiLevel property.
+
+--- a/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
++++ b/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
+@@ -6,7 +6,15 @@
+ 
+ emulator_img_source_prop := $(TARGET_OUT_INTERMEDIATES)/source.properties
+ $(emulator_img_source_prop): $(PRODUCT_SDK_ADDON_SYS_IMG_SOURCE_PROP)
++ifneq ($(filter lineage_sdk_%,$(TARGET_PRODUCT)),)
++	@echo "Generate $@"
++	$(hide) mkdir -p $(dir $@)
++	$(hide) sed -e 's/$${PLATFORM_VERSION}/$(PLATFORM_VERSION)/g' \
++		-e 's/$${PLATFORM_SDK_VERSION}/$(PLATFORM_SDK_VERSION)/g' \
++		-e 's/$${TARGET_CPU_ABI}/$(TARGET_CPU_ABI)/g' $< > $@
++else
+ 	$(process_prop_template)
++endif
+ 
+ ifeq ($(TARGET_ARCH), x86)
+ # a 32bit guest on a 64bit kernel
+--- a/vendor/lineage/build/target/product/source.properties
++++ b/vendor/lineage/build/target/product/source.properties
+@@ -1,4 +1,4 @@
+-Pkg.Desc=LineageOS System Image API ${PLATFORM_VERSION} ${TARGET_CPU_ABI}
++Pkg.Desc=LineageOS System Image API ${PLATFORM_SDK_VERSION} ${TARGET_CPU_ABI}
+ Pkg.Revision=1
+ AndroidVersion.ApiLevel=${PLATFORM_SDK_VERSION}
+ SystemImage.Abi=${TARGET_CPU_ABI}

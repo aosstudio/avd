@@ -1,0 +1,119 @@
+Use Skia's upstream configuration without the Adobe RAW decoder.
+Keep the framework's img_utils-based DngCreator.
+The excluded CTS packages separately require the Adobe implementation.
+
+--- a/external/skia/Android.bp
++++ b/external/skia/Android.bp
+@@ -1772,7 +1772,6 @@
+         srcs: [
+           "src/android/SkAndroidFrameworkPerfettoStaticStorage.cpp",
+           "src/codec/SkCrabbyAvifCodec.cpp",
+-          "src/codec/SkRawCodec.cpp",
+           "src/gpu/Blend.cpp",
+           "src/gpu/BlendFormula.cpp",
+           "src/gpu/BlurUtils.cpp",
+@@ -2109,7 +2108,6 @@
+       },
+       host_linux: {
+         srcs: [
+-          "src/codec/SkRawCodec.cpp",
+           "src/ports/SkLog_stdio.cpp",
+           "src/ports/SkOSFile_posix.cpp",
+         ],
+@@ -2122,7 +2120,6 @@
+       },
+       darwin: {
+         srcs: [
+-          "src/codec/SkRawCodec.cpp",
+           "src/ports/SkImageGeneratorCG.cpp",
+           "src/ports/SkLog_stdio.cpp",
+           "src/ports/SkOSFile_posix.cpp",
+@@ -2218,23 +2215,14 @@
+       android: {
+         shared_libs: [
+             "libmediandk", // Needed to link libcrabbyavif_ffi in some configurations.
+-            "libdng_sdk",
+         ],
+         whole_static_libs: [
+             "libcrabbyavif_ffi",
+         ],
+       },
+-      host_linux: {
+-        static_libs: [
+-          "libdng_sdk",
+-        ],
+-      },
+       darwin: {
+         host_ldlibs: [
+             "-framework AppKit",
+-        ],
+-        static_libs: [
+-          "libdng_sdk",
+         ],
+       },
+       windows: {
+--- a/external/skia/android/include/config/SkUserConfig.h
++++ b/external/skia/android/include/config/SkUserConfig.h
+@@ -39,9 +39,6 @@
+ #define SK_CODEC_DECODES_PNG_WITH_LIBPNG
+ #endif
+ 
+-#ifndef SK_CODEC_DECODES_RAW
+-#define SK_CODEC_DECODES_RAW
+-#endif
+ 
+ #ifndef SK_CODEC_DECODES_WBMP
+ #define SK_CODEC_DECODES_WBMP
+--- a/external/skia/linux/include/config/SkUserConfig.h
++++ b/external/skia/linux/include/config/SkUserConfig.h
+@@ -31,9 +31,6 @@
+ #define SK_CODEC_DECODES_PNG_WITH_LIBPNG
+ #endif
+ 
+-#ifndef SK_CODEC_DECODES_RAW
+-#define SK_CODEC_DECODES_RAW
+-#endif
+ 
+ #ifndef SK_CODEC_DECODES_WBMP
+ #define SK_CODEC_DECODES_WBMP
+--- a/external/skia/mac/include/config/SkUserConfig.h
++++ b/external/skia/mac/include/config/SkUserConfig.h
+@@ -35,9 +35,6 @@
+ #define SK_CODEC_DECODES_PNG_WITH_LIBPNG
+ #endif
+ 
+-#ifndef SK_CODEC_DECODES_RAW
+-#define SK_CODEC_DECODES_RAW
+-#endif
+ 
+ #ifndef SK_CODEC_DECODES_WBMP
+ #define SK_CODEC_DECODES_WBMP
+--- a/external/skia/gn/gn_to_bp.py
++++ b/external/skia/gn/gn_to_bp.py
+@@ -564,6 +564,7 @@
+     'skia_use_fonthost_mac':                'false',
+ 
+     'skia_use_system_harfbuzz':             'false',
++    'skia_use_dng_sdk':                     'false',
+     'skia_pdf_subset_harfbuzz':             'true',
+ 
+     # enable features used in skia_nanobench
+--- a/frameworks/base/core/jni/Android.bp
++++ b/frameworks/base/core/jni/Android.bp
+@@ -531,7 +531,6 @@
+                 "libbase",
+                 "libbinary_parse",
+                 "libcutils",
+-                "libdng_sdk",
+                 "libft2",
+                 "libharfbuzz_ng",
+                 "libhwui",
+--- a/vendor/lineage/build/target/product/lineage_sdk_phone_x86_64.mk
++++ b/vendor/lineage/build/target/product/lineage_sdk_phone_x86_64.mk
+@@ -39,3 +39,6 @@
+     device/generic/goldfish/data/etc/advancedFeatures.ini:images/x86_64/advancedFeatures.ini \
+     device/generic/goldfish/data/etc/encryptionkey.img:images/x86_64/encryptionkey.img \
+     $(EMULATOR_KERNEL_FILE):images/x86_64/kernel-ranchu
++
++# Keep Adobe-dependent CTS targets outside the AVD build graph.
++PRODUCT_SOURCE_ROOT_DIRS += -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-0081 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-22423 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2026-0067 -cts/tests/camera

@@ -1,0 +1,14 @@
+Subject: Allow the Android Onboarding consumers to access the pinned source module
+
+The upstream SDK 33 compile pin and its migration issue are unchanged: https://issuetracker.google.com/issues/479111174
+
+--- a/external/apache-commons-lang/Android.bp
++++ b/external/apache-commons-lang/Android.bp
+@@ -50,6 +50,7 @@
+         "com.android.ondevicepersonalization",
+     ],
+     visibility: [
++        "//external/android_onboarding:__subpackages__",
+         "//external/apache-velocity-engine",
+         "//packages/modules/OnDevicePersonalization:__subpackages__",
+     ],

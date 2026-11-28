@@ -1,0 +1,25 @@
+Subject: Include the applicable notices in Soong metadata for nano
+
+--- a/external/nano/Android.bp
++++ b/external/nano/Android.bp
+@@ -1,3 +1,20 @@
++package {
++    default_applicable_licenses: ["aosstudio_guest_nano_license"],
++}
++
++license {
++    name: "aosstudio_guest_nano_license",
++    visibility: [":__subpackages__"],
++    license_kinds: [
++        "SPDX-license-identifier-GPL-3.0-only",
++        "SPDX-license-identifier-GPL-3.0-or-later",
++        "SPDX-license-identifier-CC0-1.0",
++    ],
++    license_text: [
++        "COPYING",
++    ],
++}
++
+ filegroup {
+     name: "nano-etc_filegroup",
+     srcs: [

@@ -68,6 +68,38 @@
       "url": "https://codeload.github.com/aosstudio/sdk/tar.gz/9111f201941e07bb8fb59149ed18e5b2a4924050"
     }
   },
+  "plan_inputs": [
+    {
+      "name": "openssl-3.5.9.tar.gz",
+      "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+    },
+    {
+      "name": "media-22-public.txt.b64",
+      "sha256": "5dcb8685f75e1abc0e9ed6186d5d16403a7f7a69bffeca12184fe79fd61bb1ac",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/public/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-system.txt.b64",
+      "sha256": "6f7b22b6834783a55380ab7e942e45e20d86c9426411a49d5c66711ddc6f0186",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/system/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-module-lib.txt.b64",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/module-lib/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-license.b64",
+      "sha256": "01cd5191f2c0ccdb7085cc8ec6db495c955eaed85546081304c1f9317699a368",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/licenses/build/soong/licenses/LICENSE?format=TEXT"
+    },
+    {
+      "name": "aosstudio-system-stubs-37.0.jar",
+      "sha256": "46ded8857ae21e9e6a909f76a173c27a25a96c6648775fb03b8c4768d6b08f4d",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-system-stubs-37.0.jar"
+    }
+  ],
   "libxaac": {
     "commit": "8d9809f480fb56c68ff6b76927aceb382d55045e",
     "sha256": "d4733560e3f875a76a5d467ad6d62e6a16b04cc51ecd70a92fef6df9ccdd8986",

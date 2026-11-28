@@ -1,0 +1,115 @@
+Correct fixture package names and provide the real field-targeted Inject annotation for Lint 32.5.2.
+Related Lint issue: https://issuetracker.google.com/issues/503782517
+
+Original fixture: https://android.googlesource.com/platform/packages/providers/MediaProvider/+/df3daacd9c145f65f6e3819aa881a409bd9f84e2%5E%21/
+
+--- a/photopicker/lint/checks/tests/src/com/android/photopicker/lint/test/LazyInjectionDetectorTest.kt
++++ b/photopicker/lint/checks/tests/src/com/android/photopicker/lint/test/LazyInjectionDetectorTest.kt
+@@ -49,14 +49,20 @@
+         )
+ 
+     private val inject: TestFile =
+-        kotlin(
+-                """
+-                package javax.inject.Inject
++        java(
++            """
++                package javax.inject;
+ 
+-                @Retention(AnnotationRetention.RUNTIME) annotation class Inject
++                import java.lang.annotation.ElementType;
++                import java.lang.annotation.Retention;
++                import java.lang.annotation.RetentionPolicy;
++                import java.lang.annotation.Target;
++
++                @Target({ElementType.FIELD, ElementType.METHOD, ElementType.CONSTRUCTOR})
++                @Retention(RetentionPolicy.RUNTIME)
++                public @interface Inject {}
+                 """
+-            )
+-            .indented()
++        )
+ 
+     private val configurationManager: TestFile =
+         kotlin(
+@@ -71,14 +77,54 @@
+     private val dataService: TestFile =
+         kotlin(
+                 """
+-            package com.android.photopicker.data.DataService
++            package com.android.photopicker.data
+ 
+             class DataService {}
+             """
+             )
+             .indented()
+ 
+-    private val stubs = arrayOf(configurationManager, inject, dataService, entryPointStub)
++    private val lazyStub: TestFile =
++        kotlin(
++                """
++                package dagger
++
++                interface Lazy<T> { fun get(): T }
++                """
++            )
++            .indented()
++
++    private val installInStub: TestFile =
++        kotlin(
++                """
++                package dagger.hilt
++                import kotlin.reflect.KClass
++
++                annotation class InstallIn(vararg val value: KClass<*>)
++                """
++            )
++            .indented()
++
++    private val embeddedComponentStub: TestFile =
++        kotlin(
++                """
++                package com.android.photopicker.core.embedded
++
++                interface EmbeddedServiceComponent
++                """
++            )
++            .indented()
++
++    private val stubs =
++        arrayOf(
++            configurationManager,
++            inject,
++            dataService,
++            entryPointStub,
++            lazyStub,
++            installInStub,
++            embeddedComponentStub,
++        )
+ 
+     @Test
+     fun testInjectConfigurationManager() {
+@@ -202,6 +248,7 @@
+                 import com.android.photopicker.data.DataService
+                 import dagger.Lazy
+                 import dagger.hilt.EntryPoint
++                import dagger.hilt.InstallIn
+                 import javax.inject.Inject
+ 
+                 class Session {
+@@ -233,6 +280,7 @@
+ 
+                 import com.android.photopicker.core.configuration.ConfigurationManager
+                 import com.android.photopicker.data.DataService
++                import dagger.hilt.InstallIn
+                 import javax.inject.Inject
+ 
+                 class Session {
+@@ -265,6 +313,7 @@
+                 import com.android.photopicker.data.DataService
+                 import dagger.Lazy
+                 import dagger.hilt.EntryPoint
++                import dagger.hilt.InstallIn
+                 import javax.inject.Inject
+ 
+                 class Session {

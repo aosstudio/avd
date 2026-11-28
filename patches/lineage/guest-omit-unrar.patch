@@ -1,0 +1,18 @@
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -26,9 +26,12 @@
+ endif
+ 
+ # Extra cmdline tools
+-PRODUCT_PACKAGES += \
+-    unrar \
+-    zstd
++# The pilot AVD excludes the restricted UnRAR utility.
++ifneq ($(TARGET_PRODUCT),lineage_sdk_phone_x86_64)
++PRODUCT_PACKAGES += unrar
++endif
++
++PRODUCT_PACKAGES += zstd
+ 
+ # Fonts
+ PRODUCT_PACKAGES += \

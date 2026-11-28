@@ -71,13 +71,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             bc bison build-essential bubblewrap file flex gperf libncurses-dev libssl-dev \
-            libxml2-utils lz4 rsync unzip xxd zip zlib1g-dev zstd
+            libxml2-utils lz4 perl rsync unzip xxd zip zlib1g-dev zstd
 
       - name: Build and save the stage output
         if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
         env:
           GH_TOKEN: ${{ github.token }}
-          AVD_SOURCE_OCI: ${{ vars.AVD_SOURCE_OCI }}
         run: |
           python scripts/measure.py --stage "$STAGE" --disk out --min-free-gib 8 \
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"

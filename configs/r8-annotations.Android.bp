@@ -1,0 +1,11 @@
+license {
+    name: "aosstudio_keepanno_license",
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["keepanno-LICENSE"],
+}
+
+java_import {
+    name: "keepanno-annotations",
+    jars: ["keepanno-annotations.jar"],
+    licenses: ["aosstudio_keepanno_license"],
+}

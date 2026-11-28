@@ -1,0 +1,24 @@
+Allow the AVD builder to pin LineageOS version metadata to the source snapshot.
+
+An explicit LINEAGE_BUILD_DATE supplies the version date during a locked
+build. Without that input the upstream wall-clock behavior is retained.
+
+--- a/vendor/lineage/config/version.mk
++++ b/vendor/lineage/config/version.mk
+@@ -1,10 +1,12 @@
+ PRODUCT_VERSION_MAJOR = 24
+ PRODUCT_VERSION_MINOR = 0
+ 
+-ifeq ($(LINEAGE_VERSION_APPEND_TIME_OF_DAY),true)
+-    LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d_%H%M%S)
+-else
+-    LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d)
++ifndef LINEAGE_BUILD_DATE
++    ifeq ($(LINEAGE_VERSION_APPEND_TIME_OF_DAY),true)
++        LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d_%H%M%S)
++    else
++        LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d)
++    endif
+ endif
+ 
+ # Set LINEAGE_BUILDTYPE from the env RELEASE_TYPE, for jenkins compat

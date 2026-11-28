@@ -1,0 +1,28 @@
+Subject: Encode license page breaks in partition NOTICE XML
+
+The installed libexif and libnl license texts contain form feeds. XML 1.0
+rejects those code points even inside CDATA, which prevents parsing the
+partition notice. Store the HTML character reference literally in CDATA
+so SettingsLib can pass it through to the HTML notice as it already does
+for other whitespace references. Keep the license files and their content
+IDs unchanged.
+
+Upstream generator and SettingsLib reader checked:
+https://android.googlesource.com/platform/build/+/main/tools/sbom/gen_notice_xml.py
+https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SettingsLib/src/com/android/settingslib/license/LicenseHtmlGeneratorFromXml.java
+
+--- a/build/make/tools/sbom/gen_notice_xml.py
++++ b/build/make/tools/sbom/gen_notice_xml.py
+@@ -71,8 +71,10 @@
+   return f'<file-name contentId="{content_id}" lib="{lib}">{file_path}</file-name>\n'
+ 
+ 
+-def new_file_content_tag(content_id, license_text):
+-  escaped_license_text = xml.sax.saxutils.escape(license_text, {'\t': '&#x9;', '\n': '&#xA;', '\r': '&#xD;'})
++def new_file_content_tag(content_id: str, license_text: str) -> str:
++  # Keep page breaks available when the CDATA text is rendered as HTML.
++  escaped_license_text = xml.sax.saxutils.escape(
++      license_text, {'\t': '&#x9;', '\n': '&#xA;', '\r': '&#xD;', '\f': '&#xC;'})
+   return f'<file-content contentId="{content_id}"><![CDATA[{escaped_license_text}]]></file-content>\n\n'
+ 
+ def get_metadata_file_path(file_metadata):

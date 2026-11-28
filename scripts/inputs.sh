@@ -18,8 +18,8 @@ check_sha() {
 components=(jdk guest-kernel)
 case ${1:-all} in
     all) components+=(aosp-host-tools emulator platform-tools cmdline-tools) ;;
-    plan) components+=(aosp-host-tools aosp-host-tools-java build-tools go) ;;
-    build) components+=(aosp-host-tools go) ;;
+    plan) components+=(aosp-host-tools aosp-host-tools-java build-tools go sdk-platform kotlin-compiler) ;;
+    build) components+=(aosp-host-tools go kotlin-compiler) ;;
     verify) components+=(emulator platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
     *) exit 2 ;;
 esac

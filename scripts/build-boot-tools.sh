@@ -3,17 +3,30 @@ set -euo pipefail
 source=$(realpath -e -- "${1:?Expected an upstream source checkout}")
 tools=${2:?Expected the host tools directory}
 paths=${3:?Expected the host path directory}
+root=$(realpath -e -- "$(dirname -- "${BASH_SOURCE[0]}")/..")
 mkdir -p -- "$tools" "$paths"
 
 libhost=$source/build/make/tools/libhost
 cc -O2 -D_FILE_OFFSET_BITS=64 -I "$libhost/include" \
     "$source/build/make/tools/acp/acp.c" "$libhost/CopyFile.c" -o "$tools/acp"
-make --directory "$source/external/one-true-awk" --jobs=1 a.out
-install -m 0755 -- "$source/external/one-true-awk/a.out" "$tools/one-true-awk"
+work=$(mktemp -d "$tools/awk.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+cp -a -- "$source/external/one-true-awk"/. "$work/"
+make --directory "$work" --jobs=1 a.out
+install -m 0755 -- "$work/a.out" "$tools/one-true-awk"
 
-for name in bison flex m4 xz; do
+parser=$source/prebuilts/build-tools/aosstudio-parser-tools
+bison_data=$source/prebuilts/build-tools/common/bison
+mkdir -p -- "$parser/bin" "$parser/licenses" "$bison_data"
+install -m 0644 -- "$root/configs/parser-tools.Android.bp" "$parser/Android.bp"
+cp -a -- /usr/share/bison/. "$bison_data/"
+install -m 0644 -- /usr/share/common-licenses/GPL-{2,3} "$parser/licenses/"
+for name in bison flex m4; do
+    install -m 0755 -- "/usr/bin/$name" "$parser/bin/$name"
+    install -m 0644 -- "/usr/share/doc/$name/copyright" "$parser/licenses/$name"
     ln -s -- "/usr/bin/$name" "$tools/$name"
 done
+ln -s -- /usr/bin/xz "$tools/xz"
 ln -s -- /usr/bin/python3 "$tools/py3-cmd"
 cat > "$tools/ziptool" <<'ZIPTOOL'
 #!/bin/sh

@@ -1,23 +1,31 @@
 """Recreate a LineageOS checkout from audited, pinned upstream archives."""
 
+import argparse
+from base64 import b64decode
 from dataclasses import dataclass
 from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
+import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from input_cache import Download
 
 LOCKS = Path(__file__).resolve().parents[1] / "locks"
+ANDROIDX_MAVEN = PurePosixPath("prebuilts/sdk/current/androidx/m2repository")
+SDK_PLATFORM_JARS = ("android.jar", "core-for-system-modules.jar")
 ARCHIVE_LOCKS = (
     "source-archives.json",
     "system-archives.json",
     "rust-archives.json",
     "toolchain-archives.json",
+    "graph-archives.json",
 )
 
 
@@ -35,6 +43,78 @@ class Project:
     archive: Download
     strip_prefix: bool
     links: tuple[tuple[PurePosixPath, PurePosixPath], ...]
+
+
+@dataclass(frozen=True)
+class AndroidxArtifact:
+    binary: Download
+    pom: Download
+    notice: str | None
+
+
+def androidx_artifacts() -> dict[PurePosixPath, AndroidxArtifact]:
+    entries = json.loads((LOCKS / "androidx-artifacts.json").read_text())
+    artifacts = {}
+    for coordinate, entry in entries.items():
+        path = relative(coordinate)
+        checksum = entry["sha256"]
+        pom = path.with_suffix(".pom")
+        pom_checksum = entry["pom_sha256"]
+        origin = "https://dl.google.com/dl/android/maven2"
+        artifacts[ANDROIDX_MAVEN / path] = AndroidxArtifact(
+            Download(
+                f"{checksum}-{path.name}",
+                f"{origin}/{path}",
+                checksum,
+            ),
+            Download(f"{pom_checksum}-{pom.name}", f"{origin}/{pom}", pom_checksum),
+            entry.get("notice"),
+        )
+    return artifacts
+
+
+def files() -> dict[PurePosixPath, Download]:
+    entries = json.loads((LOCKS / "source-files.json").read_text())
+    inputs = {
+        relative(entry["path"]): Download(entry["name"], entry["url"], entry["sha256"])
+        for entry in entries
+    }
+    modules: dict[str, dict[str, dict[str, str]]] = json.loads(
+        (LOCKS / "sdk-module-apis.json").read_text()
+    )
+    for snapshot, signatures in modules.items():
+        for filename, entry in signatures.items():
+            path = relative(entry["path"])
+            target = PurePosixPath("prebuilts/sdk") / path
+            if target in inputs:
+                raise ValueError(f"Duplicate source file {target}")
+            inputs[target] = Download(
+                f"sdk-{'-'.join(path.parts)}.b64",
+                f"{snapshot}/{relative(filename)}?format=TEXT",
+                entry["sha256"],
+            )
+    for path, artifact in androidx_artifacts().items():
+        for target, download in (
+            (path, artifact.binary),
+            (path.with_suffix(".pom"), artifact.pom),
+        ):
+            if target in inputs:
+                raise ValueError(f"Duplicate source file {target}")
+            inputs[target] = download
+    return inputs
+
+
+def generated_api_files() -> list[Path]:
+    configuration = LOCKS.parent / "configs/sdk-baselines.tsv"
+    paths: list[Path] = []
+    for line in configuration.read_text().splitlines():
+        module, _directory, scopes, *_flags = line.split("\t", maxsplit=3)
+        for scope in scopes.split():
+            directory = Path("37.0") / scope / "api"
+            paths.extend(
+                (directory / f"{module}.txt", directory / f"{module}-removed.txt")
+            )
+    return paths
 
 
 def projects(archive_lock: str = "source-archives.json") -> list[Project]:
@@ -159,3 +239,188 @@ def checkout(selection: list[Project], archives: Path, source: Path) -> None:
             raise ValueError(f"Source link escapes the checkout: {link}")
         parent.mkdir(parents=True, exist_ok=True)
         link.symlink_to(target)
+
+
+def stage_foundation_maven(source: Path) -> None:
+    foundation = source / "prebuilts/tools/common/m2/aosstudio-foundation"
+    licenses = foundation / "licenses"
+    shutil.copyfile(
+        LOCKS.parent / "configs/maven-foundation.Android.bp", foundation / "Android.bp"
+    )
+    shutil.copyfile(source / "external/guava/LICENSE", licenses / "guava")
+    for filename, jar, member in (
+        ("caffeine", "caffeine-3.2.2.jar", "META-INF/LICENSE"),
+        ("javax-annotation", "javax.annotation-api-1.3.2.jar", "META-INF/LICENSE.txt"),
+        ("dataflow", "dataflow-errorprone-3.39.0.jar", "META-INF/LICENSE.txt"),
+    ):
+        with ZipFile(foundation / "jars" / jar) as archive:
+            (licenses / filename).write_bytes(archive.read(member))
+
+
+def prepare(archives: Path, source: Path) -> None:
+    selection = sorted(
+        (project for lock in ARCHIVE_LOCKS for project in projects(lock)),
+        key=lambda project: project.path.parts,
+    )
+    if len({project.path for project in selection}) != len(selection):
+        raise ValueError("A project occurs in multiple source locks")
+    checkout(selection, archives, source)
+    for path, download in files().items():
+        archive = archives / download.name
+        payload = archive.read_bytes()
+        output = source / path
+        if not output.parent.resolve().is_relative_to(source.resolve()):
+            raise ValueError(f"Source overlay path escapes the checkout: {path}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("xb") as file:
+            file.write(
+                b64decode(payload) if download.name.endswith(".b64") else payload
+            )
+
+    stage_foundation_maven(source)
+    ndk = source / "prebuilts/ndk"
+    shutil.copyfile(LOCKS.parent / "configs/ndk-headers.Android.bp", ndk / "Android.bp")
+    cpufeatures = ndk / "current/sources/android/cpufeatures"
+    copyright_notice, closing, _ = (
+        (cpufeatures / "cpu-features.c").read_text().partition("*/")
+    )
+    if (
+        not closing
+        or "Redistribution and use in source and binary forms" not in copyright_notice
+    ):
+        raise ValueError("The locked NDK CPU features BSD notice is missing")
+    (cpufeatures / "NOTICE.bsd").write_text(copyright_notice + closing + "\n")
+    shutil.copytree(
+        LOCKS.parent / "tools/pocketfft",
+        source / "external/aosstudio-pocketfft",
+        dirs_exist_ok=True,
+    )
+
+    for path, artifact in androidx_artifacts().items():
+        if artifact.notice:
+            library = source / path
+            with (
+                ZipFile(library) as contents,
+                library.with_name("LICENSE.txt").open("xb") as file,
+            ):
+                file.write(contents.read(artifact.notice))
+
+    sdk = source / "prebuilts/sdk"
+    for filename, origin in (
+        ("Android.bp", LOCKS.parent / "configs/sdk-baselines.Android.bp"),
+        ("LICENSE.libcore", source / "libcore/LICENSE"),
+        ("NOTICE.libcore", source / "libcore/NOTICE"),
+        ("NOTICE.libcore-ojluni", source / "libcore/ojluni/src/main/NOTICE"),
+        ("LICENSE.icu-runtime-history", source / "external/icu/LICENSE"),
+    ):
+        with (sdk / filename).open("xb") as file:
+            file.write(origin.read_bytes())
+
+    patches = LOCKS.parent / "patches"
+    order = (patches / "lineage/series.tsv").read_text().splitlines()
+    for line in order:
+        scope, name = line.split("\t")
+        directory = source if scope == "." else source / relative(scope)
+        subprocess.run(
+            [
+                "patch",
+                "--batch",
+                "--forward",
+                "--fuzz=0",
+                "--no-backup-if-mismatch",
+                "-p1",
+                "-d",
+                directory,
+                "-i",
+                patches / "lineage" / relative(name),
+            ],
+            check=True,
+        )
+    subprocess.run(
+        [
+            "patch",
+            "--batch",
+            "--forward",
+            "--fuzz=0",
+            "--no-backup-if-mismatch",
+            "-p1",
+            "-d",
+            source,
+            "-i",
+            patches / "fdk-aac-replacement.patch",
+        ],
+        check=True,
+    )
+    for mount_dir in (
+        "build/source-avd-sdk-history",
+        "prebuilts/build-tools/linux-x86/bin",
+        "prebuilts/build-tools/path/linux-x86",
+        "prebuilts/go/linux-x86",
+        "prebuilts/jdk/jdk21/linux-x86",
+        "prebuilts/qemu-kernel/x86_64/6.12",
+        "external/chromium-webview/prebuilt/x86_64",
+    ):
+        (source / mount_dir).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(
+        LOCKS.parent / "configs/jdk21.Android.bp",
+        source / "prebuilts/jdk/jdk21/Android.bp",
+    )
+    for webview_file in ("NOTICE.html", "prebuilt/x86_64/webview.apk"):
+        (source / "external/chromium-webview" / webview_file).touch(exist_ok=False)
+
+    history = source / "build/source-avd-sdk-history"
+    for api in generated_api_files():
+        target = sdk / api
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.symlink_to(os.path.relpath(history / "baselines" / api, target.parent))
+    for jar in SDK_PLATFORM_JARS:
+        public = sdk / "37.0/public"
+        (public / jar).symlink_to(
+            os.path.relpath(history / "37.0/public" / jar, public)
+        )
+    current = sdk / "current/public"
+    current.mkdir(parents=True, exist_ok=True)
+    # Cronet and APEX rules look up the platform through this source-tree path.
+    (current / "android.jar").symlink_to("../../37.0/public/android.jar")
+    system_jar = sdk / "current/system/android.jar"
+    system_jar.parent.mkdir(parents=True, exist_ok=True)
+    system_jar.symlink_to(
+        os.path.relpath(history / "current/system/android.jar", system_jar.parent)
+    )
+    lambda_stubs = sdk / "tools/core-lambda-stubs.jar"
+    lambda_stubs.parent.mkdir(parents=True, exist_ok=True)
+    lambda_stubs.symlink_to(
+        os.path.relpath(history / "tools/core-lambda-stubs.jar", lambda_stubs.parent)
+    )
+    r8 = source / "prebuilts/r8"
+    r8.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(
+        LOCKS.parent / "configs/r8-annotations.Android.bp", r8 / "Android.bp"
+    )
+    for name in ("keepanno-annotations.jar", "keepanno-LICENSE"):
+        (r8 / name).symlink_to(os.path.relpath(history / "tools" / name, r8))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive_directory", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    archives: Path = args.archive_directory.resolve()
+    source: Path = args.destination.absolute()
+    source.parent.mkdir(parents=True, exist_ok=True)
+    fs = subprocess.check_output(
+        ["findmnt", "-n", "-o", "FSTYPE", "-T", source.parent], text=True
+    ).strip()
+    if fs in {"tmpfs", "ramfs", ""}:
+        raise ValueError(f"Use a disk-backed source directory: {source}")
+    for entry in [
+        *(p.archive for lock in ARCHIVE_LOCKS for p in projects(lock)),
+        *files().values(),
+    ]:
+        entry.check(archives / entry.name)
+    prepare(archives, source)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,51 @@
+Subject: Record libxml2 compiled code terms on the guest library and tool
+
+The MIT grant covers the compiled library and xmllint. The two source
+headers with an additional ISC grant remain with their original notices.
+The original package metadata and DocBook fixture grant remain available.
+
+--- a/external/libxml2/Android.bp
++++ b/external/libxml2/Android.bp
+@@ -65,6 +65,19 @@
+     ],
+     license_text: [
+         "Copyright",
++    ],
++}
++
++license {
++    name: "external_libxml2_compiled_code_license",
++    visibility: [":__subpackages__"],
++    license_kinds: [
++        "SPDX-license-identifier-MIT",
++        "SPDX-license-identifier-ISC",
++    ],
++    license_text: [
++        "Copyright",
++        "LICENSE.dict-and-list",
+     ],
+ }
+ 
+@@ -131,6 +144,7 @@
+ 
+ cc_library {
+     name: "libxml2",
++    licenses: ["external_libxml2_compiled_code_license"],
+     defaults: ["libxml2-defaults"],
+     vendor_available: true,
+     product_available: true,
+@@ -167,12 +181,14 @@
+ 
+ cc_library_static {
+     name: "libxml2_ndk",
++    licenses: ["external_libxml2_compiled_code_license"],
+     defaults: ["libxml2-defaults"],
+     sdk_version: "current",
+ }
+ 
+ cc_binary_host {
+     name: "xmllint",
++    licenses: ["external_libxml2_compiled_code_license"],
+     srcs: [
+         "lintmain.c",
+         "shell.c",

@@ -1,0 +1,46 @@
+Associate the two zstd-jni license texts with the Seedvault import.
+
+The selected x86-64 JNI library embeds the Zstandard implementation. Its
+JNI wrapper and compression library have separate, audited BSD notices.
+Declare both on the AAR import so the package notice can follow the
+existing static dependency to the installed Seedvault APK.
+
+Pinned build definitions:
+https://github.com/LineageOS/android_packages_apps_Seedvault/blob/cd6ab3fa1631d8c230b16a66239faca1e370b27e/libs/Android.bp
+
+--- a/packages/apps/Seedvault/Android.bp
++++ b/packages/apps/Seedvault/Android.bp
+@@ -3,6 +3,20 @@
+ // SPDX-License-Identifier: Apache-2.0
+ //
+ 
++license {
++    name: "seedvault_zstd_jni_wrapper_license",
++    visibility: [":__subpackages__"],
++    license_kinds: ["SPDX-license-identifier-BSD-2-Clause"],
++    license_text: ["LICENSES/zstd-jni-LICENSE"],
++}
++
++license {
++    name: "seedvault_zstd_jni_embedded_zstd_license",
++    visibility: [":__subpackages__"],
++    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
++    license_text: ["LICENSES/zstd-library-LICENSE"],
++}
++
+ android_app {
+     name: "Seedvault",
+     srcs: [
+--- a/packages/apps/Seedvault/libs/Android.bp
++++ b/packages/apps/Seedvault/libs/Android.bp
+@@ -5,6 +5,10 @@
+ 
+ android_library_import {
+     name: "seedvault-lib-zstd-jni",
++    licenses: [
++        "seedvault_zstd_jni_wrapper_license",
++        "seedvault_zstd_jni_embedded_zstd_license",
++    ],
+     aars: ["zstd-jni-1.5.7-11.aar"],
+     sdk_version: "current",
+     extract_jni: true,

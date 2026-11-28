@@ -1,0 +1,15 @@
+The Goldfish product has its own power HAL. Keep the LineageOS physical-device
+power HAL out of Soong's source scan for this product. Its namespace imports
+Pixel projects that the emulator build does not use.
+
+https://github.com/LineageOS/android_hardware_lineage_interfaces/tree/lineage-24.0/power-libperfmgr
+
+--- a/vendor/lineage/build/target/product/lineage_sdk_phone_x86_64.mk
++++ b/vendor/lineage/build/target/product/lineage_sdk_phone_x86_64.mk
+@@ -42,3 +42,6 @@
+ 
+ # Keep Adobe-dependent CTS targets outside the AVD build graph.
+ PRODUCT_SOURCE_ROOT_DIRS += -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-0081 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-22423 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2026-0067 -cts/tests/camera
++
++# The emulator uses the Goldfish power HAL.
++PRODUCT_SOURCE_ROOT_DIRS += -hardware/lineage/interfaces/power-libperfmgr
