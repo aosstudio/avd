@@ -1,8 +1,5 @@
 build/soong	soong-skip-api-history-for-disabled-sdk-library.patch
 device/google/cuttlefish	cuttlefish-unregistered-display-team-metadata.patch
-.	apksig-local-avd-signing.patch
-packages/providers/MediaProvider	photopicker-lint-test-fixture-types.patch
-.	adb-guest-omit-fastdeploy-fixtures.patch
 .	guest-without-adobe-dng-sdk.patch
 packages/modules/Telephony	telephony-source-libphonenumber.patch
 packages/apps/ExactCalculator	guest-exactcalculator-crcalc-source.patch

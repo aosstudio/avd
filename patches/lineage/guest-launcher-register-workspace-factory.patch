@@ -14,11 +14,9 @@ Related flag issue: https://issuetracker.google.com/issues/450695990
          Log.d("LauncherApp", "getAppFunctionConfiguration");
          AppFunctionConfiguration.Builder builder = new AppFunctionConfiguration.Builder();
 -        if (Flags.condoPlanner()) {
--            builder.addEnclosingClassFactory(WorkspaceAppFunctions.class,
--                    () -> getAppComponent().getWorkspaceAppFunctions());
+             builder.addEnclosingClassFactory(WorkspaceAppFunctions.class,
+                     () -> getAppComponent().getWorkspaceAppFunctions());
 -        }
-+        builder.addEnclosingClassFactory(WorkspaceAppFunctions.class,
-+                () -> getAppComponent().getWorkspaceAppFunctions());
          return builder.build();
      }
  }

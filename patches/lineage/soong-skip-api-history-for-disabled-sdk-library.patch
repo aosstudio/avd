@@ -8,24 +8,14 @@ Preserve other component edges and enabled libraries' compatibility checks.
 
 --- a/java/sdk_library.go
 +++ b/java/sdk_library.go
-@@ -1461,3 +1461,4 @@
- func (module *SdkLibrary) ComponentDepsMutator(ctx android.BottomUpMutatorContext) {
-+	checkApiHistory := module.Enabled(ctx)
- 	for _, apiScope := range module.getGeneratedApiScopes(ctx) {
- 		// Add dependencies to the stubs library
-@@ -1473,8 +1474,9 @@
--		// Add dependencies on the latest finalized version of the API .txt file.
--		latestApiModuleName := module.latestApiModuleName(apiScope)
--		ctx.AddDependency(module, apiScope.latestApiModuleTag, latestApiModuleName)
-+		if checkApiHistory {
-+			// Add dependencies on the latest finalized API and removed API files.
-+			latestApiModuleName := module.latestApiModuleName(apiScope)
-+			ctx.AddDependency(module, apiScope.latestApiModuleTag, latestApiModuleName)
+@@ -1470,6 +1470,10 @@
+ 		// Add a dependency on the stubs source in order to access both stubs source and api information.
+ 		ctx.AddVariationDependencies(nil, apiScope.stubsSourceAndApiTag, module.droidstubsModuleName(apiScope))
  
--		// Add dependencies on the latest finalized version of the remove API .txt file.
--		latestRemovedApiModuleName := module.latestRemovedApiModuleName(apiScope)
--		ctx.AddDependency(module, apiScope.latestRemovedApiModuleTag, latestRemovedApiModuleName)
-+			latestRemovedApiModuleName := module.latestRemovedApiModuleName(apiScope)
-+			ctx.AddDependency(module, apiScope.latestRemovedApiModuleTag, latestRemovedApiModuleName)
++		if !module.Enabled(ctx) {
++			continue
 +		}
- 	}
++
+ 		// Add dependencies on the latest finalized version of the API .txt file.
+ 		latestApiModuleName := module.latestApiModuleName(apiScope)
+ 		ctx.AddDependency(module, apiScope.latestApiModuleTag, latestApiModuleName)
