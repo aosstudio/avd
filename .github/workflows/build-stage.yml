@@ -84,8 +84,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # TODO: Remove periodic runner diagnostics after identifying the plan shutdown.
           if [[ "$STAGE" == plan ]]; then
+            # TODO: Try more swap on the disposable hosted runner after Soong filled the default swap.
+            swap_file=$(mktemp "$PWD/out/.plan-swap.XXXXXXXX")
+            fallocate -l 8G "$swap_file"
+            sudo mkswap "$swap_file"
+            sudo swapon "$swap_file"
+
+            # TODO: Remove periodic resource logs after verifying plan fits on the hosted runner.
             (
               while true; do
                 date -u '+Plan resources at %FT%TZ'
