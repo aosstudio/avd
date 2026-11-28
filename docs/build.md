@@ -49,7 +49,7 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04 and uses the private `ghcr.io/aosstudio/avd-build-inputs` cache. Grant the repository's Actions workflows access to the package.
 
-Select **cache_only** to populate the upstream source and Release caches for the selected branch. A separate job with read-only registry access restores a sample from each source archive group.
+Select **cache_only** to populate the upstream source and Release caches for the selected branch. A separate job with read-only registry access restores samples from the source groups and uses the regular host bootstrap script to build and check `acp` and One True Awk with networking disabled.
 
 The `plan` job fills the OCI cache from the upstream archive and AOSStudio Release locks. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 

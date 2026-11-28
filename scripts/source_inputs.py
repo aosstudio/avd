@@ -150,7 +150,23 @@ def projects(archive_lock: str = "source-archives.json") -> list[Project]:
             (entry for entry in (path, *path.parents) if str(entry) in entries), None
         )
         if owner is None:
-            raise ValueError(f"No manifest revision for {path}")
+            commit = expected.get("commit", "")
+            if not re.fullmatch(r"[0-9a-f]{40}", commit):
+                raise ValueError(f"No pinned upstream revision for {path}")
+            repository = relative(expected["repository"])
+            external_subtree = relative(expected["subtree"])
+            url = f"https://android.googlesource.com/{repository}/+archive/{commit}/{external_subtree}.tar.gz"
+            filename = f"{'__'.join(path.parts)}-{commit}.tar.gz"
+            result.append(
+                Project(
+                    path,
+                    commit,
+                    Download(filename, url, expected.get("sha256"), expected["tree"]),
+                    strip_prefix=False,
+                    links=(),
+                )
+            )
+            continue
         node = entries[str(owner)]
         name = node.attrib["name"]
         relative(name)
@@ -257,6 +273,24 @@ def stage_foundation_maven(source: Path) -> None:
             (licenses / filename).write_bytes(archive.read(member))
 
 
+def stage_room_processor_notices(source: Path) -> None:
+    processor = source / ANDROIDX_MAVEN.parent / "room-processor"
+    with (processor / "NOTICE").open("xb") as notices:
+        notices.write((source / "build/soong/licenses/LICENSE").read_bytes())
+        for jar in sorted(processor.glob("*.jar")):
+            with ZipFile(jar) as archive:
+                for member in sorted(archive.namelist()):
+                    if member.endswith("/"):
+                        continue
+                    if (
+                        PurePosixPath(member)
+                        .name.upper()
+                        .startswith(("LICENSE", "NOTICE"))
+                    ):
+                        notices.write(f"\n\n{jar.name}: {member}\n\n".encode())
+                        notices.write(archive.read(member))
+
+
 def prepare(archives: Path, source: Path) -> None:
     selection = sorted(
         (project for lock in ARCHIVE_LOCKS for project in projects(lock)),
@@ -278,6 +312,22 @@ def prepare(archives: Path, source: Path) -> None:
             )
 
     stage_foundation_maven(source)
+    stage_room_processor_notices(source)
+    recyclerview = source / "external/androidx-recyclerview"
+    shutil.copyfile(
+        LOCKS.parent / "configs/recyclerview.Android.bp", recyclerview / "Android.bp"
+    )
+    shutil.copyfile(
+        LOCKS.parent / "configs/recyclerview.AndroidManifest.xml",
+        recyclerview / "AndroidManifest.xml",
+    )
+    glide_notice = source / "prebuilts/maven_repo/bumptech/LICENSE"
+    with glide_notice.open("ab") as notice:
+        notice.write(b"\n\n")
+        notice.write((LOCKS.parent / "configs/glide-NOTICE").read_bytes())
+        notice.write(b"\n")
+        notice.write((source / "external/guava/LICENSE").read_bytes())
+
     ndk = source / "prebuilts/ndk"
     shutil.copyfile(LOCKS.parent / "configs/ndk-headers.Android.bp", ndk / "Android.bp")
     cpufeatures = ndk / "current/sources/android/cpufeatures"

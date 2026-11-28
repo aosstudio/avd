@@ -61,7 +61,13 @@ jobs:
           python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
             --report out/split/input-disk.jsonl -- python scripts/stage.py inputs plan
 
-      - name: Restore locked source samples
+      - name: Install cache check prerequisites
+        if: inputs.stage == 'cache-check'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bison bubblewrap build-essential flex m4
+
+      - name: Restore cached inputs and compile host tools offline
         if: inputs.stage == 'cache-check'
         run: python scripts/stage.py inputs cache-check
 

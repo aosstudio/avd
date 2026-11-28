@@ -13,3 +13,37 @@ license {
     license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
     license_text: ["m2repository/androidx/room/room-external-antlr/2.8.4/LICENSE.txt"],
 }
+
+license {
+    name: "aosstudio_room_host_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "legacy_unencumbered",
+    ],
+    license_text: ["room-processor/NOTICE", "room-processor/sqlite-jdbc-NOTICE"],
+}
+
+java_import_host {
+    name: "aosstudio_room_host_dependencies",
+    jars: ["room-processor/*.jar"],
+    licenses: ["aosstudio_room_host_license"],
+}
+
+java_plugin {
+    name: "androidx.room_room-compiler-plugin",
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.room_room-common",
+        "androidx.room_room-compiler",
+        "androidx.room_room-compiler-processing",
+        "androidx.room_room-external-antlr",
+        "androidx.room_room-migration",
+        "aosstudio_room_host_dependencies",
+        "kotlin-annotations",
+        "kotlin-reflect",
+        "kotlin-stdlib",
+    ],
+    processor_class: "androidx.room.RoomProcessor",
+    generates_api: true,
+}

@@ -360,6 +360,126 @@
     "url": "https://android.googlesource.com/platform/prebuilts/jdk/jdk8/+/6cd518be7a7147ed5b1053edfbf66379bf5a45f9/linux-x86/jre/lib/jce.jar?format=TEXT"
   },
   {
+    "name": "android-37.0-public-api.txt",
+    "path": "prebuilts/sdk/37.0/public/api/android.txt",
+    "sha256": "120e49c34fb809f007d433d20c13de9a374c969d5a87792f2336931956581933",
+    "url": "https://raw.githubusercontent.com/aosstudio/sdk-platform/d58daa71e8460248d5ddef2a85420685cb676dea/api/37.0/public.txt"
+  },
+  {
+    "name": "android-37.0-system-api.txt",
+    "path": "prebuilts/sdk/37.0/system/api/android.txt",
+    "sha256": "a1ffa7cefa1f627d88393ca386735b8d2913c9ad95921b42c9aa0c22e2f8c098",
+    "url": "https://raw.githubusercontent.com/aosstudio/sdk-platform/d58daa71e8460248d5ddef2a85420685cb676dea/api/37.0/system.txt"
+  },
+  {
+    "name": "kotlinx-serialization-core-jvm-1.7.3.jar",
+    "path": "prebuilts/sdk/current/androidx/m2repository/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.jar",
+    "sha256": "f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.jar"
+  },
+  {
+    "name": "kotlinx-serialization-core-jvm-1.7.3.pom",
+    "path": "prebuilts/sdk/current/androidx/m2repository/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.pom",
+    "sha256": "734f5f749208dd0bef3d98caa594cf9222afdf0fee5b6843347a8fe64e240427",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.pom"
+  },
+  {
+    "name": "room-host-commons-codec-1.15.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/commons-codec-1.15.jar",
+    "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+    "url": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.15/commons-codec-1.15.jar"
+  },
+  {
+    "name": "room-host-auto-common-1.2.1.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/auto-common-1.2.1.jar",
+    "sha256": "f43f29fe2a6ebaf04b2598cdeec32a4e346d49a9404e990f5fc19c19f3a28d0e",
+    "url": "https://repo.maven.apache.org/maven2/com/google/auto/auto-common/1.2.1/auto-common-1.2.1.jar"
+  },
+  {
+    "name": "room-host-auto-value-annotations-1.6.3.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/auto-value-annotations-1.6.3.jar",
+    "sha256": "0e951fee8c31f60270bc46553a8586001b7b93dbb12aec06373aa99a150392c0",
+    "url": "https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.3/auto-value-annotations-1.6.3.jar"
+  },
+  {
+    "name": "room-host-symbol-processing-api-2.0.10-1.0.24.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/symbol-processing-api-2.0.10-1.0.24.jar",
+    "sha256": "dd7dde070be54de66c7bdd4de04c43fb429e0c62bb132a6448cfa33653afb229",
+    "url": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-api/2.0.10-1.0.24/symbol-processing-api-2.0.10-1.0.24.jar"
+  },
+  {
+    "name": "room-host-guava-33.2.1-jre.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/guava-33.2.1-jre.jar",
+    "sha256": "452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/33.2.1-jre/guava-33.2.1-jre.jar"
+  },
+  {
+    "name": "room-host-failureaccess-1.0.2.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/failureaccess-1.0.2.jar",
+    "sha256": "8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar"
+  },
+  {
+    "name": "room-host-javapoet-1.13.0.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/javapoet-1.13.0.jar",
+    "sha256": "4c7517e848a71b36d069d12bb3bf46a70fd4cda3105d822b0ed2e19c00b69291",
+    "url": "https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.13.0/javapoet-1.13.0.jar"
+  },
+  {
+    "name": "room-host-kotlinpoet-jvm-2.0.0.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/kotlinpoet-jvm-2.0.0.jar",
+    "sha256": "65e2d5e1c7844861d134635692791f7dbac808adb060da7329c18c4bd88d2acb",
+    "url": "https://repo.maven.apache.org/maven2/com/squareup/kotlinpoet-jvm/2.0.0/kotlinpoet-jvm-2.0.0.jar"
+  },
+  {
+    "name": "room-host-kotlinpoet-javapoet-2.0.0.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/kotlinpoet-javapoet-2.0.0.jar",
+    "sha256": "2929f3b9a8d739d0aea40bf3c7bd01fad3a7cd2d0fb56f2de248ebb9b46774a4",
+    "url": "https://repo.maven.apache.org/maven2/com/squareup/kotlinpoet-javapoet/2.0.0/kotlinpoet-javapoet-2.0.0.jar"
+  },
+  {
+    "name": "room-host-kotlin-metadata-jvm-2.2.0.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/kotlin-metadata-jvm-2.2.0.jar",
+    "sha256": "501222ae7d63527e55f2e5e645f18d4eff2c19074c85b9bc055866e3ed2b17bf",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-metadata-jvm/2.2.0/kotlin-metadata-jvm-2.2.0.jar"
+  },
+  {
+    "name": "room-host-kotlinx-serialization-core-jvm-1.8.1.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/kotlinx-serialization-core-jvm-1.8.1.jar",
+    "sha256": "3565b6d4d789bf70683c45566944287fc1d8dc75c23d98bd87d01059cc76f2b3",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.8.1/kotlinx-serialization-core-jvm-1.8.1.jar"
+  },
+  {
+    "name": "room-host-kotlinx-serialization-json-jvm-1.8.1.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/kotlinx-serialization-json-jvm-1.8.1.jar",
+    "sha256": "8769e5647557e3700919c32d508f5c5dad53c5d8234cd10846354fbcff14aa24",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.8.1/kotlinx-serialization-json-jvm-1.8.1.jar"
+  },
+  {
+    "name": "room-host-jspecify-1.0.0.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/jspecify-1.0.0.jar",
+    "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+    "url": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar"
+  },
+  {
+    "name": "room-host-sqlite-jdbc-3.41.2.2.jar",
+    "path": "prebuilts/sdk/current/androidx/room-processor/sqlite-jdbc-3.41.2.2.jar",
+    "sha256": "0cdab410947e04b6743df99cf1543267ddd107357d6f76948d145be590fd497d",
+    "url": "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.41.2.2/sqlite-jdbc-3.41.2.2.jar"
+  },
+  {
+    "name": "room-host-sqlite-jdbc-NOTICE",
+    "path": "prebuilts/sdk/current/androidx/room-processor/sqlite-jdbc-NOTICE",
+    "sha256": "a0670cf020edf700524c43c85321c2ba027a8bace5682001db60875d4a9fe52b",
+    "url": "https://raw.githubusercontent.com/xerial/sqlite-jdbc/080c808eac7612f90852e09088f75806afafa15b/NOTICE"
+  },
+  {
+    "name": "androidx-recyclerview-LICENSE.b64",
+    "path": "external/androidx-recyclerview/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/7538c6d99eec74c0a84f2860486af6887a750fed/LICENSE.txt?format=TEXT"
+  },
+  {
     "name": "ndk-NOTICE.b64",
     "path": "prebuilts/ndk/NOTICE",
     "sha256": "aa7d956ca29876fdbeca018de00382cf5719520f7b8587c1e8153f02b899a6ba",

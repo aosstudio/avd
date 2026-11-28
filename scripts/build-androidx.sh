@@ -23,10 +23,18 @@ cd -- "$source/prebuilts/sdk/current/androidx"
 # The replacement arguments use Go regexp capture references.
 # shellcheck disable=SC2016
 "$work/pom2bp" --sdk-version 37.0 --write-cmd=false --prepend "$root/configs/androidx-licenses.Android.bp" \
+    --rewrite '^androidx\.constraintlayout:constraintlayout$=androidx-constraintlayout_constraintlayout' \
     --rewrite '^(androidx\.[^:]+):(.+)-(android|jvm)$=${1}_${2}' \
     --rewrite '^(androidx\.[^:]+):(.+)$=${1}_${2}' \
+    --rewrite '^com\.google\.android\.material:material$=com.google.android.material_material' \
     --rewrite '^org.jetbrains.kotlin:kotlin-stdlib$=kotlin-stdlib' \
-    --host-and-device androidx.annotation:annotation-jvm m2repository |
+    --rewrite '^org\.jetbrains\.kotlinx:kotlinx-serialization-core$=kotlinx-serialization-core-jvm' \
+    --host androidx.room:room-compiler \
+    --host androidx.room:room-compiler-processing \
+    --host-and-device androidx.annotation:annotation-jvm \
+    --host-and-device androidx.room:room-common-jvm \
+    --host-and-device androidx.room:room-external-antlr \
+    --host-and-device androidx.room:room-migration-jvm m2repository |
     sed -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
         -e '/^    name: "androidx.room_room-external-antlr",$/a\    licenses: ["aosstudio_androidx_antlr_license"],' \
         >"$work/Android.bp"
