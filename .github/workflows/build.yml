@@ -26,6 +26,17 @@ jobs:
       stage: plan
       cache_only: ${{ inputs.cache_only }}
 
+  cache-check:
+    needs: plan
+    if: inputs.cache_only
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: cache-check
+      cache_only: true
+
   prepare:
     needs: plan
     if: '!inputs.cache_only'

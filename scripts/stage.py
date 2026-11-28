@@ -14,7 +14,7 @@ from typing import cast
 from input_cache import Download, InputCache
 from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
 from release_cache import ReleaseCache
-from source_inputs import checkout, projects
+from source_inputs import ARCHIVE_LOCKS, checkout, projects
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
@@ -29,6 +29,13 @@ MINIDEBUG = [
     "art-host/create_minidebuginfo",
     "art-host/libc++.so",
 ]
+
+SOURCE_CACHE_SAMPLES = {
+    "build/blueprint",
+    "external/go-cmp",
+    "external/rust/android-crates-io/crates/android_log-sys",
+    "prebuilts/clang/host/linux-x86/soong",
+}
 
 
 def output(name: str, value: str) -> None:
@@ -143,6 +150,21 @@ def unpack_inputs(kind: str, target: Path) -> None:
                 stream.stdout.close()
             if stream.wait():
                 raise OSError(f"Could not read {kind} bundle layers")
+
+
+def check_source_cache() -> None:
+    cache = registry_input_cache()
+    directory = OUT / "source-archives"
+    for lock in ARCHIVE_LOCKS:
+        selection = projects(lock)
+        samples = [
+            project.archive
+            for project in selection
+            if str(project.path) in SOURCE_CACHE_SAMPLES
+        ]
+        if len(samples) != 1:
+            raise ValueError(f"Expected one source cache sample for {lock}")
+        cache.restore([project.archive for project in selection], samples, directory)
 
 
 def build_environment(stage: str) -> dict[str, str]:
@@ -420,12 +442,16 @@ def main() -> None:
         return
     ensure_disk()
     if args.command == "inputs":
+        if args.stage == "cache-check":
+            check_source_cache()
+            return
         if args.stage != "plan":
             parser.error("Only plan populates the input cache")
         restore_releases("seed")
-        registry_input_cache().seed(
-            [project.archive for project in projects()], OUT / "source-archives"
-        )
+        upstream = registry_input_cache()
+        for lock in ARCHIVE_LOCKS:
+            contents = [project.archive for project in projects(lock)]
+            upstream.seed(contents, OUT / "source-archives")
         return
     cache = ReleaseCache(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"])
     if args.command == "lookup":

@@ -40,12 +40,12 @@ jobs:
         run: python scripts/stage.py lookup "$STAGE"
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'plan' || inputs.stage == 'verify'
+        if: steps.cache.outputs.hit == 'false' || contains(fromJSON('["plan","cache-check","verify"]'), inputs.stage)
         with:
           version: '1.4.0'
 
       - name: Authenticate to the private input registry
-        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'plan' || inputs.stage == 'verify'
+        if: steps.cache.outputs.hit == 'false' || contains(fromJSON('["plan","cache-check","verify"]'), inputs.stage)
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: |
@@ -60,6 +60,10 @@ jobs:
           mkdir -p out/split
           python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
             --report out/split/input-disk.jsonl -- python scripts/stage.py inputs plan
+
+      - name: Restore locked source samples
+        if: inputs.stage == 'cache-check'
+        run: python scripts/stage.py inputs cache-check
 
       - name: Install build prerequisites
         if: steps.cache.outputs.hit == 'false' && !inputs.cache_only

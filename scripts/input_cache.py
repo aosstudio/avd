@@ -82,26 +82,29 @@ def git_tree(archive: Path, *, strip_prefix: bool = False) -> str:
 class Download:
     name: str
     url: str
-    sha256: str
+    sha256: str | None = None
     tree: str | None = None
 
     def __post_init__(self) -> None:
         if not (
             re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", self.name)
             and self.url.startswith("https://")
-            and re.fullmatch(r"[0-9a-f]{64}", self.sha256)
+            and (self.sha256 is not None or self.tree is not None)
+            and (self.sha256 is None or re.fullmatch(r"[0-9a-f]{64}", self.sha256))
             and (self.tree is None or re.fullmatch(r"[0-9a-f]{40}", self.tree))
         ):
             raise ValueError(f"Invalid input lock for {self.name}")
 
     def check(self, path: Path) -> None:
-        with path.open("rb") as stream:
-            actual = file_digest(stream, "sha256").hexdigest()
-        if actual == self.sha256:
-            return
+        if self.sha256 is not None:
+            with path.open("rb") as stream:
+                if file_digest(stream, "sha256").hexdigest() == self.sha256:
+                    return
         github = self.url.startswith("https://codeload.github.com/")
-        if self.tree is None or git_tree(path, strip_prefix=github) != self.tree:
+        if self.tree is None:
             raise ValueError(f"SHA-256 mismatch for {self.name}")
+        if git_tree(path, strip_prefix=github) != self.tree:
+            raise ValueError(f"Git tree mismatch for {self.name}")
 
     def fetch(self, path: Path) -> None:
         subprocess.run(

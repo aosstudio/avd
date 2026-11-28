@@ -13,6 +13,12 @@ from xml.etree import ElementTree
 from input_cache import Download
 
 LOCKS = Path(__file__).resolve().parents[1] / "locks"
+ARCHIVE_LOCKS = (
+    "source-archives.json",
+    "system-archives.json",
+    "rust-archives.json",
+    "toolchain-archives.json",
+)
 
 
 def relative(value: str) -> PurePosixPath:
@@ -31,7 +37,7 @@ class Project:
     links: tuple[tuple[PurePosixPath, PurePosixPath], ...]
 
 
-def projects() -> list[Project]:
+def projects(archive_lock: str = "source-archives.json") -> list[Project]:
     lock = json.loads((LOCKS / "inputs.json").read_text())
     snapshot = (LOCKS / "lineage-24.0.xml").read_bytes()
     if sha256(snapshot).hexdigest() != lock["lineage"]["manifest_sha256"]:
@@ -47,13 +53,15 @@ def projects() -> list[Project]:
     remotes = {
         node.attrib["name"]: node.attrib["fetch"] for node in manifest.findall("remote")
     }
-    hashes: dict[str, dict[str, str]] = json.loads(
-        (LOCKS / "source-archives.json").read_text()
-    )
-    libxaac = lock["libxaac"]
-    hashes["external/libxaac"] = {"sha256": libxaac["sha256"], "tree": libxaac["tree"]}
-    if entries["external/libxaac"].attrib["revision"] != libxaac["commit"]:
-        raise ValueError("The libxaac and LineageOS revisions differ")
+    hashes: dict[str, dict[str, str]] = json.loads((LOCKS / archive_lock).read_text())
+    if archive_lock == "source-archives.json":
+        libxaac = lock["libxaac"]
+        hashes["external/libxaac"] = {
+            "sha256": libxaac["sha256"],
+            "tree": libxaac["tree"],
+        }
+        if entries["external/libxaac"].attrib["revision"] != libxaac["commit"]:
+            raise ValueError("The libxaac and LineageOS revisions differ")
 
     result = []
     for value, expected in hashes.items():
@@ -82,7 +90,7 @@ def projects() -> list[Project]:
             Project(
                 path,
                 commit,
-                Download(filename, url, expected["sha256"], expected.get("tree")),
+                Download(filename, url, expected.get("sha256"), expected.get("tree")),
                 strip_prefix=remote == "https://github.com/",
                 links=tuple(
                     (relative(link.attrib["src"]), relative(link.attrib["dest"]))
