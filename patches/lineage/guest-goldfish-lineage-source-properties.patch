@@ -8,19 +8,16 @@ AndroidVersion.ApiLevel property.
 
 --- a/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
 +++ b/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
-@@ -6,7 +6,15 @@
+@@ -6,7 +6,11 @@
  
  emulator_img_source_prop := $(TARGET_OUT_INTERMEDIATES)/source.properties
  $(emulator_img_source_prop): $(PRODUCT_SDK_ADDON_SYS_IMG_SOURCE_PROP)
-+ifneq ($(filter lineage_sdk_%,$(TARGET_PRODUCT)),)
+-	$(process_prop_template)
 +	@echo "Generate $@"
 +	$(hide) mkdir -p $(dir $@)
 +	$(hide) sed -e 's/$${PLATFORM_VERSION}/$(PLATFORM_VERSION)/g' \
 +		-e 's/$${PLATFORM_SDK_VERSION}/$(PLATFORM_SDK_VERSION)/g' \
 +		-e 's/$${TARGET_CPU_ABI}/$(TARGET_CPU_ABI)/g' $< > $@
-+else
- 	$(process_prop_template)
-+endif
  
  ifeq ($(TARGET_ARCH), x86)
  # a 32bit guest on a 64bit kernel

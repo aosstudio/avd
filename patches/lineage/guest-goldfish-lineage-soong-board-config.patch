@@ -4,12 +4,10 @@ https://gitlab.com/LineageOS/issues/android/-/issues/2850
 https://gitlab.com/LineageOS/issues/android/-/issues/4510
 --- a/device/generic/goldfish/board/emu64x/BoardConfig.mk
 +++ b/device/generic/goldfish/board/emu64x/BoardConfig.mk
-@@ -24,3 +24,8 @@
+@@ -24,3 +24,6 @@
  $(call soong_config_set,cpython3,force_build_host,true)
  
  BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800
 +
 +# Export the LineageOS build settings for the LineageOS SDK phone.
-+ifeq ($(TARGET_PRODUCT),lineage_sdk_phone_x86_64)
 +include vendor/lineage/config/BoardConfigSoong.mk
-+endif

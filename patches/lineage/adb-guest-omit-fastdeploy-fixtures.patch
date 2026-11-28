@@ -1,124 +1,33 @@
 --- a/packages/modules/adb/Android.bp
 +++ b/packages/modules/adb/Android.bp
-@@ -1147,55 +1147,6 @@
+@@ -1147,6 +1147,7 @@
      },
  }
  
--cc_test_host {
--    name: "fastdeploy_test",
--    defaults: ["adb_defaults"],
--    srcs: [
--        "fastdeploy/deploypatchgenerator/apk_archive_test.cpp",
--        "fastdeploy/deploypatchgenerator/deploy_patch_generator_test.cpp",
--        "fastdeploy/deploypatchgenerator/patch_utils_test.cpp",
--    ],
--    static_libs: [
--        "libadb_crypto_static",
--        "libadb_host",
--        "libadb_host_protos",
--        "libadb_pairing_auth_static",
--        "libadb_pairing_connection_static",
--        "libadb_protos_static",
--        "libadb_sysdeps",
--        "libadb_tls_connection_static",
--        "libandroidfw",
--        "libbase",
--        "libcrypto",
--        "libcrypto_utils",
--        "libcutils",
--        "libdiagnose_usb",
--        "libfastdeploy_host",
--        "liblog",
--        "libopenscreen-discovery",
--        "libopenscreen-platform-impl",
--        "libprotobuf-cpp-full",
--        "libssl",
--        "libusb",
--        "libutils",
--        "libz",
--        "libziparchive",
--        "libadbmdns_bridge",
--    ],
--    target: {
--        windows: {
--            enabled: true,
--            shared_libs: ["AdbWinApi"],
--        },
--    },
--    data: [
--        "fastdeploy/testdata/rotating_cube-metadata-release.data",
--        "fastdeploy/testdata/rotating_cube-release.apk",
--        "fastdeploy/testdata/sample.apk",
--        "fastdeploy/testdata/sample.cd",
--    ],
--}
--
++/*
+ cc_test_host {
+     name: "fastdeploy_test",
+     defaults: ["adb_defaults"],
+@@ -1196,6 +1197,7 @@
+     ],
+ }
+ 
++*/
  aconfig_declarations {
      name: "adbd_flags",
      container: "com.android.adbd",
 --- a/packages/modules/adb/fastdeploy/Android.bp
 +++ b/packages/modules/adb/fastdeploy/Android.bp
-@@ -47,63 +47,3 @@
+@@ -47,6 +47,7 @@
      },
  }
  
--android_test {
--    name: "FastDeployTests",
--
--    manifest: "AndroidManifest.xml",
--
--    srcs: [
--        "deployagent/test/com/android/fastdeploy/ApkArchiveTest.java",
--    ],
--
--    static_libs: [
--        "androidx.test.core",
--        "androidx.test.runner",
--        "androidx.test.rules",
--        "deployagent_lib",
--        "mockito-target-inline-minus-junit4",
--    ],
--
--    libs: [
--        "android.test.runner.stubs.system",
--        "android.test.base.stubs.system",
--        "android.test.mock.stubs.system",
--    ],
--
--    data: [
--        "testdata/sample.apk",
--        "testdata/sample.cd",
--    ],
--
--    optimize: {
--        enabled: false,
--    },
--
--    test_config: "FastDeployTests.xml",
--
--    test_suites: [
--        "general-tests",
--    ],
--}
--
--java_test_host {
--    name: "FastDeployHostTests",
--    srcs: [
--        "deployagent/test/com/android/fastdeploy/FastDeployTest.java",
--    ],
--    data: [
--        "testdata/helloworld5.apk",
--        "testdata/helloworld7.apk",
--        "testdata/sample.apk",
--        "testdata/sample.cd",
--    ],
--    libs: [
--        "compatibility-host-util",
--        "cts-tradefed",
--        "tradefed",
--    ],
--    test_suites: [
--        "general-tests",
--    ],
--    test_config: "FastDeployHostDrivenTests.xml",
--}
++/*
+ android_test {
+     name: "FastDeployTests",
+ 
+@@ -107,3 +108,4 @@
+     ],
+     test_config: "FastDeployHostDrivenTests.xml",
+ }
++*/

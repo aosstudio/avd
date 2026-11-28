@@ -64,27 +64,21 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
      host_supported: true,
 --- a/frameworks/av/media/codec2/components/aac/Android.bp
 +++ b/frameworks/av/media/codec2/components/aac/Android.bp
-@@ -18,32 +18,16 @@
+@@ -17,6 +17,7 @@
+     ],
  }
  
++/*
  cc_library {
--    name: "libcodec2_soft_aacdec",
--    defaults: [
--        "libcodec2_soft-defaults",
--        "libcodec2_soft_sanitize_all-defaults",
--    ],
--
--    srcs: [
--        "C2SoftAacDec.cpp",
--        "DrcPresModeWrap.cpp",
--    ],
--
--    shared_libs: [
--        "libFraunhoferAAC",
--    ],
--}
--
--cc_library {
+     name: "libcodec2_soft_aacdec",
+     defaults: [
+@@ -34,16 +35,19 @@
+     ],
+ }
+ 
++*/
++
+ cc_library {
      name: "libcodec2_soft_aacenc",
      defaults: [
          "libcodec2_soft-defaults",
@@ -111,7 +105,7 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
  #define LOG_TAG "C2SoftAacEnc"
  #include <utils/Log.h>
  
-@@ -24,6 +24,9 @@
+@@ -24,9 +24,13 @@
  #include <SimpleC2Interface.h>
  #include <media/stagefright/foundation/MediaDefs.h>
  #include <media/stagefright/foundation/hexdump.h>
@@ -121,92 +115,39 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
  
  #include "C2SoftAacEnc.h"
  
-@@ -39,14 +42,10 @@
- }  // namespace
++#if 0  // Original FDK encoder.
+ namespace android {
  
- class C2SoftAacEnc::IntfImpl : public SimpleInterface<void>::BaseParams {
--public:
--    explicit IntfImpl(const std::shared_ptr<C2ReflectorHelper> &helper)
--        : SimpleInterface<void>::BaseParams(
--                helper,
--                COMPONENT_NAME,
--                C2Component::KIND_ENCODER,
--                C2Component::DOMAIN_AUDIO,
--                MEDIA_MIMETYPE_AUDIO_AAC) {
+ namespace {
+@@ -698,3 +702,412 @@
+     ALOGV("in %s", __func__);
+     delete factory;
+ }
++#endif
++
++namespace android {
++
++namespace {
++
++constexpr char COMPONENT_NAME[] = "c2.android.aac.encoder";
++
++// Tolerance (5us) during comparison to desensitize for rounding errors
++constexpr int64_t kTimestampToleranceUs = 5;
++
++}  // namespace
++
++class C2SoftAacEnc::IntfImpl : public SimpleInterface<void>::BaseParams {
 +  public:
 +    explicit IntfImpl(const std::shared_ptr<C2ReflectorHelper>& helper)
 +        : SimpleInterface<void>::BaseParams(helper, COMPONENT_NAME, C2Component::KIND_ENCODER,
 +                                            C2Component::DOMAIN_AUDIO, MEDIA_MIMETYPE_AUDIO_AAC) {
-         noPrivateBuffers();
-         noInputReferences();
-         noOutputReferences();
-@@ -54,294 +53,163 @@
-         noTimeStretch();
-         setDerivedInstance(this);
- 
--        addParameter(
--                DefineParam(mAttrib, C2_PARAMKEY_COMPONENT_ATTRIBUTES)
--                .withConstValue(new C2ComponentAttributesSetting(
--                    C2Component::ATTRIB_IS_TEMPORAL))
--                .build());
--
--        addParameter(
--                DefineParam(mSampleRate, C2_PARAMKEY_SAMPLE_RATE)
--                .withDefault(new C2StreamSampleRateInfo::input(0u, 44100))
--                .withFields({C2F(mSampleRate, value).oneOf({
--                    8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000
--                })})
--                .withSetter((Setter<decltype(*mSampleRate)>::StrictValueWithNoDeps))
--                .build());
--
--        addParameter(
--                DefineParam(mChannelCount, C2_PARAMKEY_CHANNEL_COUNT)
--                .withDefault(new C2StreamChannelCountInfo::input(0u, 1))
--                .withFields({C2F(mChannelCount, value).inRange(1, kMaxChannelCount)})
--                .withSetter(Setter<decltype(*mChannelCount)>::StrictValueWithNoDeps)
--                .build());
--
--        addParameter(
--                DefineParam(mBitrate, C2_PARAMKEY_BITRATE)
--                .withDefault(new C2StreamBitrateInfo::output(0u, 64000))
--                .withFields({C2F(mBitrate, value).inRange(8000, 960000)})
--                .withSetter(Setter<decltype(*mBitrate)>::NonStrictValueWithNoDeps)
--                .build());
--
--        addParameter(
--                DefineParam(mInputMaxBufSize, C2_PARAMKEY_INPUT_MAX_BUFFER_SIZE)
--                .withDefault(new C2StreamMaxBufferSizeInfo::input(0u, 8192))
--                .calculatedAs(MaxBufSizeCalculator, mChannelCount)
--                .build());
--
--        addParameter(
--                DefineParam(mProfileLevel, C2_PARAMKEY_PROFILE_LEVEL)
--                .withDefault(new C2StreamProfileLevelInfo::output(0u,
--                        C2Config::PROFILE_AAC_LC, C2Config::LEVEL_UNUSED))
--                .withFields({
--                    C2F(mProfileLevel, profile).oneOf({
--                            C2Config::PROFILE_AAC_LC,
--                            C2Config::PROFILE_AAC_HE,
--                            C2Config::PROFILE_AAC_HE_PS,
--                            C2Config::PROFILE_AAC_LD,
--                            C2Config::PROFILE_AAC_ELD}),
--                    C2F(mProfileLevel, level).oneOf({
--                            C2Config::LEVEL_UNUSED
--                    })
--                })
--                .withSetter(ProfileLevelSetter)
--                .build());
--
--       addParameter(
--                DefineParam(mSBRMode, C2_PARAMKEY_AAC_SBR_MODE)
--                .withDefault(new C2StreamAacSbrModeTuning::input(0u, AAC_SBR_AUTO))
--                .withFields({C2F(mSBRMode, value).oneOf({
--                            C2Config::AAC_SBR_OFF,
--                            C2Config::AAC_SBR_SINGLE_RATE,
--                            C2Config::AAC_SBR_DUAL_RATE,
--                            C2Config::AAC_SBR_AUTO })})
--                .withSetter(Setter<decltype(*mSBRMode)>::NonStrictValueWithNoDeps)
--                .build());
++        noPrivateBuffers();
++        noInputReferences();
++        noOutputReferences();
++        noInputLatency();
++        noTimeStretch();
++        setDerivedInstance(this);
++
 +        addParameter(DefineParam(mAttrib, C2_PARAMKEY_COMPONENT_ATTRIBUTES)
 +                             .withConstValue(new C2ComponentAttributesSetting(
 +                                     C2Component::ATTRIB_IS_TEMPORAL))
@@ -241,87 +182,46 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 +                             .withConstValue(new C2StreamProfileLevelInfo::output(
 +                                     0u, C2Config::PROFILE_AAC_LC, C2Config::LEVEL_UNUSED))
 +                             .build());
-     }
- 
-     uint32_t getSampleRate() const { return mSampleRate->value; }
-     uint32_t getChannelCount() const { return mChannelCount->value; }
-     uint32_t getBitrate() const { return mBitrate->value; }
--    uint32_t getSBRMode() const { return mSBRMode->value; }
--    uint32_t getProfile() const { return mProfileLevel->profile; }
--    static C2R ProfileLevelSetter(bool mayBlock, C2P<C2StreamProfileLevelInfo::output> &me) {
--        (void)mayBlock;
--        (void)me;  // TODO: validate
--        return C2R::Ok();
--    }
--
--    static C2R MaxBufSizeCalculator(
--            bool mayBlock,
--            C2P<C2StreamMaxBufferSizeInfo::input> &me,
--            const C2P<C2StreamChannelCountInfo::input> &channelCount) {
++    }
++
++    uint32_t getSampleRate() const { return mSampleRate->value; }
++    uint32_t getChannelCount() const { return mChannelCount->value; }
++    uint32_t getBitrate() const { return mBitrate->value; }
 +    static C2R MaxBufSizeCalculator(bool mayBlock, C2P<C2StreamMaxBufferSizeInfo::input>& me,
 +                                    const C2P<C2StreamChannelCountInfo::input>& channelCount) {
-         (void)mayBlock;
-         me.set().value = 1024 * sizeof(short) * channelCount.v.value;
-         return C2R::Ok();
-     }
- 
--private:
++        (void)mayBlock;
++        me.set().value = 1024 * sizeof(short) * channelCount.v.value;
++        return C2R::Ok();
++    }
++
 +  private:
-     std::shared_ptr<C2StreamSampleRateInfo::input> mSampleRate;
-     std::shared_ptr<C2StreamChannelCountInfo::input> mChannelCount;
-     std::shared_ptr<C2StreamBitrateInfo::output> mBitrate;
-     std::shared_ptr<C2StreamMaxBufferSizeInfo::input> mInputMaxBufSize;
-     std::shared_ptr<C2StreamProfileLevelInfo::output> mProfileLevel;
--    std::shared_ptr<C2StreamAacSbrModeTuning::input> mSBRMode;
- };
- 
--C2SoftAacEnc::C2SoftAacEnc(
--        const char *name,
--        c2_node_id_t id,
--        const std::shared_ptr<IntfImpl> &intfImpl)
++    std::shared_ptr<C2StreamSampleRateInfo::input> mSampleRate;
++    std::shared_ptr<C2StreamChannelCountInfo::input> mChannelCount;
++    std::shared_ptr<C2StreamBitrateInfo::output> mBitrate;
++    std::shared_ptr<C2StreamMaxBufferSizeInfo::input> mInputMaxBufSize;
++    std::shared_ptr<C2StreamProfileLevelInfo::output> mProfileLevel;
++};
++
 +C2SoftAacEnc::C2SoftAacEnc(const char* name, c2_node_id_t id,
 +                           const std::shared_ptr<IntfImpl>& intfImpl)
-     : SimpleC2Component(std::make_shared<SimpleInterface<IntfImpl>>(name, id, intfImpl)),
-       mIntf(intfImpl),
--      mAACEncoder(nullptr),
--      mNumBytesPerInputFrame(0u),
--      mOutBufferSize(0u),
-       mSentCodecSpecificData(false),
-       mIsFirstFrame(true),
-       mAnchorTimeStampUs(0),
-       mProcessedSamplesSinceAnchorReset(0u),
-       mSignalledError(false),
--      mOutIndex(0u),
--      mRemainderLen(0u) {
--}
--
--C2SoftAacEnc::C2SoftAacEnc(
--        const char *name,
--        c2_node_id_t id,
--        const std::shared_ptr<C2ReflectorHelper> &helper)
--    : C2SoftAacEnc(name, id, std::make_shared<IntfImpl>(helper)) {
--}
++    : SimpleC2Component(std::make_shared<SimpleInterface<IntfImpl>>(name, id, intfImpl)),
++      mIntf(intfImpl),
++      mSentCodecSpecificData(false),
++      mIsFirstFrame(true),
++      mAnchorTimeStampUs(0),
++      mProcessedSamplesSinceAnchorReset(0u),
++      mSignalledError(false),
 +      mOutIndex(0u) {}
 +
 +C2SoftAacEnc::C2SoftAacEnc(const char* name, c2_node_id_t id,
 +                           const std::shared_ptr<C2ReflectorHelper>& helper)
 +    : C2SoftAacEnc(name, id, std::make_shared<IntfImpl>(helper)) {}
- 
- C2SoftAacEnc::~C2SoftAacEnc() {
-     onReset();
- }
- 
- c2_status_t C2SoftAacEnc::onInit() {
--    status_t err = initEncoder();
--    return err == OK ? C2_OK : C2_CORRUPTED;
--}
--
--status_t C2SoftAacEnc::initEncoder() {
--    if (AACENC_OK != aacEncOpen(&mAACEncoder, 0, 0)) {
--        ALOGE("Failed to init AAC encoder");
--        return UNKNOWN_ERROR;
--    }
--    return setAudioParams();
++
++C2SoftAacEnc::~C2SoftAacEnc() {
++    onReset();
++}
++
++c2_status_t C2SoftAacEnc::onInit() {
 +    return C2_OK;
 +}
 +
@@ -352,421 +252,156 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 +    }
 +    mPcm.resize(mEncoderOutput.input_size);
 +    return C2_OK;
- }
- 
- c2_status_t C2SoftAacEnc::onStop() {
++}
++
++c2_status_t C2SoftAacEnc::onStop() {
 +    ixheaace_delete(&mEncoderOutput);
 +    mEncoderOutput = {};
-     mSentCodecSpecificData = false;
-     mIsFirstFrame = true;
-     mAnchorTimeStampUs = 0;
--    mProcessedSamplesSinceAnchorReset = 0u;
++    mSentCodecSpecificData = false;
++    mIsFirstFrame = true;
++    mAnchorTimeStampUs = 0;
 +    mProcessedSamplesSinceAnchorReset = 0;
-     mLastFrameEndTimestampUs.reset();
-     mSignalledError = false;
--    mRemainderLen = 0;
++    mLastFrameEndTimestampUs.reset();
++    mSignalledError = false;
 +    mPcmSize = 0;
-     return C2_OK;
- }
- 
- void C2SoftAacEnc::onReset() {
-     (void)onStop();
--    aacEncClose(&mAACEncoder);
- }
- 
- void C2SoftAacEnc::onRelease() {
--    // no-op
++    return C2_OK;
++}
++
++void C2SoftAacEnc::onReset() {
 +    (void)onStop();
- }
- 
- c2_status_t C2SoftAacEnc::onFlush_sm() {
--    if (mAACEncoder != nullptr) {
--        /* encoder's internal input buffer needs to be reset during flush */
--        if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_CONTROL_STATE, AACENC_INIT_ALL)) {
--            ALOGE("Failed to reset AAC encoder");
--        }
--    }
--    mSentCodecSpecificData = false;
--    mIsFirstFrame = true;
--    mAnchorTimeStampUs = 0;
--    mProcessedSamplesSinceAnchorReset = 0u;
--    mLastFrameEndTimestampUs.reset();
--    mRemainderLen = 0;
--    return C2_OK;
--}
--
--static CHANNEL_MODE getChannelMode(uint32_t nChannels) {
--    CHANNEL_MODE chMode = MODE_INVALID;
--    switch (nChannels) {
--        case 1: chMode = MODE_1; break;
--        case 2: chMode = MODE_2; break;
--        case 3: chMode = MODE_1_2; break;
--        case 4: chMode = MODE_1_2_1; break;
--        case 5: chMode = MODE_1_2_2; break;
--        case 6: chMode = MODE_1_2_2_1; break;
--        default: chMode = MODE_INVALID;
--    }
--    return chMode;
--}
--
--static AUDIO_OBJECT_TYPE getAOTFromProfile(uint32_t profile) {
--   if (profile == C2Config::PROFILE_AAC_LC) {
--       return AOT_AAC_LC;
--   } else if (profile == C2Config::PROFILE_AAC_HE) {
--       return AOT_SBR;
--   } else if (profile == C2Config::PROFILE_AAC_HE_PS) {
--       return AOT_PS;
--   } else if (profile == C2Config::PROFILE_AAC_LD) {
--       return AOT_ER_AAC_LD;
--   } else if (profile == C2Config::PROFILE_AAC_ELD) {
--       return AOT_ER_AAC_ELD;
--   } else {
--       ALOGW("Unsupported AAC profile - defaulting to AAC-LC");
--       return AOT_AAC_LC;
--   }
--}
--
--status_t C2SoftAacEnc::setAudioParams() {
--    // We call this whenever sample rate, number of channels, bitrate or SBR mode change
--    // in reponse to setParameter calls.
--    int32_t sbrRatio = 0;
--    uint32_t sbrMode = mIntf->getSBRMode();
--    if (sbrMode == AAC_SBR_SINGLE_RATE) sbrRatio = 1;
--    else if (sbrMode == AAC_SBR_DUAL_RATE) sbrRatio = 2;
--
--    ALOGV("setAudioParams: %u Hz, %u channels, %u bps, %i sbr mode, %i sbr ratio",
--         mIntf->getSampleRate(), mIntf->getChannelCount(), mIntf->getBitrate(),
--         sbrMode, sbrRatio);
--
--    uint32_t aacProfile = mIntf->getProfile();
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_AOT, getAOTFromProfile(aacProfile))) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_SAMPLERATE, mIntf->getSampleRate())) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_BITRATE, mIntf->getBitrate())) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_CHANNELMODE,
--            getChannelMode(mIntf->getChannelCount()))) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_TRANSMUX, TT_MP4_RAW)) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--
--    if (sbrMode != C2Config::AAC_SBR_AUTO && aacProfile == C2Config::PROFILE_AAC_ELD) {
--        int aacSbrMode = sbrMode != C2Config::AAC_SBR_OFF;
--        if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_SBR_MODE, aacSbrMode)) {
--            ALOGE("Failed to set AAC encoder parameters");
--            return UNKNOWN_ERROR;
--        }
--    }
--
--    /* SBR ratio parameter configurations:
--       0: Default configuration wherein SBR ratio is configured depending on audio object type by
--          the FDK.
--       1: Downsampled SBR (default for ELD)
--       2: Dualrate SBR (default for HE-AAC)
--     */
--    if (AACENC_OK != aacEncoder_SetParam(mAACEncoder, AACENC_SBR_RATIO, sbrRatio)) {
--        ALOGE("Failed to set AAC encoder parameters");
--        return UNKNOWN_ERROR;
--    }
--
--    return OK;
--}
--
--static void MaybeLogTimestampWarning(
--        long long lastFrameEndTimestampUs, long long inputTimestampUs) {
++}
++
++void C2SoftAacEnc::onRelease() {
++    (void)onStop();
++}
++
++c2_status_t C2SoftAacEnc::onFlush_sm() {
 +    return onStop();
 +}
 +
 +static void MaybeLogTimestampWarning(long long lastFrameEndTimestampUs,
 +                                     long long inputTimestampUs) {
-     using Clock = std::chrono::steady_clock;
-     thread_local Clock::time_point sLastLogTimestamp{};
-     thread_local int32_t sOverlapCount = -1;
-     if (Clock::now() - sLastLogTimestamp > std::chrono::minutes(1) || sOverlapCount < 0) {
-         AString countMessage = "";
-         if (sOverlapCount > 0) {
--            countMessage = AStringPrintf(
--                    "(%d overlapping timestamp detected since last log)", sOverlapCount);
++    using Clock = std::chrono::steady_clock;
++    thread_local Clock::time_point sLastLogTimestamp{};
++    thread_local int32_t sOverlapCount = -1;
++    if (Clock::now() - sLastLogTimestamp > std::chrono::minutes(1) || sOverlapCount < 0) {
++        AString countMessage = "";
++        if (sOverlapCount > 0) {
 +            countMessage = AStringPrintf("(%d overlapping timestamp detected since last log)",
 +                                         sOverlapCount);
-         }
-         ALOGI("Correcting overlapping timestamp: last frame ended at %lldus but "
--                "current frame is starting at %lldus. Using the last frame's end timestamp %s",
--                lastFrameEndTimestampUs, inputTimestampUs, countMessage.c_str());
++        }
++        ALOGI("Correcting overlapping timestamp: last frame ended at %lldus but "
 +              "current frame is starting at %lldus. Using the last frame's end timestamp %s",
 +              lastFrameEndTimestampUs, inputTimestampUs, countMessage.c_str());
-         sLastLogTimestamp = Clock::now();
-         sOverlapCount = 0;
-     } else {
-         ALOGV("Correcting overlapping timestamp: last frame ended at %lldus but "
--                "current frame is starting at %lldus. Using the last frame's end timestamp",
--                lastFrameEndTimestampUs, inputTimestampUs);
++        sLastLogTimestamp = Clock::now();
++        sOverlapCount = 0;
++    } else {
++        ALOGV("Correcting overlapping timestamp: last frame ended at %lldus but "
 +              "current frame is starting at %lldus. Using the last frame's end timestamp",
 +              lastFrameEndTimestampUs, inputTimestampUs);
-         ++sOverlapCount;
-     }
- }
- 
--void C2SoftAacEnc::process(
--        const std::unique_ptr<C2Work> &work,
--        const std::shared_ptr<C2BlockPool> &pool) {
++        ++sOverlapCount;
++    }
++}
++
 +void C2SoftAacEnc::process(const std::unique_ptr<C2Work>& work,
 +                           const std::shared_ptr<C2BlockPool>& pool) {
-     // Initialize output work
-     work->result = C2_OK;
-     work->workletsProcessed = 1u;
-@@ -356,54 +224,29 @@
-     uint32_t channelCount = mIntf->getChannelCount();
- 
-     if (!mSentCodecSpecificData) {
--        // The very first thing we want to output is the codec specific
--        // data.
--
--        if (AACENC_OK != aacEncEncode(mAACEncoder, nullptr, nullptr, nullptr, nullptr)) {
--            ALOGE("Unable to initialize encoder for profile / sample-rate / bit-rate / channels");
++    // Initialize output work
++    work->result = C2_OK;
++    work->workletsProcessed = 1u;
++    work->worklets.front()->output.flags = work->input.flags;
++
++    if (mSignalledError) {
++        return;
++    }
++    bool eos = (work->input.flags & C2FrameData::FLAG_END_OF_STREAM) != 0;
++
++    uint32_t sampleRate = mIntf->getSampleRate();
++    uint32_t channelCount = mIntf->getChannelCount();
++
++    if (!mSentCodecSpecificData) {
 +        work->result = initEncoder();
 +        const auto& output = mEncoderOutput.mem_info_table[IA_MEMTYPE_OUTPUT];
 +        const auto configSize = mEncoderOutput.i_out_bytes;
 +        if (work->result != C2_OK || configSize <= 0 ||
 +            static_cast<uint32_t>(configSize) > output.ui_size) {
-             mSignalledError = true;
-             work->result = C2_CORRUPTED;
-             return;
-         }
--
--        uint32_t bitrate = mIntf->getBitrate();
--        uint32_t actualBitRate = aacEncoder_GetParam(mAACEncoder, AACENC_BITRATE);
--        if (bitrate != actualBitRate) {
--            ALOGW("Requested bitrate %u unsupported, using %u", bitrate, actualBitRate);
--        }
--
--        AACENC_InfoStruct encInfo;
--        if (AACENC_OK != aacEncInfo(mAACEncoder, &encInfo)) {
--            ALOGE("Failed to get AAC encoder info");
--            mSignalledError = true;
--            work->result = C2_CORRUPTED;
--            return;
--        }
--
--        std::unique_ptr<C2StreamInitDataInfo::output> csd =
--            C2StreamInitDataInfo::output::AllocUnique(encInfo.confSize, 0u);
++            mSignalledError = true;
++            work->result = C2_CORRUPTED;
++            return;
++        }
 +        auto csd = C2StreamInitDataInfo::output::AllocUnique(configSize, 0u);
-         if (!csd) {
--            ALOGE("CSD allocation failed");
-             mSignalledError = true;
-             work->result = C2_NO_MEMORY;
-             return;
-         }
--        memcpy(csd->m.value, encInfo.confBuf, encInfo.confSize);
--        ALOGV("put csd");
--#if defined(LOG_NDEBUG) && !LOG_NDEBUG
--        hexdump(csd->m.value, csd->flexCount());
--#endif
++        if (!csd) {
++            mSignalledError = true;
++            work->result = C2_NO_MEMORY;
++            return;
++        }
 +        std::memcpy(csd->m.value, output.mem_ptr, configSize);
-         work->worklets.front()->output.configUpdate.push_back(std::move(csd));
--
--        mOutBufferSize = encInfo.maxOutBufBytes;
--        mNumBytesPerInputFrame = encInfo.frameLength * channelCount * sizeof(int16_t);
--
-         mSentCodecSpecificData = true;
-     }
- 
-     uint8_t temp[1];
-     C2ReadView view = mDummyReadView;
--    const uint8_t *data = temp;
++        work->worklets.front()->output.configUpdate.push_back(std::move(csd));
++        mSentCodecSpecificData = true;
++    }
++
++    uint8_t temp[1];
++    C2ReadView view = mDummyReadView;
 +    const uint8_t* data = temp;
-     size_t capacity = 0u;
-     if (!work->input.buffers.empty()) {
-         view = work->input.buffers[0]->data().linearBlocks().front().map().get();
-@@ -426,58 +269,20 @@
-             mAnchorTimeStampUs = inputTimestampUs.peekll();
-             mIsFirstFrame = false;
-         }
--        mLastFrameEndTimestampUs = inputTimestampUs
--                + (capacity / sizeof(int16_t) * 1000000ll / channelCount / sampleRate);
--    }
--
--    std::shared_ptr<C2LinearBlock> block;
--    std::unique_ptr<C2WriteView> wView;
--    uint8_t *outPtr = temp;
--    size_t outAvailable = 0u;
++    size_t capacity = 0u;
++    if (!work->input.buffers.empty()) {
++        view = work->input.buffers[0]->data().linearBlocks().front().map().get();
++        data = view.data();
++        capacity = view.capacity();
++    }
++    c2_cntr64_t inputTimestampUs = work->input.ordinal.timestamp;
++    if (inputTimestampUs < mLastFrameEndTimestampUs.value_or(inputTimestampUs)) {
++        MaybeLogTimestampWarning(mLastFrameEndTimestampUs->peekll(), inputTimestampUs.peekll());
++        inputTimestampUs = *mLastFrameEndTimestampUs;
++    }
++    if (capacity > 0 || eos) {
++        // at the start of encoding or at a point where no audio frames were sent for encoding for
++        // brief period of time and restarted again with a new pts, reset the anchor timestamp. Use
++        // tolerance (5us) during comparison to desensitize for rounding errors
++        if (mIsFirstFrame ||
++            (inputTimestampUs - mLastFrameEndTimestampUs.value_or(inputTimestampUs)) >
++                    kTimestampToleranceUs) {
++            mProcessedSamplesSinceAnchorReset = 0;
++            mAnchorTimeStampUs = inputTimestampUs.peekll();
++            mIsFirstFrame = false;
++        }
 +        mLastFrameEndTimestampUs = inputTimestampUs + (capacity / sizeof(int16_t) * 1000000ll /
 +                                                       channelCount / sampleRate);
 +    }
 +
-     uint64_t inputIndex = work->input.ordinal.frameIndex.peeku();
--    size_t bytesPerSample = channelCount * sizeof(int16_t);
--
--    AACENC_InArgs inargs;
--    AACENC_OutArgs outargs;
--    memset(&inargs, 0, sizeof(inargs));
--    memset(&outargs, 0, sizeof(outargs));
--    inargs.numInSamples = capacity / sizeof(int16_t);
--
--    void* inBuffer[]        = { (unsigned char *)data };
--    INT   inBufferIds[]     = { IN_AUDIO_DATA };
--    INT   inBufferSize[]    = { (INT)capacity };
--    INT   inBufferElSize[]  = { sizeof(int16_t) };
--
--    AACENC_BufDesc inBufDesc;
--    inBufDesc.numBufs           = sizeof(inBuffer) / sizeof(void*);
--    inBufDesc.bufs              = (void**)&inBuffer;
--    inBufDesc.bufferIdentifiers = inBufferIds;
--    inBufDesc.bufSizes          = inBufferSize;
--    inBufDesc.bufElSizes        = inBufferElSize;
--
--    void* outBuffer[]       = { outPtr };
--    INT   outBufferIds[]    = { OUT_BITSTREAM_DATA };
--    INT   outBufferSize[]   = { 0 };
--    INT   outBufferElSize[] = { sizeof(UCHAR) };
--
--    AACENC_BufDesc outBufDesc;
--    outBufDesc.numBufs           = sizeof(outBuffer) / sizeof(void*);
--    outBufDesc.bufs              = (void**)&outBuffer;
--    outBufDesc.bufferIdentifiers = outBufferIds;
--    outBufDesc.bufSizes          = outBufferSize;
--    outBufDesc.bufElSizes        = outBufferElSize;
--
--    AACENC_ERROR encoderErr = AACENC_OK;
- 
-     class FillWork {
--    public:
++    uint64_t inputIndex = work->input.ordinal.frameIndex.peeku();
++
++    class FillWork {
 +      public:
-         FillWork(uint32_t flags, C2WorkOrdinalStruct ordinal,
--                 const std::shared_ptr<C2Buffer> &buffer)
--            : mFlags(flags), mOrdinal(ordinal), mBuffer(buffer) {
--        }
++        FillWork(uint32_t flags, C2WorkOrdinalStruct ordinal,
 +                 const std::shared_ptr<C2Buffer>& buffer)
 +            : mFlags(flags), mOrdinal(ordinal), mBuffer(buffer) {}
-         ~FillWork() = default;
- 
--        void operator()(const std::unique_ptr<C2Work> &work) {
++        ~FillWork() = default;
++
 +        void operator()(const std::unique_ptr<C2Work>& work) {
-             work->worklets.front()->output.flags = (C2FrameData::flags_t)mFlags;
-             work->worklets.front()->output.buffers.clear();
-             work->worklets.front()->output.ordinal = mOrdinal;
-@@ -486,13 +291,11 @@
-             if (mBuffer) {
-                 work->worklets.front()->output.buffers.push_back(mBuffer);
-             }
--            ALOGV("timestamp = %lld, index = %lld, w/%s buffer",
--                  mOrdinal.timestamp.peekll(),
--                  mOrdinal.frameIndex.peekll(),
--                  mBuffer ? "" : "o");
--        }
--
--    private:
++            work->worklets.front()->output.flags = (C2FrameData::flags_t)mFlags;
++            work->worklets.front()->output.buffers.clear();
++            work->worklets.front()->output.ordinal = mOrdinal;
++            work->workletsProcessed = 1u;
++            work->result = C2_OK;
++            if (mBuffer) {
++                work->worklets.front()->output.buffers.push_back(mBuffer);
++            }
 +            ALOGV("timestamp = %lld, index = %lld, w/%s buffer", mOrdinal.timestamp.peekll(),
 +                  mOrdinal.frameIndex.peekll(), mBuffer ? "" : "o");
 +        }
 +
 +      private:
-         const uint32_t mFlags;
-         const C2WorkOrdinalStruct mOrdinal;
-         const std::shared_ptr<C2Buffer> mBuffer;
-@@ -504,100 +307,50 @@
-     };
-     std::list<OutputBuffer> outputBuffers;
- 
--    if (mRemainderLen > 0) {
--        size_t offset = 0;
--        for (; mRemainderLen < bytesPerSample && offset < capacity; ++offset) {
--            mRemainder[mRemainderLen++] = data[offset];
--        }
--        data += offset;
--        capacity -= offset;
--        if (mRemainderLen == bytesPerSample) {
--            inBuffer[0] = mRemainder;
--            inBufferSize[0] = bytesPerSample;
--            inargs.numInSamples = channelCount;
--            mRemainderLen = 0;
--            ALOGV("Processing remainder");
--        } else {
--            // We have exhausted the input already
--            inargs.numInSamples = 0;
--        }
--    }
--    int samplesPerFrame = mNumBytesPerInputFrame / (channelCount * sizeof(int16_t));
--    while (encoderErr == AACENC_OK && (inargs.numInSamples >= channelCount || eos)) {
--        if (!block) {
--            C2MemoryUsage usage = { C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE };
--            // TODO: error handling, proper usage, etc.
--            c2_status_t err = pool->fetchLinearBlock(mOutBufferSize, usage, &block);
--            if (err != C2_OK) {
--                ALOGE("fetchLinearBlock failed : err = %d", err);
--                work->result = C2_NO_MEMORY;
--                return;
--            }
--
--            wView.reset(new C2WriteView(block->map().get()));
--            outPtr = wView->data();
--            outAvailable = wView->size();
--        }
--
--        memset(&outargs, 0, sizeof(outargs));
--
--        outBuffer[0] = outPtr;
--        outBufferSize[0] = outAvailable;
--
--        // flush
--        if (eos && inargs.numInSamples < channelCount) {
--            inargs.numInSamples = -1;
--        }
--        encoderErr = aacEncEncode(mAACEncoder,
--                                  &inBufDesc,
--                                  &outBufDesc,
--                                  &inargs,
--                                  &outargs);
--
--        if (encoderErr == AACENC_OK) {
--            if (outargs.numOutBytes > 0) {
--                const int64_t duration = mProcessedSamplesSinceAnchorReset * 1000000ll / sampleRate;
--                mProcessedSamplesSinceAnchorReset += samplesPerFrame;
--                std::shared_ptr<C2Buffer> buffer =
--                        createLinearBuffer(block, 0, outargs.numOutBytes);
--#if 0
--                hexdump(outPtr, std::min(outargs.numOutBytes, 256));
--#endif
--                outPtr = temp;
--                outAvailable = 0;
--                block.reset();
--
--                outputBuffers.push_back({buffer, mAnchorTimeStampUs + duration});
--            }
--
--            if (inBuffer[0] == mRemainder) {
--                inBuffer[0] = const_cast<uint8_t *>(data);
--                inBufferSize[0] = capacity;
--                inargs.numInSamples = capacity / sizeof(int16_t);
--            } else if (outargs.numInSamples > 0) {
--                inBuffer[0] = (int16_t *)inBuffer[0] + outargs.numInSamples;
--                inBufferSize[0] -= outargs.numInSamples * sizeof(int16_t);
--                inargs.numInSamples -= outargs.numInSamples;
--            }
--        } else {
--            // In case of error in encode call, discard remaining input bytes.
--            inBuffer[0] = nullptr;
--            inBufferSize[0] = 0;
--            inargs.numInSamples = 0;
--        }
--    }
--
--    if (inBufferSize[0] > 0) {
--        if (inBufferSize[0] > kRemainderBufSize) {
--            ALOGE("Remaining bytes %d greater than remainder buffer size %zu", inBufferSize[0],
--                    kRemainderBufSize);
++        const uint32_t mFlags;
++        const C2WorkOrdinalStruct mOrdinal;
++        const std::shared_ptr<C2Buffer> mBuffer;
++    };
++
++    struct OutputBuffer {
++        std::shared_ptr<C2Buffer> buffer;
++        c2_cntr64_t timestampUs;
++    };
++    std::list<OutputBuffer> outputBuffers;
++
 +    size_t offset = 0;
 +    while (offset < capacity || (eos && mPcmSize > 0)) {
 +        const auto copied = std::min(capacity - offset, mPcm.size() - mPcmSize);
@@ -787,13 +422,9 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 +        if ((err & IA_FATAL_ERROR) || encodedSize < 0 ||
 +            static_cast<uint32_t>(encodedSize) > output.ui_size) {
 +            mSignalledError = true;
-             work->result = C2_CORRUPTED;
-             return;
-         }
--        for (size_t i = 0; i < inBufferSize[0]; ++i) {
--            mRemainder[i] = static_cast<uint8_t *>(inBuffer[0])[i];
--        }
--        mRemainderLen = inBufferSize[0];
++            work->result = C2_CORRUPTED;
++            return;
++        }
 +        if (encodedSize == 0) {
 +            continue;
 +        }
@@ -815,66 +446,49 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 +                mAnchorTimeStampUs + mProcessedSamplesSinceAnchorReset * 1000000LL / sampleRate;
 +        mProcessedSamplesSinceAnchorReset += mPcm.size() / (channelCount * sizeof(int16_t));
 +        outputBuffers.push_back({createLinearBuffer(block, 0, encodedSize), timestamp});
-     }
- 
-     while (outputBuffers.size() > 1) {
-@@ -605,10 +358,8 @@
-         C2WorkOrdinalStruct ordinal = work->input.ordinal;
-         ordinal.frameIndex = mOutIndex++;
-         ordinal.timestamp = front.timestampUs;
--        cloneAndSend(
--                inputIndex,
--                work,
--                FillWork(C2FrameData::FLAG_INCOMPLETE, ordinal, front.buffer));
++    }
++
++    while (outputBuffers.size() > 1) {
++        const OutputBuffer& front = outputBuffers.front();
++        C2WorkOrdinalStruct ordinal = work->input.ordinal;
++        ordinal.frameIndex = mOutIndex++;
++        ordinal.timestamp = front.timestampUs;
 +        cloneAndSend(inputIndex, work,
 +                     FillWork(C2FrameData::FLAG_INCOMPLETE, ordinal, front.buffer));
-         outputBuffers.pop_front();
-     }
-     std::shared_ptr<C2Buffer> buffer;
-@@ -619,13 +370,11 @@
-         buffer = outputBuffers.front().buffer;
-     }
-     // Mark the end of frame
--    FillWork((C2FrameData::flags_t)(eos ? C2FrameData::FLAG_END_OF_STREAM : 0),
--             ordinal, buffer)(work);
--}
--
--c2_status_t C2SoftAacEnc::drain(
--        uint32_t drainMode,
--        const std::shared_ptr<C2BlockPool> &pool) {
++        outputBuffers.pop_front();
++    }
++    std::shared_ptr<C2Buffer> buffer;
++    C2WorkOrdinalStruct ordinal = work->input.ordinal;
++    ordinal.frameIndex = mOutIndex++;
++    if (!outputBuffers.empty()) {
++        ordinal.timestamp = outputBuffers.front().timestampUs;
++        buffer = outputBuffers.front().buffer;
++    }
++    // Mark the end of frame
 +    FillWork((C2FrameData::flags_t)(eos ? C2FrameData::FLAG_END_OF_STREAM : 0), ordinal,
 +             buffer)(work);
 +}
 +
 +c2_status_t C2SoftAacEnc::drain(uint32_t drainMode, const std::shared_ptr<C2BlockPool>& pool) {
-     switch (drainMode) {
-         case DRAIN_COMPONENT_NO_EOS:
-             [[fallthrough]];
-@@ -641,29 +390,20 @@
-     }
- 
-     (void)pool;
--    mSentCodecSpecificData = false;
--    mIsFirstFrame = true;
--    mAnchorTimeStampUs = 0;
--    mProcessedSamplesSinceAnchorReset = 0u;
--    mLastFrameEndTimestampUs.reset();
--
--    // TODO: we don't have any pending work at this time to drain.
--    return C2_OK;
++    switch (drainMode) {
++        case DRAIN_COMPONENT_NO_EOS:
++            [[fallthrough]];
++        case NO_DRAIN:
++            // no-op
++            return C2_OK;
++        case DRAIN_CHAIN:
++            return C2_OMITTED;
++        case DRAIN_COMPONENT_WITH_EOS:
++            break;
++        default:
++            return C2_BAD_VALUE;
++    }
++
++    (void)pool;
 +    return onStop();
- }
- 
- class C2SoftAacEncFactory : public C2ComponentFactory {
--public:
--    C2SoftAacEncFactory() : mHelper(std::static_pointer_cast<C2ReflectorHelper>(
--            GetCodec2PlatformComponentStore()->getParamReflector())) {
--    }
--
--    virtual c2_status_t createComponent(
--            c2_node_id_t id,
--            std::shared_ptr<C2Component>* const component,
--            std::function<void(C2Component*)> deleter) override {
++}
++
++class C2SoftAacEncFactory : public C2ComponentFactory {
 +  public:
 +    C2SoftAacEncFactory()
 +        : mHelper(std::static_pointer_cast<C2ReflectorHelper>(
@@ -883,38 +497,41 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 +    virtual c2_status_t createComponent(c2_node_id_t id,
 +                                        std::shared_ptr<C2Component>* const component,
 +                                        std::function<void(C2Component*)> deleter) override {
-         *component = std::shared_ptr<C2Component>(
--                new C2SoftAacEnc(COMPONENT_NAME,
--                                 id,
++        *component = std::shared_ptr<C2Component>(
 +                new C2SoftAacEnc(COMPONENT_NAME, id,
-                                  std::make_shared<C2SoftAacEnc::IntfImpl>(mHelper)),
-                 deleter);
-         return C2_OK;
-@@ -681,20 +421,19 @@
- 
-     virtual ~C2SoftAacEncFactory() override = default;
- 
--private:
++                                 std::make_shared<C2SoftAacEnc::IntfImpl>(mHelper)),
++                deleter);
++        return C2_OK;
++    }
++
++    virtual c2_status_t createInterface(
++            c2_node_id_t id, std::shared_ptr<C2ComponentInterface>* const interface,
++            std::function<void(C2ComponentInterface*)> deleter) override {
++        *interface = std::shared_ptr<C2ComponentInterface>(
++                new SimpleInterface<C2SoftAacEnc::IntfImpl>(
++                        COMPONENT_NAME, id, std::make_shared<C2SoftAacEnc::IntfImpl>(mHelper)),
++                deleter);
++        return C2_OK;
++    }
++
++    virtual ~C2SoftAacEncFactory() override = default;
++
 +  private:
-     std::shared_ptr<C2ReflectorHelper> mHelper;
- };
- 
- }  // namespace android
- 
--__attribute__((cfi_canonical_jump_table))
--extern "C" ::C2ComponentFactory* CreateCodec2Factory() {
++    std::shared_ptr<C2ReflectorHelper> mHelper;
++};
++
++}  // namespace android
++
 +__attribute__((cfi_canonical_jump_table)) extern "C" ::C2ComponentFactory* CreateCodec2Factory() {
-     ALOGV("in %s", __func__);
-     return new ::android::C2SoftAacEncFactory();
- }
- 
--__attribute__((cfi_canonical_jump_table))
--extern "C" void DestroyCodec2Factory(::C2ComponentFactory* factory) {
++    ALOGV("in %s", __func__);
++    return new ::android::C2SoftAacEncFactory();
++}
++
 +__attribute__((cfi_canonical_jump_table)) extern "C" void DestroyCodec2Factory(
 +        ::C2ComponentFactory* factory) {
-     ALOGV("in %s", __func__);
-     delete factory;
- }
++    ALOGV("in %s", __func__);
++    delete factory;
++}
 --- a/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.h
 +++ b/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.h
 @@ -19,21 +19,26 @@
@@ -1075,11 +692,9 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
      static_libs: [
          "libxaacdec",
 -        "libcodec2_soft_xaacdec",
--    ],
--}
 +        "libcodec2_soft_aacdec",
-+    ],
-+}
+     ],
+ }
 --- a/frameworks/av/media/codec2/vndk/C2Store.cpp
 +++ b/frameworks/av/media/codec2/vndk/C2Store.cpp
 @@ -1274,7 +1274,6 @@
@@ -1097,15 +712,15 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
          <MediaCodec name="c2.android.aac.encoder" type="audio/mp4a-latm">
              <Alias name="OMX.google.aac.encoder" />
 -            <Limit name="channel-count" max="6" />
-+            <Limit name="channel-count" max="2" />
-             <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
-             <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+-            <!-- also may support 64000, 88200  and 96000 Hz -->
 -            <Limit name="bitrate" range="8000-960000" />
 -        </MediaCodec>
 -        <MediaCodec name="c2.android.xheaac.encoder" type="audio/mp4a-latm" rank="255">
--            <Limit name="channel-count" max="2" />
+             <Limit name="channel-count" max="2" />
 -            <Limit name="sample-rate" ranges="16000,22050,24000,32000,44100,48000" />
--            <!-- also may support 64000, 88200  and 96000 Hz -->
++            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+             <!-- also may support 64000, 88200  and 96000 Hz -->
 -            <Limit name="bitrate" range="12000-320000" />
 -            <Limit name="quality" range="0-6"  default="3" />
 -            <Feature name="bitrate-modes" value="CBR,VBR" />
@@ -1133,16 +748,16 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
          <MediaCodec name="c2.android.aac.encoder" type="audio/mp4a-latm">
              <Alias name="OMX.google.aac.encoder" />
 -            <Limit name="channel-count" max="6" />
-+            <Limit name="channel-count" max="2" />
-             <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
-             <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+-            <!-- also may support 64000, 88200  and 96000 Hz -->
 -            <Limit name="bitrate" range="8000-960000" />
 -            <Attribute name="software-codec" />
 -        </MediaCodec>
 -        <MediaCodec name="c2.android.xheaac.encoder" type="audio/mp4a-latm" rank="255">
--            <Limit name="channel-count" max="2" />
+             <Limit name="channel-count" max="2" />
 -            <Limit name="sample-rate" ranges="16000,22050,24000,32000,44100,48000" />
--            <!-- also may support 64000, 88200  and 96000 Hz -->
++            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+             <!-- also may support 64000, 88200  and 96000 Hz -->
 -            <Limit name="bitrate" range="12000-320000" />
 -            <Limit name="quality" range="0-6"  default="3" />
 -            <Feature name="bitrate-modes" value="CBR,VBR" />
@@ -1328,68 +943,54 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
  static tA2DP_AAC_CIE a2dp_aac_source_caps = {};
  
  /* AAC Source codec capabilities */
-@@ -122,26 +120,6 @@
-         A2DP_AAC_VARIABLE_BIT_RATE_DISABLED,  // variableBitRateSupport
-         A2DP_AAC_DEFAULT_BITRATE,             // bitRate
+@@ -124,6 +122,7 @@
          BTAV_A2DP_CODEC_BITS_PER_SAMPLE_16    // bits_per_sample
--};
--
--static const tA2DP_ENCODER_INTERFACE a2dp_encoder_interface_aac = {
--        a2dp_aac_encoder_init,
--        a2dp_aac_encoder_cleanup,
--        a2dp_aac_feeding_reset,
--        a2dp_aac_feeding_flush,
--        a2dp_aac_get_encoder_interval_ms,
--        a2dp_aac_get_effective_frame_size,
--        a2dp_aac_send_frames,
--        nullptr  // set_transmit_queue_length
--};
--
--static const tA2DP_DECODER_INTERFACE a2dp_decoder_interface_aac = {
--        a2dp_aac_decoder_init,
--        a2dp_aac_decoder_cleanup,
--        a2dp_aac_decoder_decode_packet,
--        nullptr,  // decoder_start
--        nullptr,  // decoder_suspend
--        nullptr,  // decoder_configure
  };
  
++#if 0
+ static const tA2DP_ENCODER_INTERFACE a2dp_encoder_interface_aac = {
+         a2dp_aac_encoder_init,
+         a2dp_aac_encoder_cleanup,
+@@ -144,6 +143,8 @@
+         nullptr,  // decoder_configure
+ };
+ 
++#endif
++
  static tA2DP_STATUS A2DP_CodecInfoMatchesCapabilityAac(const tA2DP_AAC_CIE* p_cap,
-@@ -644,21 +622,9 @@
+                                                        const uint8_t* p_codec_info,
+                                                        bool is_capability);
+@@ -644,6 +645,7 @@
    return res.str();
  }
  
--const tA2DP_ENCODER_INTERFACE* A2DP_GetEncoderInterfaceAac(const uint8_t* p_codec_info) {
--  if (!A2DP_IsCodecValidAac(p_codec_info)) {
--    return NULL;
--  }
--
--  return &a2dp_encoder_interface_aac;
--}
--
--const tA2DP_DECODER_INTERFACE* A2DP_GetDecoderInterfaceAac(const uint8_t* p_codec_info) {
--  if (!A2DP_IsCodecValidAac(p_codec_info)) {
--    return NULL;
--  }
--
--  return &a2dp_decoder_interface_aac;
--}
++#if 0
+ const tA2DP_ENCODER_INTERFACE* A2DP_GetEncoderInterfaceAac(const uint8_t* p_codec_info) {
+   if (!A2DP_IsCodecValidAac(p_codec_info)) {
+     return NULL;
+@@ -660,6 +662,12 @@
+   return &a2dp_decoder_interface_aac;
+ }
+ 
++#endif
++
 +const tA2DP_ENCODER_INTERFACE* A2DP_GetEncoderInterfaceAac(const uint8_t*) { return nullptr; }
 +
 +const tA2DP_DECODER_INTERFACE* A2DP_GetDecoderInterfaceAac(const uint8_t*) { return nullptr; }
- 
++
  bool A2DP_AdjustCodecAac(uint8_t* p_codec_info) {
    tA2DP_AAC_CIE cfg_cie;
-@@ -670,6 +636,8 @@
  
+@@ -671,6 +679,8 @@
    return true;
  }
-+
-+static bool aac_source_caps_configured = false;
  
++static bool aac_source_caps_configured = false;
++
  static void aac_source_caps_initialize() {
    if (aac_source_caps_configured) {
-@@ -688,14 +656,9 @@
+     return;
+@@ -688,14 +698,9 @@
    aac_source_caps_configured = true;
  }
  
@@ -1397,17 +998,16 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 -  aac_source_caps_initialize();
 -  return A2DP_BuildInfoAac(AVDT_MEDIA_TYPE_AUDIO, &a2dp_aac_source_caps, p_cfg->codec_info);
 -}
--
++bool A2DP_InitCodecConfigAac(AvdtpSepConfig*) { return false; }
+ 
 -bool A2DP_InitCodecConfigAacSink(AvdtpSepConfig* p_cfg) {
 -  return A2DP_BuildInfoAac(AVDT_MEDIA_TYPE_AUDIO, &a2dp_aac_sink_caps, p_cfg->codec_info);
 -}
-+bool A2DP_InitCodecConfigAac(AvdtpSepConfig*) { return false; }
-+
 +bool A2DP_InitCodecConfigAacSink(AvdtpSepConfig*) { return false; }
  
  A2dpCodecConfigAacSource::A2dpCodecConfigAacSource(btav_a2dp_codec_priority_t codec_priority)
      : A2dpCodecConfigAacBase(BTAV_A2DP_CODEC_INDEX_SOURCE_AAC, "AAC", codec_priority, true) {
-@@ -724,15 +687,11 @@
+@@ -724,15 +729,11 @@
  
  A2dpCodecConfigAacSource::~A2dpCodecConfigAacSource() {}
  
@@ -1417,18 +1017,17 @@ The upstream libxaac input and format are pinned in locks/inputs.json.
 -    log::error("cannot load the encoder");
 -    return false;
 -  }
--
++bool A2dpCodecConfigAacSource::init() { return false; }
+ 
 -  return true;
 -}
-+bool A2dpCodecConfigAacSource::init() { return false; }
-+
 +#ifdef __ANDROID__
 +void A2dpCodecConfigAacSource::debug_codec_dump(int fd) { A2dpCodecConfig::debug_codec_dump(fd); }
 +#endif
  
  bool A2dpCodecConfigAacSource::useRtpHeaderMarkerBit() const { return true; }
  
-@@ -1367,15 +1326,7 @@
+@@ -1367,15 +1368,7 @@
  
  A2dpCodecConfigAacSink::~A2dpCodecConfigAacSink() {}
  

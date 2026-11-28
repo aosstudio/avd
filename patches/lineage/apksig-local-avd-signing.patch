@@ -52,52 +52,18 @@ https://android.googlesource.com/platform/tools/apksig/+/9a4b966aaacbe808b9b7229
  // apksigner command-line tool for signing APKs and verifying their signatures
  // ============================================================
  java_defaults {
-@@ -118,70 +81,3 @@
+@@ -118,6 +81,7 @@
      },
  }
  
--java_binary_host {
--    name: "apksigner-kms",
--    defaults: ["apksigner-defaults"],
--    wrapper: "etc/apksigner-kms",
--    static_libs: [
--        "apksig",
--        "apksig-kms-provider-aws",
--        "apksig-kms-provider-gcp",
--        "awssdk-kms",
--        "awssdk-url-connection-client",
--        "conscrypt-unbundled",
--        "google-api-java-client-assembly",
--        "google-auth-library-java-credentials",
--        "google-auth-library-java-oauth2_http",
--        "google-cloud-kms",
--        "grpc-java-api",
--        "grpc-java-auth",
--        "grpc-java-context",
--        "grpc-java-core",
--        "grpc-java-core-internal",
--        "grpc-java-core-util",
--        "grpc-java-netty-shaded",
--        "grpc-java-protobuf",
--        "grpc-java-protobuf-lite",
--        "grpc-java-stub",
--        "gson",
--        "guava",
--        "libprotobuf-java-util-full",
--        "opencensus-java-api",
--        "opencensus-java-contrib-grpc-metrics",
--        "opencensus-java-contrib-http-util",
--        "perfmark",
--        "slf4j-api",
--        "threetenbp",
--    ],
--    target: {
--        windows: {
--            enabled: true,
--            wrapper: "etc/apksigner-kms.bat",
--        },
--    },
--}
++/*
+ java_binary_host {
+     name: "apksigner-kms",
+     defaults: ["apksigner-defaults"],
+@@ -160,28 +124,4 @@
+         },
+     },
+ }
 -
 -java_test_host {
 -    name: "apksig-test",
@@ -123,3 +89,4 @@ https://android.googlesource.com/platform/tools/apksig/+/9a4b966aaacbe808b9b7229
 -        "slf4j-api",
 -    ],
 -}
++*/
