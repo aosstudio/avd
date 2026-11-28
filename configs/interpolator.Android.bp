@@ -1,0 +1,18 @@
+package {
+    default_applicable_licenses: ["aosstudio_interpolator_license"],
+}
+
+license {
+    name: "aosstudio_interpolator_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+java_library {
+    name: "androidx.interpolator_interpolator",
+    srcs: ["src/main/java/**/*.java"],
+    sdk_version: "37.0",
+    min_sdk_version: "23",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: ["androidx.annotation_annotation"],
+}

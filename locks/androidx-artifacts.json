@@ -39,6 +39,14 @@
     "pom_sha256": "5ca21d422129d3113e3cafe0512a1e2504a0cd38d0399e3edc62c10c2cc8bc1d",
     "sha256": "7a62058dff535c5c9ce2936e9459a51239f588ffede2ed4df37706ea5648d54c"
   },
+  "androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar": {
+    "pom_sha256": "1e17d4af8d6425be2a69f8af4d654a87e0456259a9eef1542869bcb023547e28",
+    "sha256": "65308a06b1c00ee186cb9e19321383f043b993813f1522c47f4a3e3303bdba41"
+  },
+  "androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.aar": {
+    "pom_sha256": "0f953706598140d9d8735cdd5aeb1fa35933f4e2f31c0bf3eb81a053a4c8c1a5",
+    "sha256": "a1be5e0caa2b07623862af6ae21b3ab0718123245184d0e30dea81b53f990a47"
+  },
   "androidx/biometric/biometric/1.4.0-alpha06/biometric-1.4.0-alpha06.aar": {
     "pom_sha256": "dcc6938d7440a0a45437c77201ea737b8d38a14ee2fa900db56dcdcd1d6a09b1",
     "sha256": "e0b92abe3614f3b22c28409c34711223c9c7e90b2f46f4e7335accbbe9efde34"
@@ -178,6 +186,10 @@
   "androidx/core/core-ktx/1.20.0-alpha01/core-ktx-1.20.0-alpha01.aar": {
     "pom_sha256": "af138e2bd722181b5ea69da86d4889a13adc9eb8186b535de27ff992f22295ce",
     "sha256": "943bac2209f448a8b4742d0c09db37809e6a79ccde14879780a90f6612d4cf08"
+  },
+  "androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.aar": {
+    "pom_sha256": "d4f2ed1176fa8c5612b80f74c952a8799142a9ed36022a1a238fde5b140580d9",
+    "sha256": "dc1b678d58ebcf2bfa1587be68ff826694ce3d221251b9ef30d4d4b36297e6de"
   },
   "androidx/core/core/1.20.0-alpha01/core-1.20.0-alpha01.aar": {
     "pom_sha256": "95b8790ceb6ead2a748c139199c257686c688c0010f18304ea750ac5ea0331bf",

@@ -19,7 +19,7 @@ export HOME=$work/home
 mkdir -- "$HOME"
 
 mkdir -p -- "$output/37.0/public"
-install -m 0644 -- "$sdk"/{android.jar,core-for-system-modules.jar} "$output/37.0/public/"
+install -m 0644 -- "$sdk"/{android.jar,core-for-system-modules.jar,framework.aidl} "$output/37.0/public/"
 install -D -m 0644 -- "$texts/aosstudio-system-stubs-37.0.jar" "$output/current/system/android.jar"
 install -D -m 0644 -- "$inputs/build-tools/build-tools/core-lambda-stubs.jar" "$output/tools/core-lambda-stubs.jar"
 install -m 0644 -- "$sdk/NOTICE.txt" "$output/NOTICE.txt"

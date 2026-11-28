@@ -19,7 +19,7 @@ from input_cache import Download
 
 LOCKS = Path(__file__).resolve().parents[1] / "locks"
 ANDROIDX_MAVEN = PurePosixPath("prebuilts/sdk/current/androidx/m2repository")
-SDK_PLATFORM_JARS = ("android.jar", "core-for-system-modules.jar")
+SDK_PLATFORM_FILES = ("android.jar", "core-for-system-modules.jar", "framework.aidl")
 ARCHIVE_LOCKS = (
     "source-archives.json",
     "system-archives.json",
@@ -313,13 +313,14 @@ def prepare(archives: Path, source: Path) -> None:
 
     stage_foundation_maven(source)
     stage_room_processor_notices(source)
-    recyclerview = source / "external/androidx-recyclerview"
-    shutil.copyfile(
-        LOCKS.parent / "configs/recyclerview.Android.bp", recyclerview / "Android.bp"
-    )
+    for component in ("interpolator", "recyclerview"):
+        shutil.copyfile(
+            LOCKS.parent / f"configs/{component}.Android.bp",
+            source / f"external/androidx-{component}/Android.bp",
+        )
     shutil.copyfile(
         LOCKS.parent / "configs/recyclerview.AndroidManifest.xml",
-        recyclerview / "AndroidManifest.xml",
+        source / "external/androidx-recyclerview/AndroidManifest.xml",
     )
     glide_notice = source / "prebuilts/maven_repo/bumptech/LICENSE"
     with glide_notice.open("ab") as notice:
@@ -423,10 +424,10 @@ def prepare(archives: Path, source: Path) -> None:
         target = sdk / api
         target.parent.mkdir(parents=True, exist_ok=True)
         target.symlink_to(os.path.relpath(history / "baselines" / api, target.parent))
-    for jar in SDK_PLATFORM_JARS:
-        public = sdk / "37.0/public"
-        (public / jar).symlink_to(
-            os.path.relpath(history / "37.0/public" / jar, public)
+    public = sdk / "37.0/public"
+    for name in SDK_PLATFORM_FILES:
+        (public / name).symlink_to(
+            os.path.relpath(history / "37.0/public" / name, public)
         )
     current = sdk / "current/public"
     current.mkdir(parents=True, exist_ok=True)

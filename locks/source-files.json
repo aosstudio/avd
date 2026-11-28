@@ -474,6 +474,12 @@
     "url": "https://raw.githubusercontent.com/xerial/sqlite-jdbc/080c808eac7612f90852e09088f75806afafa15b/NOTICE"
   },
   {
+    "name": "androidx-interpolator-LICENSE.b64",
+    "path": "external/androidx-interpolator/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/7538c6d99eec74c0a84f2860486af6887a750fed/LICENSE.txt?format=TEXT"
+  },
+  {
     "name": "androidx-recyclerview-LICENSE.b64",
     "path": "external/androidx-recyclerview/LICENSE.txt",
     "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",

@@ -1,4 +1,11 @@
 {
+  "external/androidx-interpolator": {
+    "repository": "platform/frameworks/support",
+    "commit": "7538c6d99eec74c0a84f2860486af6887a750fed",
+    "subtree": "interpolator/interpolator",
+    "sha256": "f09c1c84104f461076af9a2cb62e59c9236bcc2549a241e37ff71cf2274ec5ef",
+    "tree": "2eea69702006ce32a9832cc5f8f1b7fe7b7143c6"
+  },
   "external/androidx-recyclerview": {
     "repository": "platform/frameworks/support",
     "commit": "7538c6d99eec74c0a84f2860486af6887a750fed",

@@ -14,7 +14,7 @@ from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
 from release_cache import ReleaseCache
 from source_inputs import (
     ARCHIVE_LOCKS,
-    SDK_PLATFORM_JARS,
+    SDK_PLATFORM_FILES,
     Project,
     checkout,
     files,
@@ -41,7 +41,7 @@ SDK_HISTORY_FILES = [
     "Android.bp",
     "NOTICE.txt",
     "MediaProvider-LICENSE",
-    *(f"37.0/public/{jar}" for jar in SDK_PLATFORM_JARS),
+    *(f"37.0/public/{name}" for name in SDK_PLATFORM_FILES),
     "current/system/android.jar",
     "tools/core-lambda-stubs.jar",
     "tools/keepanno-annotations.jar",
