@@ -51,7 +51,7 @@ def projects() -> list[Project]:
         (LOCKS / "source-archives.json").read_text()
     )
     libxaac = lock["libxaac"]
-    hashes["external/libxaac"] = {"sha256": libxaac["sha256"]}
+    hashes["external/libxaac"] = {"sha256": libxaac["sha256"], "tree": libxaac["tree"]}
     if entries["external/libxaac"].attrib["revision"] != libxaac["commit"]:
         raise ValueError("The libxaac and LineageOS revisions differ")
 

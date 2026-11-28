@@ -71,6 +71,7 @@
   "libxaac": {
     "commit": "8d9809f480fb56c68ff6b76927aceb382d55045e",
     "sha256": "d4733560e3f875a76a5d467ad6d62e6a16b04cc51ecd70a92fef6df9ccdd8986",
+    "tree": "c24c5ee4113033384843ee7306cb2a9e7ec2bf13",
     "url": "https://android.googlesource.com/platform/external/libxaac/+archive/8d9809f480fb56c68ff6b76927aceb382d55045e.tar.gz"
   },
   "webview": {
