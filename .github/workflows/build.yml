@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# TODO: Restore per-branch serialization after diagnosing hosted plan failures.
+# concurrency:
+#   group: avd-build-${{ github.ref_name }}
+#   cancel-in-progress: false
+
 jobs:
   plan:
     if: github.ref_type == 'branch'

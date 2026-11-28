@@ -294,6 +294,7 @@ def build_environment(stage: str) -> dict[str, str]:
             check=True,
         )
         framework = STATE / "host-framework"
+        print("Build the plan's host Java tools", flush=True)
         subprocess.run(
             [
                 "bash",
@@ -305,6 +306,7 @@ def build_environment(stage: str) -> dict[str, str]:
             check=True,
         )
         env["AVD_HOST_FRAMEWORK"] = str(framework)
+        print("Generate the SDK history for the plan", flush=True)
         subprocess.run(
             [
                 "bash",
@@ -352,6 +354,7 @@ def load_plan(directory: Path) -> Plan:
 
 def save_plan(destination: Path) -> None:
     env = build_environment("plan")
+    print("Generate the Soong and Kati build graph", flush=True)
     with (STATE / "graph.dot").open("xb") as dot:
         subprocess.run(
             ["bash", "scripts/build.sh", "graph"], env=env, stdout=dot, check=True
