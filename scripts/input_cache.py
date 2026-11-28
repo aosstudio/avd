@@ -10,9 +10,22 @@ import re
 import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
+from threading import Lock
+from time import monotonic, sleep
 
 
 ARTIFACT_TYPE = "application/vnd.aosstudio.avd.inputs.v1"
+GITILES_TEXT_LOCK = Lock()
+next_gitiles_text_request = 0.0
+
+
+def pace_gitiles_text() -> None:
+    global next_gitiles_text_request
+    with GITILES_TEXT_LOCK:
+        # The small signature files arrive fast enough for parallel requests
+        # to exhaust the Gitiles quota on GitHub-hosted runners.
+        sleep(max(0.0, next_gitiles_text_request - monotonic()))
+        next_gitiles_text_request = monotonic() + 1.0
 
 
 def git_tree(archive: Path, *, strip_prefix: bool = False) -> str:
@@ -107,6 +120,11 @@ class Download:
             raise ValueError(f"Git tree mismatch for {self.name}")
 
     def fetch(self, path: Path) -> None:
+        if self.url.startswith(
+            "https://android.googlesource.com/"
+        ) and self.url.endswith("?format=TEXT"):
+            pace_gitiles_text()
+        print(f"Fetch {self.name} from {self.url}", flush=True)
         subprocess.run(
             [
                 "curl",
@@ -194,7 +212,6 @@ class InputCache:
             with TemporaryDirectory(dir=directory) as scratch:
                 temporary = Path(scratch) / item.name
                 if not output.exists():
-                    print(f"Fetch {item.name} from {item.url}", flush=True)
                     item.fetch(temporary)
                     item.check(temporary)
                     temporary.replace(output)
