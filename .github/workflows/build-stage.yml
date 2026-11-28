@@ -36,6 +36,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py lookup "$STAGE"
 
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'verify'
+        with:
+          version: '1.4.0'
+
+      - name: Authenticate to the private input registry
+        if: steps.cache.outputs.hit == 'false' || inputs.stage == 'verify'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          config="$RUNNER_TEMP/avd-ghcr.json"
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --registry-config "$config" \
+            --username "$GITHUB_ACTOR" --password-stdin
+          printf 'AVD_GHCR_CONFIG=%s\n' "$config" >> "$GITHUB_ENV"
+
       - name: Install build prerequisites
         if: steps.cache.outputs.hit == 'false'
         run: |
@@ -48,8 +63,7 @@ jobs:
         if: steps.cache.outputs.hit == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-          AVD_SOURCE_URL: ${{ vars.AVD_SOURCE_URL }}
-          AVD_SOURCE_SHA256: ${{ vars.AVD_SOURCE_SHA256 }}
+          AVD_SOURCE_OCI: ${{ vars.AVD_SOURCE_OCI }}
         run: |
           python scripts/measure.py --stage "$STAGE" --disk out --min-free-gib 8 \
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
@@ -83,8 +97,7 @@ jobs:
         if: inputs.stage == 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
-          AVD_SAMPLES_URL: ${{ vars.AVD_SAMPLES_URL }}
-          AVD_SAMPLES_SHA256: ${{ vars.AVD_SAMPLES_SHA256 }}
+          AVD_SAMPLES_OCI: ${{ vars.AVD_SAMPLES_OCI }}
         run: |
           mkdir -p out/split
           python scripts/measure.py --stage verify --disk out --min-free-gib 8 \

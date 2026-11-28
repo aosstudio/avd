@@ -47,14 +47,14 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 ## Run the split build
 
-Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04. The first version uses a prepared input bundle while the cold source intake and patch replay move into this repository. Set the following repository variables before running it.
+Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04. The first version uses reviewed input bundles in the private `ghcr.io/aosstudio/avd-build-inputs` package while cold source intake and patch replay move into this repository. Grant the repository's Actions workflows read access to the package and set the following repository variables.
 
 | Variable | Input |
 | --- | --- |
-| `AVD_SOURCE_URL` and `AVD_SOURCE_SHA256` | HTTPS URL and SHA-256 of a reviewed `tar.zst` with `source/`, `host-tools/`, `host-path/`, `go/`, `sdk-history/` and `host-framework/` at its root. These supply the same sources and bootstrap tools as the local build. Supply source-built `jarjar.jar` and `turbine.jar` in `host-framework/`. The source tree must generate the pinned product graph without FDK AAC. |
-| `AVD_SAMPLES_URL` and `AVD_SAMPLES_SHA256` | HTTPS URL and SHA-256 of a `tar.zst` containing `java-app-debug.apk`, `kotlin-app-debug.apk` and `aac-codec-probe.jar` at its root. |
+| `AVD_SOURCE_OCI` | OCI digest reference for a reviewed `tar.zst` with `source/`, `host-tools/`, `host-path/`, `go/`, `sdk-history/` and `host-framework/` at its root. These supply the same sources and bootstrap tools as the local build. Supply source-built `jarjar.jar` and `turbine.jar` in `host-framework/`. The source tree must generate the pinned product graph without FDK AAC. |
+| `AVD_SAMPLES_OCI` | OCI digest reference for a `tar.zst` containing `java-app-debug.apk`, `kotlin-app-debug.apk` and `aac-codec-probe.jar` at its root. |
 
-Each build job on a cache miss independently downloads and extracts the source bundle, then fetches the locked build-time releases. Verification downloads the smaller sample bundle and its own runtime releases. The hosted workflow uses the published WebView archive pinned in the lock. The verification runner needs access to `/dev/kvm`.
+Pack each input as a single compressed tar stream split into numbered layers named `bundle.part-0000`, `bundle.part-0001` and so on. Use 768 MiB parts. Use the `ghcr.io/aosstudio/avd-build-inputs@sha256:…` manifest digest in the variables so every job gets the same input. Each build job on a cache miss pulls the source layers and then fetches the locked build-time releases. Verification pulls the smaller sample bundle and its runtime releases. The hosted workflow uses the published WebView archive pinned in the lock. The verification runner needs access to `/dev/kvm`.
 
 | Stage | Work and handoff |
 | --- | --- |

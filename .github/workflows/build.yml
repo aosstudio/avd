@@ -15,6 +15,7 @@ jobs:
     if: github.ref_type == 'branch'
     permissions:
       contents: write
+      packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
       stage: plan
@@ -23,6 +24,7 @@ jobs:
     needs: plan
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -35,6 +37,7 @@ jobs:
     needs: [plan, prepare]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +50,7 @@ jobs:
     needs: [plan, platform]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +63,7 @@ jobs:
     needs: [plan, framework-base]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -71,6 +76,7 @@ jobs:
     needs: [plan, framework-core]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -83,6 +89,7 @@ jobs:
     needs: [plan, framework]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +102,7 @@ jobs:
     needs: components
     permissions:
       contents: write
+      packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
       stage: install
@@ -103,6 +111,7 @@ jobs:
     needs: [plan, install]
     permissions:
       contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -115,6 +124,7 @@ jobs:
     needs: partitions
     permissions:
       contents: write
+      packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
       stage: image
@@ -123,6 +133,7 @@ jobs:
     needs: image
     permissions:
       contents: write
+      packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
       stage: verify

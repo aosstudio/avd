@@ -1,7 +1,6 @@
 """Build one AVD stage and exchange its declared outputs."""
 
 import argparse
-from hashlib import file_digest
 import json
 import os
 from pathlib import Path
@@ -42,53 +41,57 @@ def ensure_disk() -> None:
 
 
 def unpack_inputs(kind: str, target: Path) -> None:
-    url, sha = (os.environ.get(f"AVD_{kind}_{name}", "") for name in ("URL", "SHA256"))
-    if not re.fullmatch(r"https://[^\s]+", url) or not re.fullmatch(
-        r"[0-9a-f]{64}", sha
+    variable = f"AVD_{kind}_OCI"
+    reference = os.environ.get(variable, "")
+    if not re.fullmatch(
+        r"ghcr\.io/aosstudio/avd-build-inputs@sha256:[0-9a-f]{64}", reference
     ):
-        raise ValueError(
-            f"Set AVD_{kind}_URL and AVD_{kind}_SHA256 to the reviewed bundle"
-        )
+        raise ValueError(f"Set {variable} to the reviewed GHCR artifact digest")
     with TemporaryDirectory(dir=STATE) as scratch:
-        archive = Path(scratch) / "input.tar.zst"
+        layers = Path(scratch)
         subprocess.run(
             [
-                "curl",
-                "--disable",
-                "--fail",
-                "--silent",
-                "--show-error",
-                "--location",
-                "--retry",
-                "4",
-                "--proto",
-                "=https",
-                "--proto-redir",
-                "=https",
+                "oras",
+                "pull",
+                "--registry-config",
+                os.environ["AVD_GHCR_CONFIG"],
                 "--output",
-                archive,
-                url,
+                layers,
+                reference,
             ],
             check=True,
         )
-        with archive.open("rb") as stream:
-            if file_digest(stream, "sha256").hexdigest() != sha:
-                raise ValueError(f"{kind} bundle digest mismatch")
+        parts = sorted(layers.iterdir())
+        if (
+            not parts
+            or [part.name for part in parts]
+            != [f"bundle.part-{index:04d}" for index in range(len(parts))]
+            or any(not part.is_file() or part.is_symlink() for part in parts)
+        ):
+            raise ValueError(f"Unexpected {kind} bundle layers")
         target.mkdir()
-        subprocess.run(
-            [
-                "tar",
-                "--extract",
-                "--zstd",
-                "--no-same-owner",
-                "--no-same-permissions",
-                "-f",
-                archive,
-                "-C",
-                target,
-            ],
-            check=True,
-        )
+        with subprocess.Popen(["cat", *parts], stdout=subprocess.PIPE) as stream:
+            assert stream.stdout is not None
+            try:
+                subprocess.run(
+                    [
+                        "tar",
+                        "--extract",
+                        "--zstd",
+                        "--no-same-owner",
+                        "--no-same-permissions",
+                        "-f",
+                        "-",
+                        "-C",
+                        target,
+                    ],
+                    stdin=stream.stdout,
+                    check=True,
+                )
+            finally:
+                stream.stdout.close()
+            if stream.wait():
+                raise OSError(f"Could not read {kind} bundle layers")
 
 
 def build_environment() -> dict[str, str]:
