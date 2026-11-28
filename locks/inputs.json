@@ -1,0 +1,52 @@
+{
+  "lineage": {
+    "manifest_url": "https://github.com/LineageOS/android.git",
+    "commit": "913c6baa35ffa32be9ae33368cac69dbec6ead4b",
+    "manifest_sha256": "cd2c4cc846dd4c10fad592576738ad425734c4bcc98fa2c435b38a47e05c6dcb",
+    "source_date": "2026-11-21",
+    "lunch": "lineage_sdk_phone_x86_64-cp2a-eng"
+  },
+  "releases": {
+    "jdk": {
+      "name": "aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz",
+      "sha256": "38ea3237e496258a103aa482a7733a08bef94572473625d47a2f5a9854948840",
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz"
+    },
+    "guest-kernel": {
+      "name": "aosstudio-guest-kernel-6.12.96-x86_64.tar.gz",
+      "sha256": "14a409346e48483d8cfe52c1146b7d6b6b8177fab70a9e6606bfe5d8976c0ae4",
+      "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
+    },
+    "emulator": {
+      "name": "aosstudio-emulator-37.3.10-linux-x86_64.zip",
+      "sha256": "17a3cc038d4a7d8465acfa2106f1faabfadc411b9c75d5bcae88652dae93ae5a",
+      "url": "https://github.com/aosstudio/emulator/releases/download/latest/aosstudio-emulator-37.3.10-linux-x86_64.zip"
+    },
+    "platform-tools": {
+      "name": "aosstudio-platform-tools-37.0.0-linux-x86_64.zip",
+      "sha256": "aa6bfffa076fbf22fffc16906e61c70b7540109e3a65fef13ef6ce63f051d7cb",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-linux-x86_64.zip"
+    },
+    "cmdline-tools": {
+      "name": "aosstudio-cmdline-tools-24.0-linux-x86_64.zip",
+      "sha256": "fac0be6fec3b260ce24fe4c1b200f93c2003f191d02cfea51399c01d6979a84a",
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-linux-x86_64.zip"
+    },
+    "aosp-host-tools": {
+      "name": "aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz",
+      "sha256": "8abfdce2075b055707f14a1e41d70af10d14d4656936f1416ef70f8f4f3b3579",
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz"
+    }
+  },
+  "libxaac": {
+    "commit": "8d9809f480fb56c68ff6b76927aceb382d55045e",
+    "sha256": "d4733560e3f875a76a5d467ad6d62e6a16b04cc51ecd70a92fef6df9ccdd8986",
+    "url": "https://android.googlesource.com/platform/external/libxaac/+archive/8d9809f480fb56c68ff6b76927aceb382d55045e.tar.gz"
+  },
+  "webview": {
+    "name": "aosstudio-webview-x86_64.tar.zst",
+    "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
+    "archive_sha256": "d59e49b5699ef67c05a4db55757e4d636e6e89dc76cc439e54706cde494d324a",
+    "apk_sha256": "d1f3eb1c0c48973ebc0100da26ffebac09e4f9a835d45c6520f3fe9fe1280f6e"
+  }
+}

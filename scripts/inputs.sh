@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+mkdir -p out/{archives,inputs,tmp}
+case $(findmnt -n -o FSTYPE -T out) in
+    tmpfs|ramfs) printf 'Use disk-backed storage for AVD inputs.\n' >&2; exit 1 ;;
+esac
+
+stage=$(mktemp -d "$PWD/out/tmp/intake.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+check_sha() {
+    printf '%s  %s\n' "$1" "$2" | sha256sum --check --status
+}
+
+components=(jdk guest-kernel)
+case ${1:-all} in
+    all) components+=(aosp-host-tools emulator platform-tools cmdline-tools) ;;
+    build) components+=(aosp-host-tools) ;;
+    verify) components+=(emulator platform-tools cmdline-tools) ;;
+    *) exit 2 ;;
+esac
+for component in "${components[@]}"; do
+    read -r name digest url < <(jq -er --arg component "$component" '.releases[$component] | [.name,.sha256,.url] | @tsv' locks/inputs.json)
+    archive="out/archives/$name"
+    if ! [[ -f $archive ]]; then
+        if [[ -n ${AVD_RELEASE_CACHE:-} ]]; then
+            cp -- "$AVD_RELEASE_CACHE/$component/$name" "$stage/$name"
+        else
+            curl --disable --fail --location --retry 4 --proto '=https' --proto-redir '=https' "$url" --output "$stage/$name"
+        fi
+        check_sha "$digest" "$stage/$name"
+        mv -- "$stage/$name" "$archive"
+    fi
+    check_sha "$digest" "$archive"
+    destination="out/inputs/$component-$digest"
+    if [[ ! -d $destination ]]; then
+        mkdir -- "$stage/$component"
+        case $archive in
+            *.zip) unzip -q "$archive" -d "$stage/$component" ;;
+            *.tar.gz)
+                strip=1
+                if [[ $component == guest-kernel ]]; then strip=0; fi
+                tar -xzf "$archive" -C "$stage/$component" --strip-components="$strip"
+                ;;
+        esac
+        if [[ $component == guest-kernel ]]; then
+            # Release files use epoch timestamps. A different build tree may be newer.
+            find "$stage/$component/prebuilts/qemu-kernel" -type f -exec touch -- {} +
+        fi
+        mv -T -- "$stage/$component" "$destination"
+    fi
+    ln -sfn -- "${destination##*/}" "out/inputs/$component"
+done
+
+read -r name archive_sha apk_sha url < <(jq -er '.webview | [.name,.archive_sha256,.apk_sha256,.url] | @tsv' locks/inputs.json)
+webview_archive=${AVD_WEBVIEW_ARCHIVE:-}
+if [[ -z $webview_archive ]]; then
+    webview_archive="out/archives/$name"
+    if [[ ! -f $webview_archive ]]; then
+        curl --disable --fail --location --retry 4 --proto '=https' --proto-redir '=https' "$url" --output "$stage/$name"
+        check_sha "$archive_sha" "$stage/$name"
+        mv -- "$stage/$name" "$webview_archive"
+    fi
+fi
+check_sha "$archive_sha" "$webview_archive"
+destination="out/inputs/webview-$apk_sha"
+if [[ ! -d $destination ]]; then
+    tar --zstd -xf "$webview_archive" -C "$stage" apks/SystemWebView64.apk apks/NOTICE apks/SystemWebView64.spdx.json apks/build-inputs.json
+    check_sha "$apk_sha" "$stage/apks/SystemWebView64.apk"
+    touch -- "$stage/apks/SystemWebView64.apk"
+    mv -T -- "$stage/apks" "$destination"
+fi
+check_sha "$apk_sha" "$destination/SystemWebView64.apk"
+ln -sfn -- "${destination##*/}" out/inputs/webview

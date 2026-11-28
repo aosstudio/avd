@@ -1,0 +1,98 @@
+name: Build AVD stage
+
+on:
+  workflow_call:
+    inputs:
+      stage:
+        required: true
+        type: string
+    outputs:
+      matrices:
+        value: ${{ jobs.stage.outputs.matrices }}
+
+jobs:
+  stage:
+    if: github.ref_type == 'branch' && github.event_name == 'workflow_dispatch'
+    name: ${{ inputs.stage }}
+    runs-on: ubuntu-26.04
+    outputs:
+      matrices: ${{ steps.matrices.outputs.matrices }}
+    env:
+      STAGE: ${{ inputs.stage }}
+      BUILD_JOBS: '4'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Check the branch draft
+        id: cache
+        if: inputs.stage != 'verify'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/stage.py lookup "$STAGE"
+
+      - name: Install build prerequisites
+        if: steps.cache.outputs.hit == 'false'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            bison build-essential bubblewrap flex gperf libncurses-dev libssl-dev \
+            libxml2-utils lz4 rsync unzip zip zlib1g-dev zstd
+
+      - name: Build and save the stage output
+        if: steps.cache.outputs.hit == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVD_SOURCE_URL: ${{ vars.AVD_SOURCE_URL }}
+          AVD_SOURCE_SHA256: ${{ vars.AVD_SOURCE_SHA256 }}
+        run: |
+          python scripts/measure.py --stage "$STAGE" --disk out --min-free-gib 8 \
+            --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
+
+      - name: Report stage disk measurements
+        if: always() && steps.cache.outputs.hit == 'false'
+        run: |
+          if [[ -f out/split/disk.jsonl ]]; then
+            jq -c 'select(.event != "sample")' out/split/disk.jsonl
+          fi
+
+      - name: Set job matrices
+        id: matrices
+        if: inputs.stage == 'plan'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/stage.py matrices "$STAGE"
+
+      - name: Install verification prerequisites
+        if: inputs.stage == 'verify'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            acl bubblewrap libasound2t64 libgl1 libnss3 libpulse0 libx11-xcb1 libxcb-cursor0 \
+            libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zstd
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Install and boot the stored AVD
+        if: inputs.stage == 'verify'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVD_SAMPLES_URL: ${{ vars.AVD_SAMPLES_URL }}
+          AVD_SAMPLES_SHA256: ${{ vars.AVD_SAMPLES_SHA256 }}
+        run: |
+          mkdir -p out/split
+          python scripts/measure.py --stage verify --disk out --min-free-gib 8 \
+            --report out/split/verify-disk.jsonl -- python scripts/stage.py verify verify
+
+      - name: Report verification disk measurements
+        if: always() && inputs.stage == 'verify'
+        run: |
+          if [[ -f out/split/verify-disk.jsonl ]]; then
+            jq -c 'select(.event != "sample")' out/split/verify-disk.jsonl
+          fi

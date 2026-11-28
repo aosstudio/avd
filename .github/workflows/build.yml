@@ -1,0 +1,128 @@
+name: Build LineageOS AVD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avd-build-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref_type == 'branch'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: plan
+
+  prepare:
+    needs: plan
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).prepare }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  platform:
+    needs: [plan, prepare]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).platform }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  framework-base:
+    needs: [plan, platform]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-base'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  framework-core:
+    needs: [plan, framework-base]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  framework:
+    needs: [plan, framework-core]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).framework }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  components:
+    needs: [plan, framework]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).components }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  install:
+    needs: components
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: install
+
+  partitions:
+    needs: [plan, install]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).partitions }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  image:
+    needs: partitions
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: image
+
+  verify:
+    needs: image
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: verify
