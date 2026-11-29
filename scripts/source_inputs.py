@@ -141,11 +141,10 @@ def historical_platform_files() -> list[Path]:
     lock = json.loads((LOCKS / "inputs.json").read_text())
     paths = [Path("historical-sdk-NOTICE")]
     for api, scopes in lock["historical_sdk_apis"].items():
+        paths.append(Path(api) / "public/framework.aidl")
         for scope in scopes:
             directory = Path(api) / scope
             paths.append(directory / "android.jar")
-            if scope == "public":
-                paths.append(directory / "framework.aidl")
     for api in lock["historical_sdk_core_modules"]:
         paths.append(Path(api) / "public/core-for-system-modules.jar")
     return paths

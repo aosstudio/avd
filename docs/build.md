@@ -61,6 +61,8 @@ Soong runs the published Apache-2.0 Kotlin Symbol Processing CLI for annotation 
 
 The build uses Metalava from the locked AOSStudio host tools release. The release builds Metalava from the same AOSP commit selected by the LineageOS manifest.
 
+The API 35 history supplies the Service Entitlement system classpath. Its public signatures serve as an intermediate for generating the Java system modules and framework AIDL declarations used by Soong.
+
 SystemUI uses the published Graphics Core Java and resources. Soong compiles its JNI library from the same AndroidX release source and embeds it in the APK.
 
 | Stage | Work and handoff |

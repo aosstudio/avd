@@ -45,9 +45,12 @@ install -m 0644 -- "$annotations/META-INF/aosstudio/r8/LICENSE.upstream" "$outpu
 base64 -d "$texts/historical-sdk-NOTICE.b64" >"$output/historical-sdk-NOTICE"
 host_jars=$inputs/aosp-host-tools-java/framework
 shopt -s nullglob
-while IFS=$'\t' read -r api scope; do
+while IFS=$'\t' read -r api scope exported; do
     target=$output/$api/$scope
     variant=$work/sdk-$api-$scope
+    if [[ $exported == false ]]; then
+        target=$variant
+    fi
     mkdir -p -- "$target" "$variant"
     input="$texts/sdk-$api-$scope.txt.b64"
     test -f "$input"
@@ -72,10 +75,15 @@ while IFS=$'\t' read -r api scope; do
         java -jar "$host_jars/turbine.jar" --output "$target/android.jar" --nojavac_fallback --sources @sources.txt
         if [[ $scope == public ]]; then
             java -jar "$host_jars/sdkparcelables.jar" "$target/android.jar" framework.aidl --guarantee_stable
-            sort -u framework.aidl >"$target/framework.aidl"
+            mkdir -p -- "$output/$api/public"
+            sort -u framework.aidl >"$output/$api/public/framework.aidl"
         fi
     )
-done < <(jq -er '.historical_sdk_apis | to_entries[] | .key as $api | .value[] | [$api, .] | @tsv' locks/inputs.json)
+done < <(jq -er '
+    .historical_sdk_apis | to_entries[] | .key as $api | .value as $scopes |
+    (["public"] + ($scopes - ["public"]))[] as $scope |
+    [$api, $scope, ($scopes | index($scope) != null)] | @tsv
+' locks/inputs.json)
 shopt -u nullglob
 
 jmod extract --dir "$work/java-compiler" "$JAVA_HOME/jmods/java.compiler.jmod"
@@ -83,9 +91,17 @@ generated=javax/annotation/processing/Generated.class
 while read -r api; do
     target=$output/$api/public
     classes=$work/core-$api
-    mkdir -- "$classes"
-    unzip -q "$target/android.jar" 'java/*.class' 'javax/*.class' 'org/*.class' \
-        'android/icu/*.class' 'android/system/*.class' 'android/net/ssl/*.class' 'dalvik/*.class' \
+    public_jar=$target/android.jar
+    if [[ ! -f $public_jar ]]; then
+        public_jar=$work/sdk-$api-public/android.jar
+    fi
+    mkdir -p -- "$classes" "$target"
+    core_packages=('java/*.class' 'javax/*.class' 'org/*.class' 'android/icu/*.class'
+        'android/system/*.class' 'android/net/ssl/*.class' 'dalvik/*.class')
+    if unzip -Z1 "$public_jar" 'android/crypto/hpke/*.class' >/dev/null 2>&1; then
+        core_packages+=('android/crypto/hpke/*.class')
+    fi
+    unzip -q "$public_jar" "${core_packages[@]}" \
         -x 'javax/microedition/*' 'org/apache/http/*' -d "$classes"
     unzip -q "$output/tools/core-lambda-stubs.jar" java/lang/invoke/LambdaMetafactory.class \
         java/lang/invoke/SerializedLambda.class -d "$classes"

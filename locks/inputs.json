@@ -85,9 +85,12 @@
     ],
     "34": [
       "public"
+    ],
+    "35": [
+      "system"
     ]
   },
-  "historical_sdk_core_modules": ["30", "31", "33", "34"],
+  "historical_sdk_core_modules": ["30", "31", "33", "34", "35"],
   "plan_inputs": [
     {
       "name": "sdk-29-public.txt.b64",
@@ -418,6 +421,191 @@
       "name": "sdk-34-public-libcore.txt.b64",
       "sha256": "ec96fff45f587a9c2ae75bac813ab71dac82bbe8d4525c10cefb62a88a60ecde",
       "url": "https://android.googlesource.com/platform/libcore/+/4ce63484144d6e245ad55e7a0027ea075cbd804c/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-android.net.ipsec.ike.txt.b64",
+      "sha256": "d565509740cfe14ca9b677d4cadbccf68b623d80af1e5b16e7f2752bbbbc3b94",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/46aaa93155c50ceac2840703cbf42201e20394d7/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-conscrypt.module.public.api.txt.b64",
+      "sha256": "50be57628034e81723b16338f26b716ff2dca71f121204d3740afc30fa0b5ed9",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/f8e2d81432416b14fbc8e6f62375d9917b044ef1/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public.txt.b64",
+      "sha256": "0b05f6c048181dbe0a5233abe62a69a41a8e04c7b001672d877a9aa5b5402bb7",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/core/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-appsearch.txt.b64",
+      "sha256": "fb33dc40a2b09399262ec81a618808dd36310d773c72ccfa9fe1066b67c40adc",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/5776d8d321cc3525886ff4b507eb7b448b865951/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-bluetooth.txt.b64",
+      "sha256": "79489c780875a9e3ad275618394ad2bbe598941ea9f0d5f29e7d97aac9b49bed",
+      "url": "https://android.googlesource.com/platform/packages/modules/Bluetooth/+/84f57cd7ec507a5daeaf65a692435680037987c9/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-connectivity.txt.b64",
+      "sha256": "62a110e7e8e58fa934e415fd305815f451a7369bd62c77504f8141c7e9be9233",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-connectivity-t.txt.b64",
+      "sha256": "602ee8b44c5b5f9838f5d4fe8570f3b0c45894763977bcfd1de23e5e9e0e3f46",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework-t/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-devicelock.txt.b64",
+      "sha256": "170596a9a28441564b4f80d627b511a0976699aec61e0b87f620818ce465b8a4",
+      "url": "https://android.googlesource.com/platform/packages/modules/DeviceLock/+/9db83af1151d4773a8cf65e111915147d4984131/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-graphics.txt.b64",
+      "sha256": "08730633c59b9186d62bbe9c5d602354a86ff8a469d003df9d0bd6b4462bec43",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/libs/hwui/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-healthfitness.txt.b64",
+      "sha256": "f486a0389bef8b076d9f05c91d866bb487b3d3b19280410a2355085294dbc895",
+      "url": "https://android.googlesource.com/platform/packages/modules/HealthFitness/+/37f52da6d15b630868ff4338652a9f9e225e2bc6/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-location.txt.b64",
+      "sha256": "be5dbe919c19d4fcefe2a54d583a1ba572299ec7f99551f22f841673f873950c",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/location/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-media.txt.b64",
+      "sha256": "c4216085a800a81bebd8c6e56fa64a63cc1683f0af180f16f75220e32880da47",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/579b22cdf08d463034146603014a1eab2a08274a/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-mediaprovider.txt.b64",
+      "sha256": "ca32a1ebc453503b708cd5876e49285fcd69358afc7d1822f8ee1c53f00b670a",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-ondevicepersonalization.txt.b64",
+      "sha256": "a8ec7817877a9f03c28a457e264bf4f447baa29ce98355ad7caebc5f4b70e467",
+      "url": "https://android.googlesource.com/platform/packages/modules/OnDevicePersonalization/+/3195f6b6babad2ab7c63bc7b28f9876c58e245ef/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-pdf.txt.b64",
+      "sha256": "770c45d926daffcf5f3fbf002c633dea76c760da2f4481e52f86cac169e1afbb",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/pdf/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-pdf-v.txt.b64",
+      "sha256": "839474ef478a55ab825d92c2bb6f16524404dade2bb3e01d1c452eca9ff51473",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/pdf/framework-v/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-profiling.txt.b64",
+      "sha256": "bab3d826605c9001f1af6fff34694a812f39800886e0ae1e937e24fe50c97a0f",
+      "url": "https://android.googlesource.com/platform/packages/modules/Profiling/+/80382258289dda9a692f3ea5f58b8bc41792ae43/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-sdkextensions.txt.b64",
+      "sha256": "4efc31dc0f37a030302cb704acc722da8fd5ae4c87d693e9caa11d03c24ea831",
+      "url": "https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/fdf46b5f21629f4716c705d3f0a5569dacca5bbe/java/android/os/ext/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-sdksandbox.txt.b64",
+      "sha256": "6283d43b0824f48bfb3142ed81db65742fc564d24bc88b0841bff42bc609bed9",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/563c714668050f1f628f74ac14e8655dbd391cbe/sdksandbox/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-wifi.txt.b64",
+      "sha256": "989aa3ad2817e322d50445b65aab54e076b84faf91150ccc65a393e0f94f0312",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/a88d7fbb026bada1345124fc1afbbaa0a6b5498f/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-icu.txt.b64",
+      "sha256": "03812b1c9b21a0791cd6988d99e243039694a6d65c5363b8090e2211d577bb3e",
+      "url": "https://android.googlesource.com/platform/external/icu/+/cf305aeb6df416fa81cfc98bd73d913ee781175d/android_icu4j/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-libcore.txt.b64",
+      "sha256": "4c01ab4e9ae357f9c2f5cf5f2973d01f0a08da8e9f94ae7765e48e87a2ed4ab5",
+      "url": "https://android.googlesource.com/platform/libcore/+/a996d969fdd17c6707b84544e5d1c35e0c25b5cb/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-android.net.ipsec.ike.txt.b64",
+      "sha256": "b3f83107683fcfbdc997692728ab15349f4b5d1ff521aa638ffae1ce92865238",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/46aaa93155c50ceac2840703cbf42201e20394d7/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system.txt.b64",
+      "sha256": "98163216c03c072b57779b571021f77df8fcb734bd4d47f8ff9d977ec0e221a9",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/core/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-appsearch.txt.b64",
+      "sha256": "85e96bf01839db4c29915d5054d04431af756b7894edadf4ae9a935e2f382ebc",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/5776d8d321cc3525886ff4b507eb7b448b865951/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-configinfrastructure.txt.b64",
+      "sha256": "24c4569d14b0815b3f5308c3e95f5e62754df5b57a80e063b72c70221f39a626",
+      "url": "https://android.googlesource.com/platform/packages/modules/ConfigInfrastructure/+/fd0d464d645c3419bf692d4b7c34b085b41155ef/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-connectivity.txt.b64",
+      "sha256": "d1a863d2769e9cfc93f9ea752ffc4a3f69f7aa1a3c0b3d45e837540725fb6760",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-connectivity-t.txt.b64",
+      "sha256": "f5ee5a5586f4bed6bc8b3bbf879f1eddc9203b990d513d129bea0552eb43cefd",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework-t/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-healthfitness.txt.b64",
+      "sha256": "24d6ccf4d9acc6f371c920d6bba08ae6849c6eabea15fdbd8d3646fe3a1382a9",
+      "url": "https://android.googlesource.com/platform/packages/modules/HealthFitness/+/37f52da6d15b630868ff4338652a9f9e225e2bc6/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-location.txt.b64",
+      "sha256": "d4ec95f726bc6777933ed210975845263efa95fee7703b7c1674f68e531605ca",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/location/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-media.txt.b64",
+      "sha256": "bcd2570a8300e0028fa074badb6b79d0ebfde7873d4640d21f0805cc32b5c3ff",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/579b22cdf08d463034146603014a1eab2a08274a/apex/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-mediaprovider.txt.b64",
+      "sha256": "48e5c98975e2d851745230ca1d86a74ecb0907e0ebaa07c2ca007925ec7bc69f",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/apex/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-ondevicepersonalization.txt.b64",
+      "sha256": "31ec6d469479e44466ff71e0c3a7812dba96fef51512a20ca133f8925edf3aba",
+      "url": "https://android.googlesource.com/platform/packages/modules/OnDevicePersonalization/+/3195f6b6babad2ab7c63bc7b28f9876c58e245ef/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-scheduling.txt.b64",
+      "sha256": "76e15727ae02e1d22746a952be9c7a8855f9fad30b77a7e117d58c3be28d3872",
+      "url": "https://android.googlesource.com/platform/packages/modules/Scheduling/+/82f4ac84261a8f16f048072abc4a9b07567fa4e5/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-tethering.txt.b64",
+      "sha256": "86fd9253a0aaa4480a5c178987fa8c68702ea2ff6bc3b1de16224c549d4b95c4",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/Tethering/common/TetheringLib/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-uwb.txt.b64",
+      "sha256": "8640fcf48b93b99f99d88d5c8ba84131f108dfdd4d1d79869c3441b49b508d58",
+      "url": "https://android.googlesource.com/platform/packages/modules/Uwb/+/ad0ad840e8ecf9eeea28cf5dc8879aaf3eeb7f6e/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-wifi.txt.b64",
+      "sha256": "4bcbe53ba27253089443835f337e1563f501dce7581c851539890c61c2fa3061",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/a88d7fbb026bada1345124fc1afbbaa0a6b5498f/framework/api/system-current.txt?format=TEXT"
     },
     {
       "name": "historical-sdk-NOTICE.b64",
