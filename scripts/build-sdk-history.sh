@@ -242,6 +242,33 @@ mapfile -d '' -t server_modules < <(
 )
 java -jar "$metalava" merge-signatures --format 2.0 --out "$server_api/android.txt" \
     "$work/framework-system-server.txt" "${server_modules[@]}"
+cp -- "$work/framework-system-server.txt" "$server_api/android-non-updatable.txt"
+baselines+=("$server_api/android-non-updatable.txt")
+mapfile -d '' -t server_removals < <(
+    find "$source_root/prebuilts/sdk/37.0/system-server/api" "$server_api" -maxdepth 1 \
+        -type f -name 'service-*-removed.txt' -print0 | sort -z
+)
+java -jar "$metalava" merge-signatures --format 2.0 --out "$server_api/android-removed.txt" \
+    "$source_root/frameworks/base/services/api/removed.txt" "${server_removals[@]}"
+
+"${PYTHON:-python3}" scripts/release_api.py "$source_root" "$texts" "$work"
+for scope in module-lib test; do
+    scope_api=$output/baselines/37.0/$scope/api
+    # The combined Test API lists the mock library separately.
+    mapfile -d '' -t scope_modules < <(
+        find "$source_root/prebuilts/sdk/37.0/$scope/api" "$scope_api" -maxdepth 1 \
+            -type f -name '*.txt' ! -name 'android.txt' ! -name '*-removed.txt' \
+            ! -name '*-incompatibilities.txt' ! -name 'android-non-updatable.txt' \
+            ! -name 'android.test.mock.txt' -print0 | sort -z
+    )
+    java -jar "$metalava" merge-signatures --format 2.0 --out "$scope_api/android.txt" \
+        "$work/framework-$scope.txt" "${scope_modules[@]}"
+    cp -- "$work/framework-$scope.txt" "$scope_api/android-non-updatable.txt"
+    baselines+=("$scope_api/android-non-updatable.txt")
+done
+module_api=$output/baselines/37.0/module-lib/api
+cp -- "$framework_api/module-lib-removed.txt" "$module_api/android-non-updatable-removed.txt"
+baselines+=("$module_api/android-non-updatable-removed.txt")
 
 test_api=$output/baselines/37.0/test/api
 for module in android android-non-updatable; do

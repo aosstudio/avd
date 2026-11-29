@@ -618,6 +618,21 @@
       "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
     },
     {
+      "name": "sdk-36.1-test-current.txt.b64",
+      "sha256": "3156b898590f256deb31a493c138492d4841508996c1b39908e99c2edb3470fa",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/45034f0663f960d9ee5fb0a101a4732b71f6e2f4/core/api/test-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-37.0-framework-flags.json",
+      "sha256": "1f8f3931d67a100b39734276286caeda943c4c412e07de8eaf2ed7e22375f0bc",
+      "url": "https://raw.githubusercontent.com/aosstudio/sdk-platform/d58daa71e8460248d5ddef2a85420685cb676dea/configs/framework-feature-flags-provenance.json"
+    },
+    {
+      "name": "sdk-37.0-module-lib-current.txt.b64",
+      "sha256": "104adb498622a7375db1b9ebec1ffb4adcff3270e0552ba07cd557163a5dc32d",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/core/api/module-lib-current.txt?format=TEXT"
+    },
+    {
       "name": "media-22-public.txt.b64",
       "sha256": "5dcb8685f75e1abc0e9ed6186d5d16403a7f7a69bffeca12184fe79fd61bb1ac",
       "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/public/framework-mediaprovider.txt?format=TEXT"

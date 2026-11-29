@@ -137,6 +137,13 @@ def generated_api_files() -> list[Path]:
         Path("37.0/system/api/android-non-updatable.txt"),
         Path("37.0/system/api/android-non-updatable-removed.txt"),
         Path("37.0/system-server/api/android.txt"),
+        Path("37.0/system-server/api/android-non-updatable.txt"),
+        Path("37.0/system-server/api/android-removed.txt"),
+        Path("37.0/module-lib/api/android.txt"),
+        Path("37.0/module-lib/api/android-non-updatable.txt"),
+        Path("37.0/module-lib/api/android-non-updatable-removed.txt"),
+        Path("37.0/test/api/android.txt"),
+        Path("37.0/test/api/android-non-updatable.txt"),
         Path("37.0/test/api/android-removed.txt"),
         Path("37.0/test/api/android-non-updatable-removed.txt"),
     ]

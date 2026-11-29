@@ -1,5 +1,11 @@
 [
   {
+    "name": "sdk-37.0-npumanager-module-lib.txt.b64",
+    "path": "prebuilts/sdk/37.0/module-lib/api/framework-npumanager.txt",
+    "sha256": "c9ecb52e40b46723c842adb0239a4b4d2198f4f91ed9867e53693cad60e5227a",
+    "url": "https://android.googlesource.com/platform/packages/modules/NpuManager/+/d194f8ada2cab31b8487fb3aaac6fd383fc7e07f/framework/api/module-lib-current.txt?format=TEXT"
+  },
+  {
     "name": "car-ui-lib-2.6.0.aar",
     "path": "prebuilts/sdk/current/aaos-libs/car-ui-lib-2.6.0.aar",
     "sha256": "56fe8381ed1873028353fa6eb74ed828c380d4e8cbf5df78508902b0bf42d9da",
