@@ -58,6 +58,9 @@ while IFS=$'\t' read -r api scope; do
             sed -E 's/ctor public OutputConfiguration\((.*Class<T>.*)\);/ctor public <T> OutputConfiguration(\1);/' \
             >"$variant/${filename%.b64}"
     done
+    if [[ $api == 31 && $scope == public ]]; then
+        patch --batch --forward --fuzz=0 -p1 -d "$variant" -i "$PWD/patches/sdk-31-frame-layout.patch"
+    fi
     platform_signatures=("$variant/sdk-$api-$scope"*.txt)
     if [[ $scope == system ]]; then
         platform_signatures=("$work/sdk-$api-public/sdk-$api-public"*.txt "${platform_signatures[@]}")

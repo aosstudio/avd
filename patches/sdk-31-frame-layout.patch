@@ -1,0 +1,11 @@
+Preserve the concrete FrameLayout override in the API 31 compiler stubs.
+
+Implementation: https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/core/java/android/widget/FrameLayout.java
+--- a/sdk-31-public.txt
++++ b/sdk-31-public.txt
+@@ -54685,4 +54685,5 @@
+     method @Deprecated public boolean getConsiderGoneChildrenWhenMeasuring();
+     method public boolean getMeasureAllChildren();
++    method protected void onLayout(boolean, int, int, int, int);
+     method public void setMeasureAllChildren(boolean);
+   }
