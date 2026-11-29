@@ -568,5 +568,23 @@
     "path": "packages/apps/Dialer/prebuilts/commons-io-2.19.0.jar",
     "sha256": "824268919b4b62f9f40f08c54381de5993b078f58667e332d17348ae019d72b9",
     "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar"
+  },
+  {
+    "name": "google-java-format-1.27.0-all-deps.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/google-java-format-1.27.0-all-deps.jar",
+    "sha256": "ed07239f3cb72e25bf2a0eae63e76831f9f11963bd19fc36a6f1d87016ac1763",
+    "url": "https://repo.maven.apache.org/maven2/com/google/googlejavaformat/google-java-format/1.27.0/google-java-format-1.27.0-all-deps.jar"
+  },
+  {
+    "name": "formatter-LICENSE.b64",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/java-formatter",
+    "sha256": "4f61e385b1d01c77816071f198f11f5976b47009918ad9d55063a822bd005a77",
+    "url": "https://android.googlesource.com/platform/prebuilts/tools/+/b157d1c3bff39161f34ccc44dffbe9568f3bece2/common/google-java-format/LICENSE?format=TEXT"
+  },
+  {
+    "name": "symbol-processing-api-2.2.20-2.0.2.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/symbol-processing-api-2.2.20-2.0.2.jar",
+    "sha256": "588d17c4ea982b11028c2c82cb1d7300d269023a8068009f9ae9fb2c9c20c6d9",
+    "url": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-api/2.2.20-2.0.2/symbol-processing-api-2.2.20-2.0.2.jar"
   }
 ]

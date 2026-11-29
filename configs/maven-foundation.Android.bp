@@ -1,3 +1,31 @@
+license {
+    name: "aosstudio_avd_java_formatter_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["licenses/java-formatter", "licenses/java-formatter-checker-qual"],
+}
+
+prebuilt_build_tool {
+    name: "google-java-format",
+    src: "google-java-format",
+    deps: ["google-java-format-1.27.0-all-deps.jar"],
+    visibility: ["//packages/modules/Uwb/ranging/service"],
+    licenses: ["aosstudio_avd_java_formatter_license"],
+}
+
+java_import_host {
+    name: "kotlin_symbol_processing_api",
+    jars: ["jars/symbol-processing-api-2.2.20-2.0.2.jar"],
+    visibility: [
+        "//external/dagger2",
+        "//frameworks/libs/systemui/MutableDagger",
+        "//build/soong/cmd/kotlinc_incremental",
+    ],
+    licenses: ["Android-Apache-2.0"],
+}
+
 java_import {
     name: "commons-cli-1.2",
     jars: ["jars/commons-cli-1.2.jar"],

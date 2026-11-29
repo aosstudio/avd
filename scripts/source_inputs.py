@@ -295,6 +295,13 @@ def stage_foundation_maven(source: Path) -> None:
     shutil.copyfile(
         LOCKS.parent / "configs/maven-foundation.Android.bp", foundation / "Android.bp"
     )
+    formatter = foundation / "google-java-format"
+    shutil.copyfile(LOCKS.parent / "tools/google-java-format.sh", formatter)
+    formatter.chmod(0o755)
+    with ZipFile(foundation / "google-java-format-1.27.0-all-deps.jar") as archive:
+        (licenses / "java-formatter-checker-qual").write_bytes(
+            archive.read("META-INF/LICENSE.txt")
+        )
     shutil.copyfile(source / "external/guava/LICENSE", licenses / "guava")
     for filename, jar, member in (
         ("caffeine", "caffeine-3.2.2.jar", "META-INF/LICENSE"),
