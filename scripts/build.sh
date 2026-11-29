@@ -109,7 +109,7 @@ if [[ -n ${AVD_HOST_FRAMEWORK:-} ]]; then
     cp -p -- "$AVD_HOST_FRAMEWORK"/{jarjar,turbine}.jar "$work/soong-avd-probe/host/linux-x86/framework/"
 fi
 if [[ ${#mounts[@]} == 0 || -n ${AVD_BUILD_CACHE_OVERLAY:-} ]] || ! "${sandbox[@]}" /usr/bin/test -s "$build/combined-$product.ninja"; then
-    "${sandbox[@]}" /bin/bash build/soong/soong_ui.bash --make-mode --skip-ninja -j"${BUILD_JOBS:-8}" emu_img_zip
+    "${sandbox[@]}" /bin/bash build/soong/soong_ui.bash --make-mode --skip-ninja -j"${BUILD_JOBS:-8}" emu_img_zip >&2
 fi
 if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_kernel"; then
     # Check bytes before Ninja scans the reused graph. A cached output may have a newer mtime.
