@@ -27,3 +27,4 @@ external/chromium-webview	guest-webview-m156-import.patch
 .	guest-goldfish-lineage-soong-board-config.patch
 .	guest-use-pocketfft.patch
 frameworks/base	systemui-source-graphics-core-jni.patch
+.	guest-java-compile-sdk-29.patch
