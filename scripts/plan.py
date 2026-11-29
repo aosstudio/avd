@@ -188,14 +188,37 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         )
         return files.union(*(runtime_files(item) for item in files))
 
+    @cache
+    def notice_metadata(path: str) -> frozenset[str]:
+        producer = graph.producer.get(path)
+        if producer is None:
+            return frozenset()
+        dependencies = frozenset(
+            item
+            for source in graph.inputs[producer]
+            for item in leaves(source)
+            if item.endswith(("/meta_lic", ".meta_lic"))
+        )
+        return dependencies.union(*(notice_metadata(item) for item in dependencies))
+
     real = {node for node, rule in graph.rules.items() if rule != "phony"}
     paths = {
         node: frozenset().union(*(leaves(p) for p in graph.inputs[node]))
         for node in real
     }
+    notice_tools = {HOST + "bin/htmlnotice", HOST + "bin/textnotice"}
     for node, files in paths.items():
         tools = (path for path in files if path.startswith(HOST + "bin/"))
         paths[node] = files.union(*(runtime_files(path) for path in tools))
+        if files.intersection(notice_tools):
+            # Notice generators read the dependency graph encoded in metadata.
+            paths[node] = paths[node].union(
+                *(
+                    notice_metadata(path)
+                    for path in files
+                    if path.endswith(("/meta_lic", ".meta_lic"))
+                )
+            )
         if graph.rules[node] == "g.rust.bindgen":
             # Soong can name the generated AIDL C++ sources as input
             # dependencies while Bindgen reads their sibling headers.

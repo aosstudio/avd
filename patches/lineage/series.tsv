@@ -31,3 +31,4 @@ frameworks/base	systemui-source-graphics-core-jni.patch
 .	guest-uwb-source-sdk.patch
 .	guest-colorpicker-source-sdk.patch
 .	guest-apps-released-sdk.patch
+build/soong	guest-library-manifest-floor.patch

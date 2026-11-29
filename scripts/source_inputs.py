@@ -514,6 +514,10 @@ def prepare(archives: Path, source: Path) -> None:
     shutil.copyfile(LOCKS.parent / "LICENSE", car_ui / "LICENSE")
     for filename, origin in (
         ("Android.bp", LOCKS.parent / "configs/sdk-baselines.Android.bp"),
+        (
+            "37.0/public/api/art-incompatibilities.txt",
+            LOCKS.parent / "configs/art-public-incompatibilities.txt",
+        ),
         ("LICENSE.libcore", source / "libcore/LICENSE"),
         ("NOTICE.libcore", source / "libcore/NOTICE"),
         ("NOTICE.libcore-ojluni", source / "libcore/ojluni/src/main/NOTICE"),
