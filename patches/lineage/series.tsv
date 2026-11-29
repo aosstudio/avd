@@ -1,4 +1,5 @@
 build/soong	soong-skip-api-history-for-disabled-sdk-library.patch
+build/soong	soong-limit-bootstrap-heap.patch
 device/google/cuttlefish	cuttlefish-unregistered-display-team-metadata.patch
 .	guest-without-adobe-dng-sdk.patch
 packages/modules/Telephony	telephony-source-libphonenumber.patch

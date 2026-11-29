@@ -44,15 +44,6 @@ cp -a -- "$host_tools"/. "$work/tools/"
 for tool in ckati ninja toybox; do
     cp -p -- "$inputs/aosp-host-tools/bin/$tool" "$work/tools/$tool"
 done
-if [[ $mode == graph ]]; then
-    # Soong clears the environment of bootstrap Ninja, which launches soong_build.
-    mv -- "$work/tools/ninja" "$work/tools/ninja-bin"
-    cat >"$work/tools/ninja" <<'NINJA'
-#!/bin/sh
-GOMEMLIMIT=9GiB exec "${0%/*}/ninja-bin" "$@"
-NINJA
-    chmod 0755 "$work/tools/ninja"
-fi
 cutoff=$(jq -er .lineage.source_date "$lock")
 epoch=$(date -u -d "$cutoff 23:59:59 UTC" +%s)
 commit=$(jq -er .lineage.commit "$lock")
