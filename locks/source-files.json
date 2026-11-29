@@ -856,5 +856,29 @@
     "path": "external/androidx-graphics-core/LICENSE.txt",
     "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
     "url": "https://android.googlesource.com/platform/frameworks/support/+/f151c2908819a969f6a44ba4940c65b661a721c9/LICENSE.txt?format=TEXT"
+  },
+  {
+    "name": "crcalc-LICENSE.b64",
+    "path": "packages/apps/ExactCalculator/libs/crcalc/LICENSE",
+    "sha256": "26b59fcaf82dccf52234b09e8fea8e201376a6f56811bf00eb9f5c82263eadfc",
+    "url": "https://android.googlesource.com/platform/external/crcalc/+/8d8c9f82a42cbf9f12b5d029e6611471aca7ff83/LICENSE?format=TEXT"
+  },
+  {
+    "name": "crcalc-CR.java.b64",
+    "path": "packages/apps/ExactCalculator/libs/crcalc/src/com/hp/creals/CR.java",
+    "sha256": "4d9a54c50862f9118b15dbfd15803962632ec822e1be5ed1ba804fd0fc063650",
+    "url": "https://android.googlesource.com/platform/external/crcalc/+/8d8c9f82a42cbf9f12b5d029e6611471aca7ff83/src/com/hp/creals/CR.java?format=TEXT"
+  },
+  {
+    "name": "crcalc-StringFloatRep.java.b64",
+    "path": "packages/apps/ExactCalculator/libs/crcalc/src/com/hp/creals/StringFloatRep.java",
+    "sha256": "f07a94f61ccbc4ac391b1a58f8d52fbce001fe7eea164d4489df17b82506e9be",
+    "url": "https://android.googlesource.com/platform/external/crcalc/+/8d8c9f82a42cbf9f12b5d029e6611471aca7ff83/src/com/hp/creals/StringFloatRep.java?format=TEXT"
+  },
+  {
+    "name": "crcalc-UnaryCRFunction.java.b64",
+    "path": "packages/apps/ExactCalculator/libs/crcalc/src/com/hp/creals/UnaryCRFunction.java",
+    "sha256": "cb03326afcacc048e101a1897bd27dd9613d33dac0e86339cb920461f5e92ace",
+    "url": "https://android.googlesource.com/platform/external/crcalc/+/8d8c9f82a42cbf9f12b5d029e6611471aca7ff83/src/com/hp/creals/UnaryCRFunction.java?format=TEXT"
   }
 ]
