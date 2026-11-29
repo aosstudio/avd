@@ -4,7 +4,7 @@ Build on a Linux x86-64 host with Bubblewrap, ImageMagick and disk-backed storag
 
 ## Prepare the inputs
 
-Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools, emulator, Platform Tools, Command-Line Tools and WebView against `locks/inputs.json`. To stage already downloaded archives, set `AVD_RELEASE_CACHE` to a directory containing one subdirectory per upstream repository. Set `AVD_WEBVIEW_ARCHIVE` to use a local copy of the locked WebView Release archive. The lock verifies both the archive and the APK. The system build imports the APK and applies the product's Android signing configuration.
+Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools, emulator, Platform Tools, Build Tools, Command-Line Tools and WebView against `locks/inputs.json`. To stage already downloaded archives, set `AVD_RELEASE_CACHE` to a directory containing one subdirectory per upstream repository. Set `AVD_WEBVIEW_ARCHIVE` to use a local copy of the locked WebView Release archive. The lock verifies both the archive and the APK. The system build imports the APK and applies the product's Android signing configuration.
 
 Set these variables for the prepared LineageOS build environment.
 
@@ -12,7 +12,7 @@ Set these variables for the prepared LineageOS build environment.
 | --- | --- |
 | `AVD_SOURCE` | Read-only source directory prepared from `locks/lineage-24.0.xml`, with the audited project selection, LineageOS overlays, patches, toolchains and prebuilts already applied. |
 | `AVD_BUILDER_ROOT` | Linux x86-64 host-tool root with Bash, Python 3, Git, Bison, Flex and the shared libraries used by the tools. |
-| `AVD_HOST_TOOLS` | Supplemental tools expected in `prebuilts/build-tools/linux-x86/bin`, including the source-built `acp`, `one-true-awk` and `create_minidebuginfo`. The script installs the locked `ckati`, Ninja and Toybox over the supplemental copies. |
+| `AVD_HOST_TOOLS` | Supplemental tools expected in `prebuilts/build-tools/linux-x86/bin`, including the source-built `acp`, `one-true-awk`, `yasm` and `create_minidebuginfo`. The script installs the locked `ckati`, Ninja and Toybox over the supplemental copies. |
 | `AVD_HOST_PATH` | Audited `prebuilts/build-tools/path/linux-x86` helper directory. |
 | `AVD_GO` | Audited Go toolchain used to build Soong. |
 | `AVD_SDK_HISTORY` | The audited source-built API history selected by the prepared tree. |
@@ -61,7 +61,11 @@ Soong runs the published Apache-2.0 Kotlin Symbol Processing CLI for annotation 
 
 The build uses Metalava from the locked AOSStudio host tools release. The release builds Metalava from the same AOSP commit selected by the LineageOS manifest.
 
-The API 35 history supplies the Service Entitlement system classpath. Its public signatures serve as an intermediate for generating the Java system modules and framework AIDL declarations used by Soong.
+Soong builds its D8 and R8 wrappers against the released AOSStudio Build Tools R8. The source lock supplies the AndroidX Jetifier CLI and its publisher dependencies, Manifest Merger 31.9.0-alpha03 for Soong manifests with `uses-sdk`, the Bazel 0.31.0 resource processor and Yasm 1.2.0 source.
+
+The API 35 history supplies the Service Entitlement and AndroidX UWB system classpaths. Its public signatures serve as an intermediate for generating the Java system modules and framework AIDL declarations used by Soong.
+
+The image's applications that previously compiled against API 35 or 36 use the AOSStudio API 37.0 Release. Their minimum and target SDK levels stay at the original values. ColorPicker's generated Java bridge uses API 18, and its consumer Messaging requires API 33.
 
 SystemUI uses the published Graphics Core Java and resources. Soong compiles its JNI library from the same AndroidX release source and embeds it in the APK.
 
@@ -69,7 +73,7 @@ PermissionController uses the Apache-2.0 Car UI 2.6.0 publication from Google's 
 
 | Stage | Work and handoff |
 | --- | --- |
-| Plan | Generate the upstream Soong/Kati graph, check the target closure and export job matrices and reduced Ninja manifests. |
+| Plan | Generate the upstream Soong/Kati graph, check the target closure, dry-run the full Ninja target to catch missing files and export job matrices and reduced Ninja manifests. |
 | Prepare | Generate headers and sources and build the host tools needed by independent device object compilation. |
 | Platform | Compile eight batches of device object files. The planner groups objects by source project and balances the batches by object count. |
 | Framework | Compile shared dependencies in three waves based on the Ninja dependency graph and estimated action cost. |

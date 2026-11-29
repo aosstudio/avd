@@ -1,0 +1,26 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_jetifier_license"],
+}
+
+license {
+    name: "aosstudio_avd_jetifier_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD-3-Clause",
+        "legacy_notice",
+    ],
+    license_text: ["notices/*"],
+}
+
+java_import_host {
+    name: "aosstudio_avd_jetifier_dependencies",
+    jars: ["lib/*.jar"],
+}
+
+java_binary_host {
+    name: "jetifier",
+    srcs: ["src/**/*.kt"],
+    main_class: "com.android.tools.build.jetifier.standalone.Main",
+    static_kotlin_stdlib: false,
+    static_libs: ["aosstudio_avd_jetifier_dependencies"],
+}

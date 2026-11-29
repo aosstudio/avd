@@ -1,0 +1,159 @@
+Compile the image's applications and supporting libraries with the released AOSStudio SDK. Preserve their existing minimum and target SDK levels.
+
+--- a/packages/apps/Aperture/app/Android.bp
++++ b/packages/apps/Aperture/app/Android.bp
+@@ -14,7 +14,9 @@
+     resource_dirs: ["src/main/res"],
+     manifest: "src/main/AndroidManifest.xml",
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+     product_specific: true,
+
+     overrides: ["Camera2"],
+--- a/packages/apps/Aperture/lens_launcher/Android.bp
++++ b/packages/apps/Aperture/lens_launcher/Android.bp
+@@ -13,7 +13,9 @@
+     srcs: ["src/main/java/**/*.kt"],
+     manifest: "src/main/AndroidManifest.xml",
+
+-    sdk_version: "35",
++    sdk_version: "37.0",
++    min_sdk_version: "35",
++    target_sdk_version: "35",
+     product_specific: true,
+
+     optimize: {
+--- a/packages/apps/Camelot/app/Android.bp
++++ b/packages/apps/Camelot/app/Android.bp
+@@ -14,7 +14,9 @@
+     resource_dirs: ["src/main/res"],
+     manifest: "src/main/AndroidManifest.xml",
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+     product_specific: true,
+
+     use_embedded_native_libs: true,
+--- a/packages/apps/ExactCalculator/Android.bp
++++ b/packages/apps/ExactCalculator/Android.bp
+@@ -12,7 +12,9 @@
+
+     resource_dirs: ["res"],
+
+-    sdk_version: "35",
++    sdk_version: "37.0",
++    min_sdk_version: "35",
++    target_sdk_version: "35",
+
+     overrides: ["Calculator"],
+
+--- a/packages/apps/Glimpse/app/Android.bp
++++ b/packages/apps/Glimpse/app/Android.bp
+@@ -14,7 +14,9 @@
+     resource_dirs: ["src/main/res"],
+     manifest: "src/main/AndroidManifest.xml",
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+     product_specific: true,
+
+     aaptflags: [
+--- a/packages/apps/Jelly/app/Android.bp
++++ b/packages/apps/Jelly/app/Android.bp
+@@ -54,7 +54,9 @@
+         "kotlinx-coroutines-core",
+     ],
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+
+     optimize: {
+         optimize: true,
+--- a/packages/apps/Recorder/app/Android.bp
++++ b/packages/apps/Recorder/app/Android.bp
+@@ -30,7 +30,9 @@
+         "kotlin-stdlib",
+     ],
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+
+     optimize: {
+         optimize: true,
+--- a/packages/apps/Twelve/app/Android.bp
++++ b/packages/apps/Twelve/app/Android.bp
+@@ -14,7 +14,9 @@
+     resource_dirs: ["src/main/res"],
+     manifest: "src/main/AndroidManifest.xml",
+
+-    sdk_version: "36",
++    sdk_version: "37.0",
++    min_sdk_version: "36",
++    target_sdk_version: "36",
+     product_specific: true,
+
+     aaptflags: [
+--- a/packages/inputmethods/LatinIME/java/Android.bp
++++ b/packages/inputmethods/LatinIME/java/Android.bp
+@@ -62,7 +62,7 @@
+
+     min_sdk_version: "30",
+     target_sdk_version: "34",
+-    sdk_version: "35",
++    sdk_version: "37.0",
+
+     product_specific: true,
+
+--- a/external/android-browser-helper/Android.bp
++++ b/external/android-browser-helper/Android.bp
+@@ -36,7 +36,7 @@
+     resource_dirs: [
+         "androidbrowserhelper/src/main/res",
+     ],
+-    sdk_version: "36",
++    sdk_version: "37.0",
+     min_sdk_version: "23",
+
+     libs: [
+--- a/external/jmustache/Android.bp
++++ b/external/jmustache/Android.bp
+@@ -36,7 +36,7 @@
+     exclude_srcs: [
+         "src/main/java/module-info.java",
+     ],
+-    sdk_version: "36",
++    sdk_version: "37.0",
+     min_sdk_version: "23",
+
+     apex_available: [
+--- a/packages/apps/Twelve/app/libs/Android.bp
++++ b/packages/apps/Twelve/app/libs/Android.bp
+@@ -375,7 +375,7 @@
+
+ java_library_static {
+     name: "Twelve_io.coil-kt.coil3_coil-core",
+-    sdk_version: "36",
++    sdk_version: "37.0",
+     min_sdk_version: "30",
+     apex_available: [
+         "//apex_available:platform",
+@@ -411,7 +411,7 @@
+
+ java_library_static {
+     name: "Twelve_io.coil-kt.coil3_coil-network-core",
+-    sdk_version: "36",
++    sdk_version: "37.0",
+     min_sdk_version: "30",
+     apex_available: [
+         "//apex_available:platform",

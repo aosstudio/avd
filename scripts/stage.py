@@ -119,15 +119,18 @@ def restore_releases(stage: str) -> None:
                 ]
             )
         else:
-            roles.extend(["aosp-host-tools", "cmdline-tools", "go", "kotlin-compiler"])
+            roles.extend(
+                [
+                    "aosp-host-tools",
+                    "aosp-host-tools-java",
+                    "build-tools",
+                    "cmdline-tools",
+                    "go",
+                    "kotlin-compiler",
+                ]
+            )
             if stage == "plan":
-                roles.extend(
-                    [
-                        "aosp-host-tools-java",
-                        "build-tools",
-                        "sdk-platform",
-                    ]
-                )
+                roles.append("sdk-platform")
         cache.restore(inputs, [entries[role] for role in roles], archive_dir)
 
 
@@ -280,6 +283,22 @@ def stage_lint_api(source: Path) -> None:
                     (notices / key).write_bytes(jar.read(member))
 
 
+def stage_r8(source: Path) -> None:
+    distribution = OUT / "inputs/build-tools/build-tools"
+    r8 = source / "prebuilts/aosstudio-r8"
+    libraries = r8 / "lib"
+    libraries.mkdir()
+    for jar in sorted((distribution / "lib").glob("r8-*.jar")):
+        shutil.copyfile(jar, libraries / jar.name)
+    for jar in sorted((distribution / "lib/r8-runtime").glob("*.jar")):
+        shutil.copyfile(jar, libraries / jar.name)
+    notices = r8 / "notices"
+    notices.mkdir()
+    for name in ("r8-LICENSE", "r8-LIBRARY-LICENSE"):
+        shutil.copyfile(distribution / "licenses" / name, notices / name)
+    shutil.copyfile(ROOT / "configs/r8.Android.bp", r8 / "Android.bp")
+
+
 def build_environment(stage: str) -> dict[str, str]:
     source = STATE / "source"
     host_tools = STATE / "host-tools"
@@ -308,6 +327,7 @@ def build_environment(stage: str) -> dict[str, str]:
     prepare(source_archives(seed=False), source)
     stage_kotlin(source)
     stage_lint_api(source)
+    stage_r8(source)
     openssl = source / HOST_OPENSSL
     openssl.mkdir(parents=True)
     shutil.copyfile(ROOT / "configs/host-openssl.Android.bp", openssl / "Android.bp")

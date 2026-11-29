@@ -144,6 +144,7 @@ MINIDEBUG
     chmod 0755 -- "$work/tools/create_minidebuginfo"
 fi
 if [[ $mode == graph ]]; then
+    "${run[@]}" -n emu_img_zip >/dev/null
     exec "${run[@]}" -t graph emu_img_zip
 fi
 if [[ $mode == preflight ]]; then

@@ -420,6 +420,37 @@ def prepare(archives: Path, source: Path) -> None:
     stage_dialer_notices(source)
     stage_room_processor_notices(source)
     stage_slice(source)
+    jetifier = source / "external/aosstudio-jetifier"
+    notices = jetifier / "notices"
+    notices.mkdir()
+    shutil.copyfile(
+        LOCKS.parent / "configs/jetifier.Android.bp", jetifier / "Android.bp"
+    )
+    shutil.copyfile(source / "build/soong/licenses/LICENSE", notices / "Apache-2.0.txt")
+    shutil.copyfile(
+        source
+        / "external/perfmark/agent/src/main/resources/io/perfmark/agent/third_party/asm/LICENSE",
+        notices / "ASM-LICENSE.txt",
+    )
+    for jar, member in (
+        ("commons-cli-1.3.1", "NOTICE"),
+        ("jdom2-2.0.6", "LICENSE"),
+    ):
+        with ZipFile(jetifier / f"lib/{jar}.jar") as dependency:
+            (notices / f"{jar}-{member}.txt").write_bytes(
+                dependency.read(f"META-INF/{member}.txt")
+            )
+    merger = source / "prebuilts/aosstudio-manifest-merger"
+    notices = merger / "notices"
+    notices.mkdir()
+    shutil.copyfile(
+        LOCKS.parent / "configs/manifest-merger.Android.bp", merger / "Android.bp"
+    )
+    for merger_jar in sorted((merger / "lib").glob("*.jar")):
+        with ZipFile(merger_jar) as dependency:
+            (notices / f"{merger_jar.stem}-NOTICE").write_bytes(
+                dependency.read("NOTICE")
+            )
     for component in (
         "appsearch",
         "graphics-core",

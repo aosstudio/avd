@@ -1,0 +1,14 @@
+Compile ColorPicker with the source-built API 29 SDK. Its generated ViewOverlay bridge requires API 18. The image's sole consumer, Messaging, requires API 33.
+
+--- a/frameworks/opt/colorpicker/Android.bp
++++ b/frameworks/opt/colorpicker/Android.bp
+@@ -18,7 +18,8 @@
+
+ android_library {
+     name: "colorpicker",
+-    sdk_version: "15",
++    sdk_version: "29",
++    min_sdk_version: "18",
+     srcs: [
+         "src/**/*.java",
+         "src/**/*.logtags",

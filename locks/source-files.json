@@ -1,5 +1,203 @@
 [
   {
+    "name": "manifest-merger-31.9.0-alpha03.jar",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/manifest-merger-31.9.0-alpha03.jar",
+    "sha256": "b7118321aa42f99e9557f30ca8ba2680ec8c4f3093c7ddf8fc9bc38fc453b8cd",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.9.0-alpha03/manifest-merger-31.9.0-alpha03.jar"
+  },
+  {
+    "name": "manifest-merger-31.9.0-alpha03.pom",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/manifest-merger-31.9.0-alpha03.pom",
+    "sha256": "6a42afb0791f3d77d7b52fa39a89ac8991d6362f2648401ac9f398733e008046",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.9.0-alpha03/manifest-merger-31.9.0-alpha03.pom"
+  },
+  {
+    "name": "common-31.9.0-alpha03.jar",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/common-31.9.0-alpha03.jar",
+    "sha256": "4eb263ca169fccee6a8b345ae996f5b1280461864d000d82c2f03b7db487a654",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.9.0-alpha03/common-31.9.0-alpha03.jar"
+  },
+  {
+    "name": "common-31.9.0-alpha03.pom",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/common-31.9.0-alpha03.pom",
+    "sha256": "c58464d8590330e5958dc4650f9e8497a49c7ec87d8008d228fb287e49afd886",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.9.0-alpha03/common-31.9.0-alpha03.pom"
+  },
+  {
+    "name": "sdk-common-31.9.0-alpha03.jar",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/sdk-common-31.9.0-alpha03.jar",
+    "sha256": "a7dbac9d7c39736f9c5a9e12800bab8b97698f63a7e430597672109dde246436",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.9.0-alpha03/sdk-common-31.9.0-alpha03.jar"
+  },
+  {
+    "name": "sdk-common-31.9.0-alpha03.pom",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/sdk-common-31.9.0-alpha03.pom",
+    "sha256": "27eebbce87a267075241e76fc17debe9773ae772ee32f9530f4f3234954c7603",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.9.0-alpha03/sdk-common-31.9.0-alpha03.pom"
+  },
+  {
+    "name": "sdklib-31.9.0-alpha03.jar",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/sdklib-31.9.0-alpha03.jar",
+    "sha256": "71338150688852b3dea9e5c7e31ca4d49309188cf5acea0647aa99647c5d8ca4",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.9.0-alpha03/sdklib-31.9.0-alpha03.jar"
+  },
+  {
+    "name": "sdklib-31.9.0-alpha03.pom",
+    "path": "prebuilts/aosstudio-manifest-merger/lib/sdklib-31.9.0-alpha03.pom",
+    "sha256": "debfddebccf0eec4c857450a5f59cebccd57d1cd43317829ef553f85b97640cf",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.9.0-alpha03/sdklib-31.9.0-alpha03.pom"
+  },
+  {
+    "name": "jetifier-Main.kt.b64",
+    "path": "external/aosstudio-jetifier/src/main/kotlin/com/android/tools/build/jetifier/standalone/Main.kt",
+    "sha256": "b2fedbe02be6e16ce4ca51218351f17539ee20ebd22e51b38abefe4e84d37aa2",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/f852c11385a50e6ee6f396bc4fa7d54406262652/jetifier/jetifier/standalone/src/main/kotlin/com/android/tools/build/jetifier/standalone/Main.kt?format=TEXT"
+  },
+  {
+    "name": "jetifier-TopOfTreeBuilder.kt.b64",
+    "path": "external/aosstudio-jetifier/src/main/kotlin/com/android/tools/build/jetifier/standalone/TopOfTreeBuilder.kt",
+    "sha256": "76c694d9e2687261b58cdcef2961d649a171bb4e68bc025977718fe99b158e45",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/f852c11385a50e6ee6f396bc4fa7d54406262652/jetifier/jetifier/standalone/src/main/kotlin/com/android/tools/build/jetifier/standalone/TopOfTreeBuilder.kt?format=TEXT"
+  },
+  {
+    "name": "jetifier-dep-annotations-13.0.jar",
+    "path": "external/aosstudio-jetifier/lib/annotations-13.0.jar",
+    "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar"
+  },
+  {
+    "name": "jetifier-dep-asm-8.0.1.jar",
+    "path": "external/aosstudio-jetifier/lib/asm-8.0.1.jar",
+    "sha256": "ca5b8d11569e53921b0e3486469e7c674361c79845dad3d514f38ab6e0c8c10a",
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/8.0.1/asm-8.0.1.jar"
+  },
+  {
+    "name": "jetifier-dep-asm-analysis-8.0.1.jar",
+    "path": "external/aosstudio-jetifier/lib/asm-analysis-8.0.1.jar",
+    "sha256": "fc68d27d03ae26180523ce20e387db00bd0fdeec54fca24d2990592c0afad112",
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/8.0.1/asm-analysis-8.0.1.jar"
+  },
+  {
+    "name": "jetifier-dep-asm-commons-8.0.1.jar",
+    "path": "external/aosstudio-jetifier/lib/asm-commons-8.0.1.jar",
+    "sha256": "cb9422df1f98a886b608b27318d9903d6c7fe2813521d5452c86531ec3c02b9f",
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/8.0.1/asm-commons-8.0.1.jar"
+  },
+  {
+    "name": "jetifier-dep-asm-tree-8.0.1.jar",
+    "path": "external/aosstudio-jetifier/lib/asm-tree-8.0.1.jar",
+    "sha256": "f321b2b6ba609207dc7ae4907bd9a8e639f975ce62d90239acd9353994d1c811",
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/8.0.1/asm-tree-8.0.1.jar"
+  },
+  {
+    "name": "jetifier-dep-asm-util-8.0.1.jar",
+    "path": "external/aosstudio-jetifier/lib/asm-util-8.0.1.jar",
+    "sha256": "37a536e4a9c0e6c27498b44eedf4b0b3fc3318b032ba58a1c830c632b2c22597",
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/8.0.1/asm-util-8.0.1.jar"
+  },
+  {
+    "name": "jetifier-dep-commons-cli-1.3.1.jar",
+    "path": "external/aosstudio-jetifier/lib/commons-cli-1.3.1.jar",
+    "sha256": "3a2f057041aa6a8813f5b59b695f726c5e85014a703d208d7e1689098e92d8c0",
+    "url": "https://repo.maven.apache.org/maven2/commons-cli/commons-cli/1.3.1/commons-cli-1.3.1.jar"
+  },
+  {
+    "name": "jetifier-dep-gson-2.8.0.jar",
+    "path": "external/aosstudio-jetifier/lib/gson-2.8.0.jar",
+    "sha256": "c6221763bd79c4f1c3dc7f750b5f29a0bb38b367b81314c4f71896e340c40825",
+    "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.8.0/gson-2.8.0.jar"
+  },
+  {
+    "name": "jetifier-dep-jdom2-2.0.6.jar",
+    "path": "external/aosstudio-jetifier/lib/jdom2-2.0.6.jar",
+    "sha256": "1345f11ba606d15603d6740551a8c21947c0215640770ec67271fe78bea97cf5",
+    "url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.jar"
+  },
+  {
+    "name": "jetifier-dep-jetifier-core-1.0.0-beta10.jar",
+    "path": "external/aosstudio-jetifier/lib/jetifier-core-1.0.0-beta10.jar",
+    "sha256": "26abb4a13927d9062169c504c9e94fe80e9ae3a4f7b5ab8875ab007536a91f5e",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-core/1.0.0-beta10/jetifier-core-1.0.0-beta10.jar"
+  },
+  {
+    "name": "jetifier-dep-jetifier-processor-1.0.0-beta10.jar",
+    "path": "external/aosstudio-jetifier/lib/jetifier-processor-1.0.0-beta10.jar",
+    "sha256": "c5067a7b928237a1271a5e9cb5710e9f80b4973293945bc51e3a4c864ea4bfed",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.jar"
+  },
+  {
+    "name": "jetifier-dep-kotlin-stdlib-1.3.71.jar",
+    "path": "external/aosstudio-jetifier/lib/kotlin-stdlib-1.3.71.jar",
+    "sha256": "5ace22b102a96425e4ac44e0558b927f3857b56a33cbc289cf1b70aee645e6a7",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.3.71/kotlin-stdlib-1.3.71.jar"
+  },
+  {
+    "name": "jetifier-dep-kotlin-stdlib-common-1.3.71.jar",
+    "path": "external/aosstudio-jetifier/lib/kotlin-stdlib-common-1.3.71.jar",
+    "sha256": "974f8a9b7bfce3d730a86efe0eab219a72621e8530f91e30c89f400ba98092ec",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-common/1.3.71/kotlin-stdlib-common-1.3.71.jar"
+  },
+  {
+    "name": "r8-D8PackageBasedWrapper.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/D8PackageBasedWrapper.java",
+    "sha256": "f142f89aaf8216c81caf09f02880c16301f7e3ba5075e230c4c5845803f40270",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/D8PackageBasedWrapper.java?format=TEXT"
+  },
+  {
+    "name": "r8-D8Wrapper.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/D8Wrapper.java",
+    "sha256": "e8b7bf1685775bc2b5b5890e39bba48c5f4cd200c74f7021de8d44970d64c39a",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/D8Wrapper.java?format=TEXT"
+  },
+  {
+    "name": "r8-DepsFileWriter.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/utils/DepsFileWriter.java",
+    "sha256": "e2db0c2b107ecbef8cbece4d9b7471e2d023b080cb9c1c45d2e16aedb1489ce4",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/utils/DepsFileWriter.java?format=TEXT"
+  },
+  {
+    "name": "r8-R8Wrapper.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/R8Wrapper.java",
+    "sha256": "1fa9625a7aa5bf6be9de2a2ad7f1ac07c9d83e1d70ddbc11b91dbccaf0a0a99e",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/R8Wrapper.java?format=TEXT"
+  },
+  {
+    "name": "r8-WrapperDiagnosticsHandler.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/utils/WrapperDiagnosticsHandler.java",
+    "sha256": "4bd2c5840268c439c3f9a59e424719b6482dbd1613dfd4ce1643819beaf69b17",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/utils/WrapperDiagnosticsHandler.java?format=TEXT"
+  },
+  {
+    "name": "r8-WrapperFlag.java.b64",
+    "path": "prebuilts/aosstudio-r8/src/com/android/tools/r8wrappers/utils/WrapperFlag.java",
+    "sha256": "1a56ea942ce5c349df660722a38395b7cf0df3be6ebd7c107a29ff7422ee785a",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/src/com/android/tools/r8wrappers/utils/WrapperFlag.java?format=TEXT"
+  },
+  {
+    "name": "r8-d8.b64",
+    "path": "prebuilts/aosstudio-r8/d8",
+    "sha256": "ac29566175acfb88c43f64b760d58e76fbe40d9dee396af8fc7a00c13213e216",
+    "url": "https://android.googlesource.com/platform/prebuilts/r8/+/65fe8f9f5c6769d35f91fe67b786b767a2db5249/d8?format=TEXT"
+  },
+  {
+    "name": "yasm-1.2.0.tar.gz",
+    "path": "prebuilts/misc/linux-x86/yasm/yasm-1.2.0.tar.gz",
+    "sha256": "768ffab457b90a20a6d895c39749adb547c1b7cb5c108e84b151a838a23ccf31",
+    "url": "https://www.tortall.net/projects/yasm/releases/yasm-1.2.0.tar.gz"
+  },
+  {
+    "name": "bazel-android-tools-0.31.0-deploy.jar.b64",
+    "path": "prebuilts/bazel/common/android_tools/android_tools/all_android_tools_deploy.jar",
+    "sha256": "80fa1b088b58fa46e52a683540f81458b905f2aa56b1926e7f08d029e42c77d3",
+    "url": "https://android.googlesource.com/platform/prebuilts/bazel/common/+/e24e8ba7c6deed0e2e9c36ad6f255437acd98e0d/android_tools/android_tools/all_android_tools_deploy.jar?format=TEXT"
+  },
+  {
+    "name": "bazel-android-tools-0.31.0-LICENSE.b64",
+    "path": "prebuilts/bazel/common/LICENSE",
+    "sha256": "69db26375c5b0f78c32dc135f2c398424e616d310c87a2764fde4b25d5369039",
+    "url": "https://android.googlesource.com/platform/prebuilts/bazel/common/+/e24e8ba7c6deed0e2e9c36ad6f255437acd98e0d/LICENSE?format=TEXT"
+  },
+  {
     "name": "sdk-37.0-npumanager-module-lib.txt.b64",
     "path": "prebuilts/sdk/37.0/module-lib/api/framework-npumanager.txt",
     "sha256": "c9ecb52e40b46723c842adb0239a4b4d2198f4f91ed9867e53693cad60e5227a",

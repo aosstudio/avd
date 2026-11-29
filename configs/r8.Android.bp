@@ -1,0 +1,48 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_r8_license"],
+}
+
+license {
+    name: "aosstudio_avd_r8_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["notices/*"],
+}
+
+java_import_host {
+    name: "aosstudio_avd_r8_release",
+    jars: ["lib/*.jar"],
+}
+
+java_library_host {
+    name: "aosstudio_avd_r8_wrappers",
+    srcs: ["src/**/*.java"],
+    static_libs: ["aosstudio_avd_r8_release"],
+}
+
+java_binary_host {
+    name: "d8",
+    wrapper: "d8",
+    static_libs: ["aosstudio_avd_r8_wrappers"],
+}
+
+java_binary_host {
+    name: "r8",
+    main_class: "com.android.tools.r8wrappers.R8Wrapper",
+    static_libs: ["aosstudio_avd_r8_wrappers"],
+}
+
+java_binary_host {
+    name: "extract-r8-rules",
+    main_class: "com.android.tools.r8.ExtractR8Rules",
+    static_libs: ["aosstudio_avd_r8_release"],
+}
+
+java_binary_host {
+    name: "tracereferences",
+    main_class: "com.android.tools.r8.tracereferences.TraceReferences",
+    static_libs: ["aosstudio_avd_r8_release"],
+}

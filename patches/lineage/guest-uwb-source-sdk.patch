@@ -1,0 +1,24 @@
+Compile the FiRa Java declarations with public API 33 and the AndroidX UWB backend with system API 35. Keep their original minimum SDK settings.
+
+--- a/hardware/interfaces/uwb/aidl/Android.bp
++++ b/hardware/interfaces/uwb/aidl/Android.bp
+@@ -60,7 +60,7 @@
+     frozen: false,
+     backend: {
+         java: {
+-            sdk_version: "module_Tiramisu",
++            sdk_version: "33",
+             enabled: true,
+             apex_available: [
+                 "com.android.uwb",
+--- a/packages/modules/Uwb/androidx_backend/Android.bp
++++ b/packages/modules/Uwb/androidx_backend/Android.bp
+@@ -56,7 +56,7 @@
+
+ java_library {
+     name: "uwb_androidx_backend",
+-    sdk_version: "system_UpsideDownCake",
++    sdk_version: "system_35",
+     min_sdk_version: "30",
+     installable: false,
+     srcs: [
