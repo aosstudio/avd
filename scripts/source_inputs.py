@@ -132,6 +132,11 @@ def files() -> dict[PurePosixPath, Download]:
 def generated_api_files() -> list[Path]:
     configuration = LOCKS.parent / "configs/sdk-baselines.tsv"
     paths = [
+        Path("37.0/public/api/android-non-updatable.txt"),
+        Path("37.0/public/api/android-non-updatable-removed.txt"),
+        Path("37.0/system/api/android-non-updatable.txt"),
+        Path("37.0/system/api/android-non-updatable-removed.txt"),
+        Path("37.0/system-server/api/android.txt"),
         Path("37.0/test/api/android-removed.txt"),
         Path("37.0/test/api/android-non-updatable-removed.txt"),
     ]

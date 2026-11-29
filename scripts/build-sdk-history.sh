@@ -40,7 +40,8 @@ install -m 0644 -- "$annotations/META-INF/aosstudio/r8/LICENSE.upstream" "$outpu
 
 # The adapter uses Metalava's internal stub writer from the locked release.
 "$kotlinc" -jvm-target 17 -no-stdlib -no-reflect -Xskip-metadata-version-check \
-    "-Xfriend-paths=$metalava" -classpath "$metalava" tools/WriteTypeOnlyStubs.kt -d "$work/writer.jar"
+    "-Xfriend-paths=$metalava" -classpath "$metalava" \
+    tools/{WriteTypeOnlyStubs,WriteScopedBaseline}.kt -d "$work/writer.jar"
 
 # Preserve the released compile surfaces without consuming SDK distribution archives.
 base64 -d "$texts/historical-sdk-NOTICE.b64" >"$output/historical-sdk-NOTICE"
@@ -207,9 +208,44 @@ while IFS=$'\t' read -r module directory scopes finalized_flags; do
         baselines+=("$target/$module-removed.txt")
     done
 done <configs/sdk-baselines.tsv
+framework_api=$source_root/frameworks/base/core/api
+public_api=$output/baselines/37.0/public/api
+java -jar "$metalava" signature-to-dex --out "$work/framework-public.dex" "$framework_api/current.txt"
+# The checked-in signature omits this override of the flagged Context method.
+grep -Fq 'public boolean shouldShowRequestPermissionRationale(@NonNull String permission)' \
+    "$source_root/frameworks/base/core/java/android/app/Activity.java"
+printf '%s\n' 'Landroid/app/Activity;->shouldShowRequestPermissionRationale(Ljava/lang/String;)Z' \
+    >>"$work/framework-public.dex"
+java -cp "$work/writer.jar:$metalava" aosstudio.history.WriteScopedBaselineKt \
+    "$work/framework-public.dex" "$source_root/prebuilts/sdk/37.0/public/api/android.txt" \
+    "$public_api/android-non-updatable.txt"
+cp -- "$framework_api/removed.txt" "$public_api/android-non-updatable-removed.txt"
+baselines+=("$public_api/android-non-updatable-removed.txt")
+
+system_api=$output/baselines/37.0/system/api
+java -jar "$metalava" signature-to-dex --out "$work/framework-system.dex" "$framework_api/system-current.txt"
+# A released System API can be listed in the source tree's public signature.
+cat "$work/framework-public.dex" >>"$work/framework-system.dex"
+java -cp "$work/writer.jar:$metalava" aosstudio.history.WriteScopedBaselineKt \
+    "$work/framework-system.dex" "$source_root/prebuilts/sdk/37.0/system/api/android.txt" \
+    "$system_api/android-non-updatable.txt"
+strip_finalized_flags "$framework_api/system-removed.txt" ap3a:android.app:api_tvextender \
+    >"$system_api/android-non-updatable-removed.txt"
+baselines+=("$system_api/android-non-updatable-removed.txt")
+
+server_api=$output/baselines/37.0/system-server/api
+sed -E '/@FlaggedApi\("android\.content\.pm\.verified_dexopt"\)/d; s/@FlaggedApi\("[^"]+"\) //g' \
+    "$source_root/frameworks/base/services/api/current.txt" >"$work/framework-system-server.txt"
+mapfile -d '' -t server_modules < <(
+    find "$source_root/prebuilts/sdk/37.0/system-server/api" "$server_api" -maxdepth 1 \
+        -type f -name 'service-*.txt' ! -name '*-removed.txt' -print0 | sort -z
+)
+java -jar "$metalava" merge-signatures --format 2.0 --out "$server_api/android.txt" \
+    "$work/framework-system-server.txt" "${server_modules[@]}"
+
 test_api=$output/baselines/37.0/test/api
 for module in android android-non-updatable; do
-    cp -- "$source_root/frameworks/base/core/api/test-removed.txt" "$test_api/$module-removed.txt"
+    cp -- "$framework_api/test-removed.txt" "$test_api/$module-removed.txt"
     baselines+=("$test_api/$module-removed.txt")
 done
 java -jar "$metalava" signature-reformat --format 2.0 "${baselines[@]}"
