@@ -22,6 +22,7 @@ java_import_host {
         "//external/dagger2",
         "//frameworks/libs/systemui/MutableDagger",
         "//build/soong/cmd/kotlinc_incremental",
+        "//prebuilts/sdk/current/androidx",
     ],
     licenses: ["Android-Apache-2.0"],
 }

@@ -57,6 +57,8 @@ The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp
 
 Entries with a `snapshot` pin identify individual Apache-2.0 AndroidX or Android Support artifacts and their POMs at the AOSP revision selected by the LineageOS manifest. Their package-specific grants cover those artifacts under the open-source component clause of the SDK terms. The lock covers the artifact and POM downloads, and input preparation preserves their original embedded notices. [Android SDK terms](https://developer.android.com/studio/terms)
 
+Soong runs the published Apache-2.0 Kotlin Symbol Processing CLI for annotation processing. The AndroidX AppFunctions compiler is a host input at the same pinned AOSP revision, with its embedded license carried into the source tree.
+
 | Stage | Work and handoff |
 | --- | --- |
 | Plan | Generate the upstream Soong/Kati graph, check the target closure and export job matrices and reduced Ninja manifests. |

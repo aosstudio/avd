@@ -586,5 +586,35 @@
     "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/symbol-processing-api-2.2.20-2.0.2.jar",
     "sha256": "588d17c4ea982b11028c2c82cb1d7300d269023a8068009f9ae9fb2c9c20c6d9",
     "url": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-api/2.2.20-2.0.2/symbol-processing-api-2.2.20-2.0.2.jar"
+  },
+  {
+    "name": "symbol-processing-aa-embeddable-2.2.20-2.0.2.jar",
+    "path": "external/ksp/aosstudio-cli/symbol-processing-aa-embeddable-2.2.20-2.0.2.jar",
+    "sha256": "f588d2a82c46e78d9cfc9aa4c1159cf29a5d7895b757b26bde413db9e310f20b",
+    "url": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-aa-embeddable/2.2.20-2.0.2/symbol-processing-aa-embeddable-2.2.20-2.0.2.jar"
+  },
+  {
+    "name": "symbol-processing-common-deps-2.2.20-2.0.2.jar",
+    "path": "external/ksp/aosstudio-cli/symbol-processing-common-deps-2.2.20-2.0.2.jar",
+    "sha256": "3d642180be184646ece9c6e7184900d92f84f8080dab838a6db69c0f8acdd6e9",
+    "url": "https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-common-deps/2.2.20-2.0.2/symbol-processing-common-deps-2.2.20-2.0.2.jar"
+  },
+  {
+    "name": "kotlin-stdlib-2.2.20.jar",
+    "path": "external/ksp/aosstudio-cli/kotlin-stdlib-2.2.20.jar",
+    "sha256": "8836ccffd3585fadda9901244b20d42901d2f3cd581058d8434e2ffabcf3a3e7",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.20/kotlin-stdlib-2.2.20.jar"
+  },
+  {
+    "name": "kotlinx-coroutines-core-jvm-1.6.4.jar",
+    "path": "external/ksp/aosstudio-cli/kotlinx-coroutines-core-jvm-1.6.4.jar",
+    "sha256": "c24c8bb27bb320c4a93871501a7e5e0c61607638907b197aef675513d4c820be",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.6.4/kotlinx-coroutines-core-jvm-1.6.4.jar"
+  },
+  {
+    "name": "appfunctions-compiler-1.0.0-alpha08.jar.b64",
+    "path": "prebuilts/sdk/current/androidx/appfunctions-processor/appfunctions-compiler-1.0.0-alpha08.jar",
+    "sha256": "41ec6d8e102b401925678ae2392f5897acadf2a0e9a378fc991c59a3a6a09499",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/current/androidx/m2repository/androidx/appfunctions/appfunctions-compiler/1.0.0-alpha08/appfunctions-compiler-1.0.0-alpha08.jar?format=TEXT"
   }
 ]

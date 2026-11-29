@@ -378,6 +378,17 @@ def prepare(archives: Path, source: Path) -> None:
             )
 
     stage_foundation_maven(source)
+    shutil.copyfile(
+        LOCKS.parent / "tools/KspWithOptions.java",
+        source / "external/ksp/aosstudio-cli/KspWithOptions.java",
+    )
+    appfunctions = source / ANDROIDX_MAVEN.parent / "appfunctions-processor"
+    with ZipFile(appfunctions / "appfunctions-compiler-1.0.0-alpha08.jar") as compiler:
+        (appfunctions / "LICENSE.txt").write_bytes(
+            compiler.read(
+                "META-INF/androidx/appfunctions/appfunctions-compiler/LICENSE.txt"
+            )
+        )
     bootanimation_tools = source / "prebuilts/tools-lineage"
     bootanimation_tools.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(
