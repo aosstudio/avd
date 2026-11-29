@@ -1,4 +1,8 @@
 {
+  "prebuilts/clang/host/linux-x86/clang-r584948/lib/clang/22/include": {
+    "sha256": "4191bd6a2add83606a84453468957b975b71a93304f5c09ec6a8c6769dff8de5",
+    "tree": "dee9fa1731b50f718a3985a8befad9bfac0a0f33"
+  },
   "prebuilts/clang/host/linux-x86/clang-r584948b": {
     "sha256": "b36720dd78854b5636573c1b018c85d1da55b66258c39277271ea640d6b1a05d",
     "tree": "eadc436b808b5f65f063b1adb965f25d657a1781"

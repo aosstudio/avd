@@ -1,5 +1,29 @@
 [
   {
+    "name": "bindgen-clang-r584948-driver.b64",
+    "path": "prebuilts/clang/host/linux-x86/clang-r584948/bin/clang",
+    "sha256": "a0b6de96e1122369c06577e5596f47d4c26649ff7338c18c62b51e46e295a0fe",
+    "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/29182889399818f97baa65ea238c80e8117981eb/clang-r584948/bin/clang?format=TEXT"
+  },
+  {
+    "name": "bindgen-clang-r584948-compiler.b64",
+    "path": "prebuilts/clang/host/linux-x86/clang-r584948/bin/clang-22",
+    "sha256": "655cae359709c5ab570f244147604d479eb5840bd85be120062bdc428e6abe14",
+    "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/29182889399818f97baa65ea238c80e8117981eb/clang-r584948/bin/clang-22?format=TEXT"
+  },
+  {
+    "name": "bindgen-clang-r584948-libclang.so.b64",
+    "path": "prebuilts/clang/host/linux-x86/clang-r584948/lib/libclang.so",
+    "sha256": "8038f35d255d921bc1a36bc478d375275df95fad8da91d0bdeb5b4b45e950b80",
+    "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/29182889399818f97baa65ea238c80e8117981eb/clang-r584948/lib/libclang.so?format=TEXT"
+  },
+  {
+    "name": "bindgen-clang-r584948-NOTICE.b64",
+    "path": "prebuilts/clang/host/linux-x86/clang-r584948/NOTICE",
+    "sha256": "962a6e33181071f88164e9796d09d2a4f85923a76254dcf6d4b3949284161299",
+    "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/29182889399818f97baa65ea238c80e8117981eb/clang-r584948/NOTICE?format=TEXT"
+  },
+  {
     "name": "manifest-merger-31.9.0-alpha03.jar",
     "path": "prebuilts/aosstudio-manifest-merger/lib/manifest-merger-31.9.0-alpha03.jar",
     "sha256": "b7118321aa42f99e9557f30ca8ba2680ec8c4f3093c7ddf8fc9bc38fc453b8cd",

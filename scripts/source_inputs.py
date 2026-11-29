@@ -398,6 +398,11 @@ def prepare(archives: Path, source: Path) -> None:
                 b64decode(payload) if download.name.endswith(".b64") else payload
             )
 
+    bindgen_bin = source / "prebuilts/clang/host/linux-x86/clang-r584948/bin"
+    for name in ("clang", "clang-22"):
+        (bindgen_bin / name).chmod(0o755)
+    (bindgen_bin / "clang-real").symlink_to("clang-22")
+
     stage_foundation_maven(source)
     shutil.copyfile(
         LOCKS.parent / "tools/KspWithOptions.java",
@@ -586,8 +591,8 @@ def prepare(archives: Path, source: Path) -> None:
         )
     current = sdk / "current/public"
     current.mkdir(parents=True, exist_ok=True)
-    # Cronet and APEX rules look up the platform through this source-tree path.
-    (current / "android.jar").symlink_to("../../37.0/public/android.jar")
+    # Cronet copies this input into sbox without the numbered platform directory.
+    (current / "android.jar").touch(exist_ok=False)
     system_jar = sdk / "current/system/android.jar"
     system_jar.parent.mkdir(parents=True, exist_ok=True)
     system_jar.symlink_to(
