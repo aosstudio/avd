@@ -16,6 +16,8 @@ from typing import Iterator, TextIO, TypedDict
 BUILD = "/mnt/work/soong-avd-probe/"
 PRODUCT = BUILD + "target/product/emu64x/"
 HOST = BUILD + "host/linux-x86/"
+NDK_HEADERS_STAMP = "soong/ndk_headers.timestamp"
+NDK_INCLUDE = "soong/ndk/sysroot/usr/include/"
 PARTITIONS = {
     "system": (
         "system.img",
@@ -425,6 +427,23 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
             ):
                 manifests[shard].update(graph.outputs[producer])
                 virtual.extend(graph.inputs[producer])
+
+    # Clang reads the generated sysroot headers through --sysroot. Ninja
+    # declares the stamp as an order-only input to the compiler.
+    ndk_producer = graph.producer[BUILD + NDK_HEADERS_STAMP]
+    ndk_stage = shards[ndk_producer]
+    ndk_headers = {
+        path
+        for path in graph.inputs[ndk_producer]
+        if path.startswith(BUILD + NDK_INCLUDE)
+    }
+    if not ndk_headers or any(
+        shards[graph.producer[path]] != ndk_stage for path in ndk_headers
+    ):
+        raise ValueError("NDK sysroot headers must be built with their stamp")
+    if NDK_HEADERS_STAMP in exported[ndk_stage]:
+        exported[ndk_stage].update(path.removeprefix(BUILD) for path in ndk_headers)
+
     for name, stage in stages.items():
         stage["parents"] = {
             parent: sorted(items) for parent, items in sorted(external[name].items())

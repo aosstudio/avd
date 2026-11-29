@@ -11,7 +11,16 @@ from typing import cast
 from zipfile import ZipFile
 
 from input_cache import Download, InputCache
-from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
+from plan import (
+    BUILD,
+    NDK_HEADERS_STAMP,
+    NDK_INCLUDE,
+    PRODUCT,
+    Plan,
+    ninja_path,
+    select_stage,
+    safe_output,
+)
 from release_cache import ReleaseCache
 from source_inputs import (
     ARCHIVE_LOCKS,
@@ -531,6 +540,23 @@ def get_plan(cache: ReleaseCache, release: int) -> Plan:
     return load_plan(PLAN)
 
 
+def stage_inputs(plan: Plan, stage: str) -> dict[str, list[str]]:
+    inputs = dict(plan["stages"][stage]["parents"])
+    for parent, paths in inputs.items():
+        if NDK_HEADERS_STAMP in paths:
+            headers = {
+                path
+                for path in plan["stages"][parent]["exports"]
+                if path.startswith(NDK_INCLUDE)
+            }
+            if not headers:
+                raise ValueError(
+                    f"{parent} exports the NDK header stamp without headers"
+                )
+            inputs[parent] = sorted(headers.union(paths))
+    return inputs
+
+
 def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) -> None:
     plan = get_plan(cache, release)
     info = plan["stages"][stage]
@@ -561,16 +587,15 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
     tree = WORK / "soong-avd-probe"
     assets = cache.assets(release)
     archive = STATE / "upstream.tar.zst"
-    for parent, paths in info["parents"].items():
+    inputs = stage_inputs(plan, stage)
+    for parent, paths in inputs.items():
         receipt = cache.lookup(release, cache_output(parent), assets=assets)
         if receipt is None:
             raise ValueError(f"The branch has no completed output for {parent}")
         cache.fetch(receipt, archive)
         tar_paths(tree, archive, paths, extract=True)
         archive.unlink()
-    register_guest_links(
-        WORK, [path for paths in info["parents"].values() for path in paths]
-    )
+    register_guest_links(WORK, [path for paths in inputs.values() for path in paths])
     subprocess.run(
         ["bash", "scripts/build.sh", "stage", "aosstudio_stage"], env=env, check=True
     )
