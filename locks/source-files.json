@@ -498,6 +498,24 @@
     "url": "https://android.googlesource.com/platform/frameworks/support/+/4aa409d104231ea63ba917270cd1b2c3dd747353/LICENSE.txt?format=TEXT"
   },
   {
+    "name": "okio-jvm-3.17.0.jar",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/okio-jvm-3.17.0.jar",
+    "sha256": "3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73",
+    "url": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.17.0/okio-jvm-3.17.0.jar"
+  },
+  {
+    "name": "okio-3.17.0-LICENSE.txt",
+    "path": "prebuilts/tools/common/m2/aosstudio-foundation/licenses/okio",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/square/okio/80a50234e5edb96041a8168c4754ba9e1ff3625a/LICENSE.txt"
+  },
+  {
+    "name": "androidx-viewpager2-LICENSE.b64",
+    "path": "external/androidx-viewpager2/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/4c3178d8a79df359648d82807f3b00e568f063b5/LICENSE.txt?format=TEXT"
+  },
+  {
     "name": "androidx-recyclerview-LICENSE.b64",
     "path": "external/androidx-recyclerview/LICENSE.txt",
     "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
@@ -514,5 +532,17 @@
     "path": "prebuilts/ndk/NOTICE.bionic-libstdcxx",
     "sha256": "5689aa194582b64919d4ba4d982bfcfa603d0f049a1ed68fcbac8ca4ad3787dc",
     "url": "https://android.googlesource.com/platform/bionic/+/133bd09334cb28b45cca1ca0e5b4e22a9e5b68e5/libstdc%2B%2B/NOTICE?format=TEXT"
+  },
+  {
+    "name": "apache-mime4j-core-0.8.15.jar",
+    "path": "packages/apps/Dialer/prebuilts/apache-mime4j-core-0.8.15.jar",
+    "sha256": "2140f3cf7f311044d0e053e221863a62d5a0635d1ab1ce5af7d79a4e30637ce9",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/james/apache-mime4j-core/0.8.15/apache-mime4j-core-0.8.15.jar"
+  },
+  {
+    "name": "apache-mime4j-dom-0.8.15.jar",
+    "path": "packages/apps/Dialer/prebuilts/apache-mime4j-dom-0.8.15.jar",
+    "sha256": "2a71d7f42bb5b7022adfd8597a7db38cec46dd8fb25fe8839dea8d42aa6eeb7b",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/james/apache-mime4j-dom/0.8.15/apache-mime4j-dom-0.8.15.jar"
   }
 ]

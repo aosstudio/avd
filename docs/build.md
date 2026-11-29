@@ -55,6 +55,8 @@ The `plan` job fills the OCI cache from the upstream archive and AOSStudio Relea
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 
+AndroidX entries with a `snapshot` pin identify individual Apache-2.0 Maven artifacts and their POMs at the AOSP revision selected by the LineageOS manifest. Their package-specific grants cover those artifacts under the open-source component clause of the SDK terms. The lock covers the artifact and POM downloads, and input preparation preserves their original embedded notices. [Android SDK terms](https://developer.android.com/studio/terms)
+
 | Stage | Work and handoff |
 | --- | --- |
 | Plan | Generate the upstream Soong/Kati graph, check the target closure and export job matrices and reduced Ninja manifests. |

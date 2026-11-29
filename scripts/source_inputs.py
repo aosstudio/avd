@@ -61,13 +61,28 @@ def androidx_artifacts() -> dict[PurePosixPath, AndroidxArtifact]:
         pom = path.with_suffix(".pom")
         pom_checksum = entry["pom_sha256"]
         origin = "https://dl.google.com/dl/android/maven2"
+        query = ""
+        suffix = ""
+        if snapshot := entry.get("snapshot"):
+            if re.fullmatch(r"[0-9a-f]{40}", snapshot) is None:
+                raise ValueError(f"Invalid AndroidX snapshot for {path}")
+            origin = (
+                "https://android.googlesource.com/platform/prebuilts/sdk"
+                f"/+/{snapshot}/current/androidx/m2repository"
+            )
+            query = "?format=TEXT"
+            suffix = ".b64"
         artifacts[ANDROIDX_MAVEN / path] = AndroidxArtifact(
             Download(
-                f"{checksum}-{path.name}",
-                f"{origin}/{path}",
+                f"{checksum}-{path.name}{suffix}",
+                f"{origin}/{path}{query}",
                 checksum,
             ),
-            Download(f"{pom_checksum}-{pom.name}", f"{origin}/{pom}", pom_checksum),
+            Download(
+                f"{pom_checksum}-{pom.name}{suffix}",
+                f"{origin}/{pom}{query}",
+                pom_checksum,
+            ),
             entry.get("notice"),
         )
     return artifacts
@@ -337,16 +352,27 @@ def prepare(archives: Path, source: Path) -> None:
             )
 
     stage_foundation_maven(source)
+    dialer = source / "packages/apps/Dialer/prebuilts"
+    for name, jar in (
+        ("mime4j-core", "apache-mime4j-core-0.8.15.jar"),
+        ("mime4j-dom", "apache-mime4j-dom-0.8.15.jar"),
+        ("commons-io", "commons-io-2.19.0.jar"),
+    ):
+        with ZipFile(dialer / jar) as dependency:
+            for notice_kind in ("LICENSE", "NOTICE"):
+                (dialer / f"{name}-{notice_kind}").write_bytes(
+                    dependency.read(f"META-INF/{notice_kind}")
+                )
     stage_room_processor_notices(source)
     stage_slice(source)
-    for component in ("appsearch", "interpolator", "recyclerview"):
+    for component in ("appsearch", "interpolator", "recyclerview", "viewpager2"):
         shutil.copyfile(
             LOCKS.parent / f"configs/{component}.Android.bp",
             source / f"external/androidx-{component}/Android.bp",
         )
-    (source / "external/androidx-appsearch/AndroidManifest.xml").write_text(
-        '<manifest package="androidx.appsearch" />\n'
-    )
+    for component in ("appsearch", "viewpager2"):
+        manifest = source / f"external/androidx-{component}/AndroidManifest.xml"
+        manifest.write_text(f'<manifest package="androidx.{component}" />\n')
     shutil.copyfile(
         LOCKS.parent / "configs/recyclerview.AndroidManifest.xml",
         source / "external/androidx-recyclerview/AndroidManifest.xml",

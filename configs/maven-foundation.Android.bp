@@ -1,4 +1,21 @@
 license {
+    name: "aosstudio_avd_okio_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["licenses/okio"],
+}
+
+java_import {
+    name: "okio-jvm",
+    jars: ["jars/okio-jvm-3.17.0.jar"],
+    host_supported: true,
+    sdk_version: "37.0",
+    min_sdk_version: "30",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: ["kotlin-stdlib"],
+    licenses: ["aosstudio_avd_okio_license"],
+}
+
+license {
     name: "aosstudio_avd_listenablefuture_license",
     license_kinds: ["SPDX-license-identifier-Apache-2.0"],
     license_text: ["licenses/guava"],

@@ -34,6 +34,13 @@
     "sha256": "74a01cf8a9c6f8b3504d49cf9c80fc6db6bdcf4f162542ba31c7da0ae440526b",
     "tree": "ecc41b0ad37752630bcbb5fc82d0cce8bb555407"
   },
+  "external/androidx-viewpager2": {
+    "repository": "platform/frameworks/support",
+    "commit": "4c3178d8a79df359648d82807f3b00e568f063b5",
+    "subtree": "viewpager2/viewpager2",
+    "sha256": "64a398fc31f177887ca7f2528994d51384b709abfe0a6bd4dd809216f4c1ee15",
+    "tree": "4d110311a6b39821fa3ddf068bc7cb0c5e900048"
+  },
   "external/emboss": {"sha256": "8800ea1f647a7b040ef4357990a85d60aea27b8c6ce6b172572c56d9fe51cdca", "tree": "81f06fe342962c5f00335fe553882391aa89caf5"},
   "external/neon_2_sse": {"sha256": "b39d2c65525b6b4885dbd47b88a1843ae5a0aa39cb089391018112ce2cc636d7", "tree": "b74594106b475046ac4ad9c234fd111463760f16"},
   "prebuilts/maven_repo/bumptech": {"sha256": "4a316b0abb8dbba20d82b633d6a82c97fe3946ca2f3ef9bb0178fbb6483c99ec", "tree": "5d789f5ac042dc7c909bc404a830a7bfeccf6843"},
