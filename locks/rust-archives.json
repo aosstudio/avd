@@ -307,6 +307,7 @@
   "external/rust/android-crates-io/crates/zip": {"sha256": "ff2520ad39730eca8a63d47551c0a3cfcd6ef906111700587053e023f075769c", "tree": "21908f775d36915a5c79f16f77accfc0440beb28"},
   "external/rust/android-crates-io/crates/zlib-rs": {"sha256": "46d20ba349ce100ef1b67242cdfab118a7231921e73afa90f257d74ae4c46082", "tree": "f2d2c2deb50b08069f891642cc6e47ec29800c85"},
   "external/rust/android-crates-io/extra_versions/crates/getrandom": {"sha256": "adaac9ad674d4dadff367ca10caa8bcaad63576b84b9de449582455c2658e43a", "tree": "e32ddb1340d7956870bc50f8171c6a399f142244"},
+  "external/rust/android-crates-io/extra_versions/crates/jni": {"sha256": "a0ff266044e4ebd10a2f014513281e75b00564e3ee760316a626d9a6381437d2", "tree": "f43cf7e571dbb814917c2c97628ecb259039298c"},
   "external/rust/android-crates-io/extra_versions/crates/rand": {"sha256": "9de29d4c708aa50db7348a2e66584a5959859c98af956eefe3d100548573b203", "tree": "79b5bf5d493ecd7f5ce5ae59da9572826cc79dd4"},
   "external/rust/android-crates-io/extra_versions/crates/rand_chacha": {"sha256": "ead4eeec2d192d869fa7399e37e6b9b48dba469d8abf5586e50b185deac437fe", "tree": "ba03111532284c418725825cedd476eaf9ae5d3c"},
   "external/rust/android-crates-io/extra_versions/crates/rand_core": {"sha256": "7284cf619ef0fd456b2cf80c2c82241d86364acf9214441673e316b685c98ac4", "tree": "0193e74f9a37947f6466d7a3a50cc89c43d0b8b8"}

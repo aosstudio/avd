@@ -515,10 +515,17 @@ def register_guest_links(work: Path, paths: list[str]) -> None:
             if not link.is_symlink():
                 continue
             target = link.readlink().parts
-            # Ninja stats external files through the link. Guest paths only
-            # resolve after boot, so declare the verified link as an input
-            # already supplied by the staging directory.
-            if len(target) > 1 and target[0] == "/" and target[1] in guest_roots:
+            # Ninja follows imported symlinks. Guest paths resolve after boot,
+            # and NetBpfLoad reads the version marker with readlink().
+            guest_path = (
+                len(target) > 1 and target[0] == "/" and target[1] in guest_roots
+            )
+            apex_version = (
+                path == product + "system/etc/source_apex_version"
+                and len(target) == 1
+                and target[0].isdecimal()
+            )
+            if guest_path or apex_version:
                 print(f"build {ninja_path(BUILD + path)}: phony", file=manifest)
 
 
