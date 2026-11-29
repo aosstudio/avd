@@ -87,7 +87,7 @@
       "public"
     ]
   },
-  "historical_sdk_core_modules": ["30", "34"],
+  "historical_sdk_core_modules": ["30", "31", "33", "34"],
   "plan_inputs": [
     {
       "name": "sdk-29-public.txt.b64",
