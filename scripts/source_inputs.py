@@ -575,41 +575,34 @@ def prepare(archives: Path, source: Path) -> None:
         (source / "external/chromium-webview" / webview_file).touch(exist_ok=False)
     (source / "tools/metalava/metalava/aosstudio-metalava.jar").touch(exist_ok=False)
 
-    history = source / "build/source-avd-sdk-history"
-    for history_path in historical_platform_files():
-        target = sdk / history_path
+    # Soong's file sandbox copies links without staging their target files.
+    for mount_path in sdk_history_mounts():
+        target = source / mount_path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.symlink_to(os.path.relpath(history / history_path, target.parent))
-    for api in generated_api_files():
-        target = sdk / api
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.symlink_to(os.path.relpath(history / "baselines" / api, target.parent))
-    public = sdk / "37.0/public"
-    for name in SDK_PLATFORM_FILES:
-        (public / name).symlink_to(
-            os.path.relpath(history / "37.0/public" / name, public)
-        )
-    current = sdk / "current/public"
-    current.mkdir(parents=True, exist_ok=True)
-    # Cronet copies this input into sbox without the numbered platform directory.
-    (current / "android.jar").touch(exist_ok=False)
-    system_jar = sdk / "current/system/android.jar"
-    system_jar.parent.mkdir(parents=True, exist_ok=True)
-    system_jar.symlink_to(
-        os.path.relpath(history / "current/system/android.jar", system_jar.parent)
-    )
-    lambda_stubs = sdk / "tools/core-lambda-stubs.jar"
-    lambda_stubs.parent.mkdir(parents=True, exist_ok=True)
-    lambda_stubs.symlink_to(
-        os.path.relpath(history / "tools/core-lambda-stubs.jar", lambda_stubs.parent)
-    )
+        target.touch(exist_ok=False)
     r8 = source / "prebuilts/r8"
-    r8.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(
         LOCKS.parent / "configs/r8-annotations.Android.bp", r8 / "Android.bp"
     )
-    for name in ("keepanno-annotations.jar", "keepanno-LICENSE"):
-        (r8 / name).symlink_to(os.path.relpath(history / "tools" / name, r8))
+
+
+def sdk_history_mounts() -> dict[Path, Path]:
+    sdk = Path("prebuilts/sdk")
+    return {
+        **{sdk / path: path for path in historical_platform_files()},
+        **{sdk / path: Path("baselines") / path for path in generated_api_files()},
+        **{
+            sdk / "37.0/public" / name: Path("37.0/public") / name
+            for name in SDK_PLATFORM_FILES
+        },
+        sdk / "current/public/android.jar": Path("37.0/public/android.jar"),
+        sdk / "current/system/android.jar": Path("current/system/android.jar"),
+        sdk / "tools/core-lambda-stubs.jar": Path("tools/core-lambda-stubs.jar"),
+        Path("prebuilts/r8/keepanno-annotations.jar"): Path(
+            "tools/keepanno-annotations.jar"
+        ),
+        Path("prebuilts/r8/keepanno-LICENSE"): Path("tools/keepanno-LICENSE"),
+    }
 
 
 def main() -> None:

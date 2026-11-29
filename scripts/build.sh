@@ -73,6 +73,18 @@ if [[ -n ${AVD_BUILD_CACHE:-} ]]; then
     fi
     mounts+=(--overlay "$work/overlay" "$work/overlay-work" "$build")
 fi
+history_files=$(PYTHONPATH="$root/scripts" "${PYTHON:-python3}" - <<'PY'
+from source_inputs import sdk_history_mounts
+
+for destination, source in sdk_history_mounts().items():
+    print(f"{source}\t{destination}")
+PY
+)
+history_mounts=()
+while IFS=$'\t' read -r input destination; do
+    history_mounts+=(--ro-bind "$history/$input" "/mnt/source/$destination")
+done <<< "$history_files"
+
 sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --ro-bind "$runtime" / --proc /proc --dev /dev --tmpfs /mnt
     --ro-bind "$source" /mnt/source --bind "$work" /mnt/work "${mounts[@]}"
@@ -82,7 +94,7 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --ro-bind "$go" /mnt/source/prebuilts/go/linux-x86
     --ro-bind "$inputs/jdk" "$jdk"
     --ro-bind "$history" /mnt/source/build/source-avd-sdk-history
-    --ro-bind "$history/37.0/public/android.jar" /mnt/source/prebuilts/sdk/current/public/android.jar
+    "${history_mounts[@]}"
     --ro-bind "$inputs/aosp-host-tools-java/framework/metalava.jar" /mnt/source/tools/metalava/metalava/aosstudio-metalava.jar
     --ro-bind "$kernel" "$kernel_mount"
     --ro-bind "$inputs/webview/SystemWebView64.apk" /mnt/source/external/chromium-webview/prebuilt/x86_64/webview.apk
