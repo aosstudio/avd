@@ -146,6 +146,8 @@ def historical_platform_files() -> list[Path]:
             paths.append(directory / "android.jar")
             if scope == "public":
                 paths.append(directory / "framework.aidl")
+    for api in lock["historical_sdk_core_modules"]:
+        paths.append(Path(api) / "public/core-for-system-modules.jar")
     return paths
 
 

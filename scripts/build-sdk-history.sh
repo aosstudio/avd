@@ -78,6 +78,23 @@ while IFS=$'\t' read -r api scope; do
 done < <(jq -er '.historical_sdk_apis | to_entries[] | .key as $api | .value[] | [$api, .] | @tsv' locks/inputs.json)
 shopt -u nullglob
 
+while read -r api; do
+    target=$output/$api/public
+    classes=$work/core-$api
+    mkdir -- "$classes"
+    unzip -q "$target/android.jar" 'java/*.class' 'javax/*.class' 'org/*.class' \
+        'android/icu/*.class' 'android/system/*.class' 'android/net/ssl/*.class' 'dalvik/*.class' \
+        -x 'javax/microedition/*' 'org/apache/http/*' -d "$classes"
+    unzip -q "$output/tools/core-lambda-stubs.jar" java/lang/invoke/LambdaMetafactory.class \
+        java/lang/invoke/SerializedLambda.class -d "$classes"
+    if [[ $api == 30 ]]; then
+        jmod extract --dir "$work/java-compiler" "$JAVA_HOME/jmods/java.compiler.jmod"
+        generated=javax/annotation/processing/Generated.class
+        install -D -m 0644 "$work/java-compiler/classes/$generated" "$classes/$generated"
+    fi
+    jar --create --date=2026-06-05T00:00:00Z --file "$target/core-for-system-modules.jar" -C "$classes" .
+done < <(jq -er '.historical_sdk_core_modules[]' locks/inputs.json)
+
 signatures=()
 for scope in public system module-lib; do
     base64 -d "$texts/media-22-$scope.txt.b64" >"$work/$scope.txt"
