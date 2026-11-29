@@ -73,16 +73,20 @@ if [[ -n ${AVD_BUILD_CACHE:-} ]]; then
     fi
     mounts+=(--overlay "$work/overlay" "$work/overlay-work" "$build")
 fi
-history_files=$(PYTHONPATH="$root/scripts" "${PYTHON:-python3}" - <<'PY'
-from source_inputs import sdk_history_mounts
+history_files=$(PYTHONPATH="$root/scripts" "${PYTHON:-python3}" - "$history" "$work" <<'PY'
+from pathlib import Path
+import sys
+from source_inputs import sdk_history_mounts, sdk_resource_jars
 
+history, work = map(Path, sys.argv[1:])
+resource_jars = sdk_resource_jars(history, work / "sdk-resource-jars")
 for destination, source in sdk_history_mounts().items():
-    print(f"{source}\t{destination}")
+    print(resource_jars.get(source, history / source), destination, sep="\t")
 PY
 )
 history_mounts=()
 while IFS=$'\t' read -r input destination; do
-    history_mounts+=(--ro-bind "$history/$input" "/mnt/source/$destination")
+    history_mounts+=(--ro-bind "$input" "/mnt/source/$destination")
 done <<< "$history_files"
 
 sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv

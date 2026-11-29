@@ -63,7 +63,7 @@ The build uses Metalava from the locked AOSStudio host tools release. The releas
 
 Soong builds its D8 and R8 wrappers against the released AOSStudio Build Tools R8. The source lock supplies the AndroidX Jetifier CLI and its publisher dependencies, Manifest Merger 31.9.0-alpha03 for Soong manifests with `uses-sdk`, the Bazel 0.31.0 resource processor and Yasm 1.2.0 source.
 
-Rust Bindgen uses the Clang r584948 driver, library and resource headers named by Soong, from the pinned AOSP toolchain repository. Cronet receives the released AOSStudio API 37 public JAR as a regular input to its Soong sandbox.
+Rust Bindgen uses the Clang r584948 driver, library and resource headers named by Soong, from the pinned AOSP toolchain repository. Soong sandboxes receive SDK history inputs as regular files. AAPT2 uses the released API 37 resource table with the historical public SDK stubs used for resource linking, while those stubs retain their original Java declarations.
 
 The API 35 history supplies the Service Entitlement and AndroidX UWB system classpaths. Its public signatures serve as an intermediate for generating the Java system modules and framework AIDL declarations used by Soong.
 

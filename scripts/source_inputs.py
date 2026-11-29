@@ -13,7 +13,7 @@ import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from input_cache import Download
 
@@ -603,6 +603,22 @@ def sdk_history_mounts() -> dict[Path, Path]:
         ),
         Path("prebuilts/r8/keepanno-LICENSE"): Path("tools/keepanno-LICENSE"),
     }
+
+
+def sdk_resource_jars(history: Path, destination: Path) -> dict[Path, Path]:
+    # The signature-built Java stubs have no table for AAPT2 to link against.
+    with ZipFile(history / "37.0/public/android.jar") as platform:
+        resources = platform.read("resources.arsc")
+    jars = {}
+    for version in ("29", "31", "33", "34"):
+        relative = Path(version) / "public/android.jar"
+        jar = destination / relative
+        jar.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(history / relative, jar)
+        with ZipFile(jar, mode="a") as archive:
+            archive.writestr(ZipInfo("resources.arsc"), resources)
+        jars[relative] = jar
+    return jars
 
 
 def main() -> None:
