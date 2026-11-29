@@ -19,7 +19,12 @@ from input_cache import Download
 
 LOCKS = Path(__file__).resolve().parents[1] / "locks"
 ANDROIDX_MAVEN = PurePosixPath("prebuilts/sdk/current/androidx/m2repository")
-SDK_PLATFORM_FILES = ("android.jar", "core-for-system-modules.jar", "framework.aidl")
+SDK_PLATFORM_FILES = (
+    "android.jar",
+    "core-for-system-modules.jar",
+    "framework.aidl",
+    "org.apache.http.legacy.jar",
+)
 ARCHIVE_LOCKS = (
     "source-archives.json",
     "system-archives.json",
@@ -126,7 +131,10 @@ def files() -> dict[PurePosixPath, Download]:
 
 def generated_api_files() -> list[Path]:
     configuration = LOCKS.parent / "configs/sdk-baselines.tsv"
-    paths: list[Path] = []
+    paths = [
+        Path("37.0/test/api/android-removed.txt"),
+        Path("37.0/test/api/android-non-updatable-removed.txt"),
+    ]
     for line in configuration.read_text().splitlines():
         module, _directory, scopes, *_flags = line.split("\t", maxsplit=3)
         for scope in scopes.split():

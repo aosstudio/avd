@@ -20,6 +20,7 @@ mkdir -- "$HOME"
 
 mkdir -p -- "$output/37.0/public"
 install -m 0644 -- "$sdk"/{android.jar,core-for-system-modules.jar,framework.aidl} "$output/37.0/public/"
+install -m 0644 -- "$sdk/optional/org.apache.http.legacy.jar" "$output/37.0/public/"
 install -D -m 0644 -- "$texts/aosstudio-system-stubs-37.0.jar" "$output/current/system/android.jar"
 install -D -m 0644 -- "$inputs/build-tools/build-tools/core-lambda-stubs.jar" "$output/tools/core-lambda-stubs.jar"
 install -m 0644 -- "$sdk/NOTICE.txt" "$output/NOTICE.txt"
@@ -206,4 +207,9 @@ while IFS=$'\t' read -r module directory scopes finalized_flags; do
         baselines+=("$target/$module-removed.txt")
     done
 done <configs/sdk-baselines.tsv
+test_api=$output/baselines/37.0/test/api
+for module in android android-non-updatable; do
+    cp -- "$source_root/frameworks/base/core/api/test-removed.txt" "$test_api/$module-removed.txt"
+    baselines+=("$test_api/$module-removed.txt")
+done
 java -jar "$metalava" signature-reformat --format 2.0 "${baselines[@]}"

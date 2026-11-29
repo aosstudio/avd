@@ -116,3 +116,59 @@ Use the source-built Android 10 SDK as the compile classpath for these Java libr
 
      srcs: ["java/**/*.java"],
      apex_available: [
+--- a/system/apex/apexd/Android.bp
++++ b/system/apex/apexd/Android.bp
+@@ -122,7 +122,8 @@
+     local_include_dir: "aidl",
+     backend: {
+         java: {
+-            sdk_version: "28",
++            sdk_version: "29",
++            min_sdk_version: "28",
+         },
+         ndk: {
+             enabled: false,
+--- a/system/hardware/interfaces/suspend/aidl/Android.bp
++++ b/system/hardware/interfaces/suspend/aidl/Android.bp
+@@ -11,7 +11,8 @@
+     ],
+     backend: {
+         java: {
+-            sdk_version: "28",
++            sdk_version: "29",
++            min_sdk_version: "28",
+         },
+     },
+ }
+--- a/tools/metalava/Android.bp
++++ b/tools/metalava/Android.bp
+@@ -49,7 +49,8 @@
+         "stub-annotations/src/main/java/**/*.java",
+     ],
+     // Allow core_current to use stub-annotations.
+-    sdk_version: "28",
++    sdk_version: "29",
++    min_sdk_version: "28",
+     target: {
+         host: {
+             dist: {
+--- a/external/volley/Android.bp
++++ b/external/volley/Android.bp
+@@ -34,7 +34,7 @@
+ java_library {
+
+     name: "volley",
+-    sdk_version: "28",
++    sdk_version: "29",
+     min_sdk_version: "8",
+     srcs: ["core/src/main/java/**/*.java"],
+
+@@ -45,7 +45,7 @@
+         // Only needed at compile-time.
+         "androidx.annotation_annotation",
+
+-        "sdk_public_28_org.apache.http.legacy",
++        "sdk_public_37.0_org.apache.http.legacy",
+     ],
+     optional_uses_libs: [
+         "org.apache.http.legacy",
