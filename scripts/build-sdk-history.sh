@@ -44,17 +44,23 @@ install -m 0644 -- "$annotations/META-INF/aosstudio/r8/LICENSE.upstream" "$outpu
 # Preserve the released compile surfaces without consuming SDK distribution archives.
 base64 -d "$texts/historical-sdk-NOTICE.b64" >"$output/historical-sdk-NOTICE"
 host_jars=$inputs/aosp-host-tools-java/framework
+shopt -s nullglob
 while IFS=$'\t' read -r api scope; do
     target=$output/$api/$scope
     variant=$work/sdk-$api-$scope
     mkdir -p -- "$target" "$variant"
-    # These legacy signatures omitted the constructor's declaration of T.
-    base64 -d "$texts/sdk-$api-$scope.txt.b64" |
-        sed -E 's/ctor public OutputConfiguration\((.*Class<T>.*)\);/ctor public <T> OutputConfiguration(\1);/' \
-        >"$variant/signature.txt"
-    platform_signatures=("$variant/signature.txt")
+    input="$texts/sdk-$api-$scope.txt.b64"
+    test -f "$input"
+    for input in "$input" "$texts/sdk-$api-$scope-"*.txt.b64; do
+        filename=${input##*/}
+        # These legacy signatures omitted the constructor's declaration of T.
+        base64 -d "$input" |
+            sed -E 's/ctor public OutputConfiguration\((.*Class<T>.*)\);/ctor public <T> OutputConfiguration(\1);/' \
+            >"$variant/${filename%.b64}"
+    done
+    platform_signatures=("$variant/sdk-$api-$scope"*.txt)
     if [[ $scope == system ]]; then
-        platform_signatures=("$work/sdk-$api-public/signature.txt" "${platform_signatures[@]}")
+        platform_signatures=("$work/sdk-$api-public/sdk-$api-public"*.txt "${platform_signatures[@]}")
     fi
     (
         cd -- "$variant"
@@ -67,6 +73,7 @@ while IFS=$'\t' read -r api scope; do
         fi
     )
 done < <(jq -er '.historical_sdk_apis | to_entries[] | .key as $api | .value[] | [$api, .] | @tsv' locks/inputs.json)
+shopt -u nullglob
 
 signatures=()
 for scope in public system module-lib; do

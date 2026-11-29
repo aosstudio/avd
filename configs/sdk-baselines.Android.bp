@@ -32,7 +32,7 @@ license {
 
 prebuilt_apis {
     name: "sdk",
-    api_dirs: ["29", "30", "37.0", "current"],
+    api_dirs: ["29", "30", "34", "37.0", "current"],
     next_api_dir: "37.0",
     imports_sdk_version: "none",
     imports_compile_dex: true,
