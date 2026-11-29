@@ -237,8 +237,12 @@ class InputCache:
             cwd=directory,
             check=True,
         )
-        if self.lookup(inputs)[1] is None:
-            raise RuntimeError(f"Input cache is missing after publish at {reference}")
+        # GHCR can acknowledge a push before the new tag becomes readable.
+        for delay in (0, 1, 2, 4, 8):
+            sleep(delay)
+            if self.lookup(inputs)[1] is not None:
+                return
+        raise RuntimeError(f"Input cache is missing after publish at {reference}")
 
     def restore(
         self, inputs: list[Download], selected: list[Download], directory: Path
