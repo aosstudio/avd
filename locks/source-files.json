@@ -1,5 +1,17 @@
 [
   {
+    "name": "car-ui-lib-2.6.0.aar",
+    "path": "prebuilts/sdk/current/aaos-libs/car-ui-lib-2.6.0.aar",
+    "sha256": "56fe8381ed1873028353fa6eb74ed828c380d4e8cbf5df78508902b0bf42d9da",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/car/ui/car-ui-lib/2.6.0/car-ui-lib-2.6.0.aar"
+  },
+  {
+    "name": "car-ui-lib-2.6.0.pom",
+    "path": "prebuilts/sdk/current/aaos-libs/car-ui-lib-2.6.0.pom",
+    "sha256": "6a3040b298790ab2583b178c18999cd49e5db45ebf8b089871dbaadad3a54be5",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/car/ui/car-ui-lib/2.6.0/car-ui-lib-2.6.0.pom"
+  },
+  {
     "name": "flex-2.6.4-COPYING",
     "path": "prebuilts/build-tools/aosstudio-parser-tools/include/COPYING",
     "sha256": "97fd685958d93be7f8dab939bb8161dbd6afb0718c63bfc337c24321aea44273",

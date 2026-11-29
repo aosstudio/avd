@@ -65,6 +65,8 @@ The API 35 history supplies the Service Entitlement system classpath. Its public
 
 SystemUI uses the published Graphics Core Java and resources. Soong compiles its JNI library from the same AndroidX release source and embeds it in the APK.
 
+PermissionController uses the Apache-2.0 Car UI 2.6.0 publication from Google's Maven repository. The source lock records both the AAR and its publisher POM.
+
 | Stage | Work and handoff |
 | --- | --- |
 | Plan | Generate the upstream Soong/Kati graph, check the target closure and export job matrices and reduced Ninja manifests. |

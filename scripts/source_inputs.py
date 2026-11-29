@@ -453,6 +453,9 @@ def prepare(archives: Path, source: Path) -> None:
                 file.write(contents.read(artifact.notice))
 
     sdk = source / "prebuilts/sdk"
+    car_ui = sdk / "current/aaos-libs"
+    shutil.copyfile(LOCKS.parent / "configs/car-ui.Android.bp", car_ui / "Android.bp")
+    shutil.copyfile(LOCKS.parent / "LICENSE", car_ui / "LICENSE")
     for filename, origin in (
         ("Android.bp", LOCKS.parent / "configs/sdk-baselines.Android.bp"),
         ("LICENSE.libcore", source / "libcore/LICENSE"),
