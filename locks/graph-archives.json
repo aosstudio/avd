@@ -51,6 +51,13 @@
   },
   "external/emboss": {"sha256": "8800ea1f647a7b040ef4357990a85d60aea27b8c6ce6b172572c56d9fe51cdca", "tree": "81f06fe342962c5f00335fe553882391aa89caf5"},
   "external/neon_2_sse": {"sha256": "b39d2c65525b6b4885dbd47b88a1843ae5a0aa39cb089391018112ce2cc636d7", "tree": "b74594106b475046ac4ad9c234fd111463760f16"},
+  "packages/modules/Telephony/libs/libphonenumber/repackaged": {
+    "repository": "platform/external/libphonenumber",
+    "commit": "fb8cd8f81390531486d4daaf65b6b473ed29704a",
+    "subtree": "repackaged",
+    "sha256": "ce8b1fdf49172e5f01af358bbf012f72f75e51a3caf9b65a6175dc6366db2551",
+    "tree": "6601f497122c621cc1e1b6e0800f72185f303ae1"
+  },
   "prebuilts/maven_repo/bumptech": {"sha256": "4a316b0abb8dbba20d82b633d6a82c97fe3946ca2f3ef9bb0178fbb6483c99ec", "tree": "5d789f5ac042dc7c909bc404a830a7bfeccf6843"},
   "prebuilts/misc/common/androidx-media3": {
     "sha256": "259eb51d30b7acaee9bc0472d61a17acd00e7fc6c31174333a88ab405ab1e27c",

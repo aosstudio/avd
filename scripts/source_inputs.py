@@ -202,7 +202,7 @@ def projects(archive_lock: str = "source-archives.json") -> list[Project]:
         owner = next(
             (entry for entry in (path, *path.parents) if str(entry) in entries), None
         )
-        if owner is None:
+        if owner is None or "repository" in expected:
             commit = expected.get("commit", "")
             if not re.fullmatch(r"[0-9a-f]{40}", commit):
                 raise ValueError(f"No pinned upstream revision for {path}")

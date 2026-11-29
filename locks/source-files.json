@@ -880,5 +880,11 @@
     "path": "packages/apps/ExactCalculator/libs/crcalc/src/com/hp/creals/UnaryCRFunction.java",
     "sha256": "cb03326afcacc048e101a1897bd27dd9613d33dac0e86339cb920461f5e92ace",
     "url": "https://android.googlesource.com/platform/external/crcalc/+/8d8c9f82a42cbf9f12b5d029e6611471aca7ff83/src/com/hp/creals/UnaryCRFunction.java?format=TEXT"
+  },
+  {
+    "name": "telephony-libphonenumber-9.0.7-NOTICE.b64",
+    "path": "packages/modules/Telephony/libs/libphonenumber/NOTICE.libphonenumber",
+    "sha256": "01cd5191f2c0ccdb7085cc8ec6db495c955eaed85546081304c1f9317699a368",
+    "url": "https://android.googlesource.com/platform/external/libphonenumber/+/fb8cd8f81390531486d4daaf65b6b473ed29704a/NOTICE?format=TEXT"
   }
 ]
