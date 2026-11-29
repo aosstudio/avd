@@ -5,7 +5,7 @@ Source package precedent: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/
 
 --- a/libs/Android.bp
 +++ b/libs/Android.bp
-@@ -3,11 +3,23 @@
+@@ -3,12 +3,24 @@
  // SPDX-License-Identifier: Apache-2.0
  //
  
@@ -29,6 +29,8 @@ Source package precedent: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/
      name: "ExactCalculator_com.hp_crcalc",
 -    jars: ["com/hp/crcalc/1.0/crcalc-1.0.jar"],
 +    srcs: ["crcalc/src/**/*.java"],
-     sdk_version: "35",
+-    sdk_version: "35",
++    sdk_version: "37.0",
      min_sdk_version: "31",
      apex_available: [
+         "//apex_available:platform",
