@@ -507,6 +507,7 @@ def prepare(archives: Path, source: Path) -> None:
     )
     for webview_file in ("NOTICE.html", "prebuilt/x86_64/webview.apk"):
         (source / "external/chromium-webview" / webview_file).touch(exist_ok=False)
+    (source / "tools/metalava/metalava/aosstudio-metalava.jar").touch(exist_ok=False)
 
     history = source / "build/source-avd-sdk-history"
     for history_path in historical_platform_files():

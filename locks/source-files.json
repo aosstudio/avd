@@ -558,12 +558,6 @@
     "url": "https://repo.maven.apache.org/maven2/commons-cli/commons-cli/1.2/commons-cli-1.2.jar"
   },
   {
-    "name": "gson-2.9.1.jar",
-    "path": "prebuilts/tools/common/m2/aosstudio-foundation/jars/gson-2.9.1.jar",
-    "sha256": "378534e339e6e6d50b1736fb3abb76f1c15d1be3f4c13cec6d536412e23da603",
-    "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.9.1/gson-2.9.1.jar"
-  },
-  {
     "name": "commons-io-2.19.0.jar",
     "path": "packages/apps/Dialer/prebuilts/commons-io-2.19.0.jar",
     "sha256": "824268919b4b62f9f40f08c54381de5993b078f58667e332d17348ae019d72b9",

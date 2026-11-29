@@ -82,6 +82,7 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --ro-bind "$go" /mnt/source/prebuilts/go/linux-x86
     --ro-bind "$inputs/jdk" "$jdk"
     --ro-bind "$history" /mnt/source/build/source-avd-sdk-history
+    --ro-bind "$inputs/aosp-host-tools-java/framework/metalava.jar" /mnt/source/tools/metalava/metalava/aosstudio-metalava.jar
     --ro-bind "$kernel" "$kernel_mount"
     --ro-bind "$inputs/webview/SystemWebView64.apk" /mnt/source/external/chromium-webview/prebuilt/x86_64/webview.apk
     --ro-bind "$work/webview-notice.html" /mnt/source/external/chromium-webview/NOTICE.html

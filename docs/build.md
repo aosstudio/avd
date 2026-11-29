@@ -59,6 +59,8 @@ Entries with a `snapshot` pin identify individual Apache-2.0 AndroidX or Android
 
 Soong runs the published Apache-2.0 Kotlin Symbol Processing CLI for annotation processing. The AndroidX AppFunctions compiler is a host input at the same pinned AOSP revision, with its embedded license carried into the source tree.
 
+The build uses Metalava from the locked AOSStudio host tools release. The release builds Metalava from the same AOSP commit selected by the LineageOS manifest.
+
 | Stage | Work and handoff |
 | --- | --- |
 | Plan | Generate the upstream Soong/Kati graph, check the target closure and export job matrices and reduced Ninja manifests. |
