@@ -85,25 +85,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$STAGE" == plan ]]; then
-            # TODO: Try more swap on the disposable hosted runner after Soong filled the default swap.
+            # Soong graph generation exceeds the hosted runner's default swap.
             swap_file=$(mktemp "$PWD/out/.plan-swap.XXXXXXXX")
             fallocate -l 8G "$swap_file"
             sudo mkswap "$swap_file"
             sudo swapon "$swap_file"
-
-            # TODO: Remove periodic resource logs after verifying plan fits on the hosted runner.
-            (
-              while true; do
-                date -u '+Plan resources at %FT%TZ'
-                df -h out
-                free -m
-                grep '^oom_kill ' /proc/vmstat || true
-                ps -eo pid,ppid,rss,comm --sort=-rss | sed -n '1,9p'
-                sleep 20 >/dev/null 2>&1
-              done
-            ) &
-            diagnostics_pid=$!
-            trap 'kill "$diagnostics_pid" 2>/dev/null || true; wait "$diagnostics_pid" 2>/dev/null || true' EXIT
           fi
           python scripts/measure.py --stage "$STAGE" --disk out --min-free-gib 8 \
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
