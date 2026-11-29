@@ -1,4 +1,11 @@
 {
+  "external/androidx-appsearch": {
+    "repository": "platform/frameworks/support",
+    "commit": "c034924de5f374cf7ed44c04e5ece6fc73516e26",
+    "subtree": "appsearch/appsearch",
+    "sha256": "08b0f0b6878f67916f6c10150c34753d67e91ad34487885508284b26d67698dd",
+    "tree": "17b2e72e76fe55991d0fbc07dbdfe98a05e5e897"
+  },
   "external/androidx-interpolator": {
     "repository": "platform/frameworks/support",
     "commit": "7538c6d99eec74c0a84f2860486af6887a750fed",
@@ -13,9 +20,27 @@
     "sha256": "e6d156fe1735b39ba0042b6a84612b768c5e43fe10d820c98891d7cbdc6ed795",
     "tree": "2976203c9b9f3225b92a7b5ed05bbbc86d3f5e73"
   },
+  "external/androidx-slice": {
+    "repository": "platform/frameworks/support",
+    "commit": "4aa409d104231ea63ba917270cd1b2c3dd747353",
+    "subtree": "slice",
+    "sha256": "123c1d9435ee2e9d0adc2e77561a6906adb0509373d351c1e66ade2867e236d4",
+    "tree": "4b41775b2e9c31d4e71009d14c3eb45bc2760893"
+  },
+  "external/androidx-slice/versionedparcelable-compiler": {
+    "repository": "platform/frameworks/support",
+    "commit": "4aa409d104231ea63ba917270cd1b2c3dd747353",
+    "subtree": "versionedparcelable/versionedparcelable-compiler",
+    "sha256": "74a01cf8a9c6f8b3504d49cf9c80fc6db6bdcf4f162542ba31c7da0ae440526b",
+    "tree": "ecc41b0ad37752630bcbb5fc82d0cce8bb555407"
+  },
   "external/emboss": {"sha256": "8800ea1f647a7b040ef4357990a85d60aea27b8c6ce6b172572c56d9fe51cdca", "tree": "81f06fe342962c5f00335fe553882391aa89caf5"},
   "external/neon_2_sse": {"sha256": "b39d2c65525b6b4885dbd47b88a1843ae5a0aa39cb089391018112ce2cc636d7", "tree": "b74594106b475046ac4ad9c234fd111463760f16"},
   "prebuilts/maven_repo/bumptech": {"sha256": "4a316b0abb8dbba20d82b633d6a82c97fe3946ca2f3ef9bb0178fbb6483c99ec", "tree": "5d789f5ac042dc7c909bc404a830a7bfeccf6843"},
+  "prebuilts/misc/common/androidx-media3": {
+    "sha256": "259eb51d30b7acaee9bc0472d61a17acd00e7fc6c31174333a88ab405ab1e27c",
+    "tree": "35ed795ac56c907127e5b8e4704e8138981f791e"
+  },
   "prebuilts/ndk/current/sources/cxx-stl/system/include": {"sha256": "cb5a54e24914b7ecfd6f534a6d59f5ee3033fc1f62ea9b02bb8349a80e4a419c", "tree": "d971fd842f48346fe931c02b455a02c79be32093"},
   "prebuilts/ndk/current/sources/android/cpufeatures": {"sha256": "6ab28ad444ea3ab8d84a41f029d1197c50b6adb90c47f676ed84c6909d46545d", "tree": "91a88b642a76175f244abf49285797379bf15a40"}
 }

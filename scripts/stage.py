@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from typing import cast
+from zipfile import ZipFile
 
 from input_cache import Download, InputCache
 from plan import BUILD, PRODUCT, Plan, ninja_path, select_stage, safe_output
@@ -19,6 +20,7 @@ from source_inputs import (
     checkout,
     files,
     generated_api_files,
+    historical_platform_files,
     prepare,
     projects,
 )
@@ -41,6 +43,7 @@ SDK_HISTORY_FILES = [
     "Android.bp",
     "NOTICE.txt",
     "MediaProvider-LICENSE",
+    *(str(path) for path in historical_platform_files()),
     *(f"37.0/public/{name}" for name in SDK_PLATFORM_FILES),
     "current/system/android.jar",
     "tools/core-lambda-stubs.jar",
@@ -116,7 +119,7 @@ def restore_releases(stage: str) -> None:
                 ]
             )
         else:
-            roles.extend(["aosp-host-tools", "go", "kotlin-compiler"])
+            roles.extend(["aosp-host-tools", "cmdline-tools", "go", "kotlin-compiler"])
             if stage == "plan":
                 roles.extend(
                     [
@@ -244,6 +247,39 @@ def stage_kotlin(source: Path) -> None:
     shutil.copyfile(ROOT / "configs/kotlin.Android.bp", compiler / "Android.bp")
 
 
+def stage_lint_api(source: Path) -> None:
+    distribution = OUT / "inputs/cmdline-tools/cmdline-tools"
+    lint = source / "prebuilts/cmdline-tools"
+    notices = lint / "notices"
+    notices.mkdir(parents=True)
+    shutil.copyfile(ROOT / "configs/lint-api.Android.bp", lint / "Android.bp")
+    shutil.copyfile(distribution / "LICENSE", notices / "Apache-2.0.txt")
+    shutil.copyfile(source / "external/jsr305/NOTICE", notices / "jsr305.txt")
+    for name in (
+        "lint/intellij-core-32.5.2.jar",
+        "lint/kotlin-compiler-32.5.2.jar",
+        "lint/lint-api-32.5.2-source.jar",
+        "lint/lint-checks-32.5.2-source.jar",
+        "lint/uast-32.5.2.jar",
+        "shared/common-32.5.2.jar",
+        "shared/guava-33.4.0-jre.jar",
+        "shared/jsr305-3.0.2.jar",
+        "shared/sdklib-32.5.2.jar",
+    ):
+        path = Path("lib") / name
+        target = lint / path
+        target.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(distribution / path, target)
+        with ZipFile(target) as jar:
+            for member in jar.namelist():
+                filename = PurePosixPath(member).name.upper()
+                if filename.startswith(("LICENSE", "NOTICE")) and not member.endswith(
+                    "/"
+                ):
+                    key = f"{target.stem}-{member.replace('/', '_')}"
+                    (notices / key).write_bytes(jar.read(member))
+
+
 def build_environment(stage: str) -> dict[str, str]:
     source = STATE / "source"
     host_tools = STATE / "host-tools"
@@ -271,6 +307,7 @@ def build_environment(stage: str) -> dict[str, str]:
     env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
     prepare(source_archives(seed=False), source)
     stage_kotlin(source)
+    stage_lint_api(source)
     openssl = source / HOST_OPENSSL
     openssl.mkdir(parents=True)
     shutil.copyfile(ROOT / "configs/host-openssl.Android.bp", openssl / "Android.bp")

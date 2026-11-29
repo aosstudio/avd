@@ -183,6 +183,10 @@
     "pom_sha256": "f5f1092883ddac1d1e7a877bf167e84f67fa76be8661e8606ebb30dabb1e557e",
     "sha256": "3041e69a1784a7e0994d89256b5b545dda81b565bc0a60b27ec0595d923e0ed8"
   },
+  "androidx/core/core-animation/1.0.0/core-animation-1.0.0.aar": {
+    "pom_sha256": "ad5a9646ee558b8c79b617f170202000675a76097dec1e5d9c5a4bc0487b5645",
+    "sha256": "abc46a4547ca674eb23c7fcbe7fcac36712521743b63cab3f00245b4b714c3b4"
+  },
   "androidx/core/core-ktx/1.20.0-alpha01/core-ktx-1.20.0-alpha01.aar": {
     "pom_sha256": "af138e2bd722181b5ea69da86d4889a13adc9eb8186b535de27ff992f22295ce",
     "sha256": "943bac2209f448a8b4742d0c09db37809e6a79ccde14879780a90f6612d4cf08"
@@ -194,6 +198,10 @@
   "androidx/core/core/1.20.0-alpha01/core-1.20.0-alpha01.aar": {
     "pom_sha256": "95b8790ceb6ead2a748c139199c257686c688c0010f18304ea750ac5ea0331bf",
     "sha256": "ba46f635dde2d13de9a634b20f4c3c08d4b6d178d87e020181f65f0081e976ee"
+  },
+  "androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.aar": {
+    "pom_sha256": "62d95c89850af21030b19f14d5f7ecd6d8bcc9a3014c59002ec99624caac8100",
+    "sha256": "a81c8fe78815fa47df5b749deb52727ad11f9397da58b16017f4eb2c11e28564"
   },
   "androidx/customview/customview-poolingcontainer/1.1.0-beta01/customview-poolingcontainer-1.1.0-beta01.aar": {
     "pom_sha256": "e6dee119338a1c545badf8dc4cfa8c338cc99a90ef85aa5e5b841f5824533575",
@@ -236,6 +244,14 @@
     "pom_sha256": "e69b46b7f8b599fc5b4badd3086dcb5305bc1e64c5a4390a591415fecb710db2",
     "sha256": "28f91e6849a95ca3f3e9b9988c04eb995d6b00184a732ac8cf7888911b2d6b26"
   },
+  "androidx/documentfile/documentfile/1.1.0-rc01/documentfile-1.1.0-rc01.aar": {
+    "pom_sha256": "afb31e79c39f0b7cc7c378a5f6caf9f7181c3e6f6c42b0c3bea4c23cbf9634a8",
+    "sha256": "f9f343e4b27815fe1f9a87242b8373f214c0717c9886c7772af2ded0c236ca13"
+  },
+  "androidx/drawerlayout/drawerlayout/1.2.0/drawerlayout-1.2.0.aar": {
+    "pom_sha256": "77811b3a60b1891b8edac4c4f970b11247e259a5c4a399fecad953a3df408fc1",
+    "sha256": "f4ba16c51d5182497fe128e298af930f0ec6bd5497c7440a4c67042d15dd7702"
+  },
   "androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.aar": {
     "pom_sha256": "caecb7b379585d8e4070ebafae3974a137c6689de8077f9165935b3605784a93",
     "sha256": "9062cc6637136a49ad17f8603c72519052ff9a569e617fc1b6db7086304da88f"
@@ -264,6 +280,10 @@
     "pom_sha256": "0a3061650d35fde5c9c30e861ba0636c3866a05de1ae38752d57a30d47f38e92",
     "sha256": "3f77bbb17d3b57e09b52572084b752af9a22483ac73f8d46bc9ba0180871ace3"
   },
+  "androidx/gridlayout/gridlayout/1.1.0/gridlayout-1.1.0.aar": {
+    "pom_sha256": "6e34d19f66516c512eb263957a7cfd2e9fadd505bb3035c3ab55281974c7816e",
+    "sha256": "99dae726941cb2b11d22129be7883b58e8c244150cc65f6c2529920b7cba0de8"
+  },
   "androidx/javascriptengine/javascriptengine/1.1.0-alpha02/javascriptengine-1.1.0-alpha02.aar": {
     "pom_sha256": "27a1cd1dafadebdeb4cd252a562a0a51529750ccba5f86c39024f56b3e16661d",
     "sha256": "b6fee9b4f69bbd484f8557f3d7560bd1168118b9fee7e10009ca57226a10904e"
@@ -272,6 +292,26 @@
     "pom_sha256": "86495b012820f836fe411722d82b146a14837c066f57889b5beb01c8e611fbb7",
     "sha256": "2198f9380bf47051351c5f23f4da83d43cdccdc47cccd4703f55e94ebbd4483d"
   },
+  "androidx/legacy/legacy-preference-v14/1.0.0/legacy-preference-v14-1.0.0.aar": {
+    "pom_sha256": "77723e8daf1af834bf011646044b5af4170428374f7e3511e412115a4c483635",
+    "sha256": "d6d11913e56b8f2d14fd560bd1ad6d7fd5624a15dd4ec073b2d9188205f86280"
+  },
+  "androidx/legacy/legacy-support-core-ui/1.0.0/legacy-support-core-ui-1.0.0.aar": {
+    "pom_sha256": "2baaf7f17551765524bd1e4d2f954a2a0178a112039cf549ba8b7d4b41e66931",
+    "sha256": "0d1260c6e7e6a337f875df71b516931e703f716e90889817cd3a20fa5ac3d947"
+  },
+  "androidx/legacy/legacy-support-core-utils/1.0.0/legacy-support-core-utils-1.0.0.aar": {
+    "pom_sha256": "8fd093008b3ee7c06e52c78da2af980a7b47b69b967fa91dad7af466f7a00a38",
+    "sha256": "a7edcf01d5b52b3034073027bc4775b78a4764bb6202bb91d61c829add8dd1c7"
+  },
+  "androidx/legacy/legacy-support-v13/1.0.0/legacy-support-v13-1.0.0.aar": {
+    "pom_sha256": "a39f53c2d4e23cf34f44bc8197664f0f2b557385cf85d34c6f4560ba971ce34e",
+    "sha256": "65f5fcb57644d381d471a00fdf50f90b808be6b48a8ae57fb4ea39b7da8cca86"
+  },
+  "androidx/legacy/legacy-support-v4/1.0.0/legacy-support-v4-1.0.0.aar": {
+    "pom_sha256": "ed88fb124cfb70f2bb928ede1357874374aa45881bcb6d9744c1dc6680fa7c58",
+    "sha256": "78fec1485f0f388a4749022dd51416857127cd2544ae1c3fd0b16589055480b0"
+  },
   "androidx/lifecycle/lifecycle-common-java8/2.11.0-alpha03/lifecycle-common-java8-2.11.0-alpha03.jar": {
     "pom_sha256": "d554ed2522ce7c3ade39f6d271976d71eb6349a7b2320cb6e224d2bf9f44fc0b",
     "sha256": "895e71679cd319db8140664d650af6695b0530f5896be9b8ecccd24cc4f6674f"
@@ -279,6 +319,10 @@
   "androidx/lifecycle/lifecycle-common-jvm/2.11.0-alpha03/lifecycle-common-jvm-2.11.0-alpha03.jar": {
     "pom_sha256": "5f92d3d3377c8502027d931b6e083840d3731fb023c525431b99d48abf12f8c9",
     "sha256": "6d233043a3d7607044eede264e26683f970dfbb43c136e1bc94c92eb47e2433d"
+  },
+  "androidx/lifecycle/lifecycle-extensions/2.2.0/lifecycle-extensions-2.2.0.aar": {
+    "pom_sha256": "f9b3998f71fc46719f7305d054752d01a9dac0becbee530fd06b70a9cf7ee222",
+    "sha256": "648c8de1d10b025d524a2e46ac994fc3f6bf186826c09ec1a62d250bf1b877ae"
   },
   "androidx/lifecycle/lifecycle-livedata-core-ktx/2.11.0-alpha03/lifecycle-livedata-core-ktx-2.11.0-alpha03.aar": {
     "pom_sha256": "6ba5e7eddf496982c2accd00f4537e6c2c46b5af3e0196e1132f6873bb2f53a2",
@@ -336,6 +380,14 @@
     "pom_sha256": "ea988a80057a4cbad96b80ee6e2d57ec2bf4107299802d0316687716cd44b3c5",
     "sha256": "e607cdb5f91a29dfd8dfef4ae8f2b3738f5dd6dbafbf2a05a0b77c4dcc5ec4a2"
   },
+  "androidx/localbroadcastmanager/localbroadcastmanager/1.1.0/localbroadcastmanager-1.1.0.aar": {
+    "pom_sha256": "1e592c8433644f917960185352be58eb41c408f4a4ea2c66dc3ec0d4cf811528",
+    "sha256": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
+  },
+  "androidx/media/media/1.8.0/media-1.8.0.aar": {
+    "pom_sha256": "79a74fd47c29dee2e525cc0e2099f26f82720c4ba5522bde7a41ad3e64c49c26",
+    "sha256": "6f9c02ee24904b34e107bc2fb22cfbf103c9a49a7e9290bcda34a82fa20b5a7d"
+  },
   "androidx/navigation/navigation-common-android/2.10.0-alpha03/navigation-common-android-2.10.0-alpha03.aar": {
     "pom_sha256": "e8fa53e11e57cc0d320776fb645c79c78932b34d45db0095368245a127b30aa7",
     "sha256": "1abf90db19c9478f013da28adf4fcd44974f178fc54ff115c8f1d1a37ee3efd7"
@@ -388,9 +440,17 @@
     "pom_sha256": "5d5d8d9c618950c2c814adb24b487315decf0eed2cf04c64dd3e56238ec81d19",
     "sha256": "6a1fe2098ffa9a53c4ae28bcfa785a71744e1fc4abadd5c550737dc57b0e83f4"
   },
+  "androidx/palette/palette/1.1.0-alpha01/palette-1.1.0-alpha01.aar": {
+    "pom_sha256": "1fe8e0214929ee18748fb2381107949fba824dd392e20813f32877e68aa78613",
+    "sha256": "93b9f80d22615902015f4ddada5b919bd06c5c8873a92d9538fad3b4304f03bb"
+  },
   "androidx/preference/preference/1.2.1/preference-1.2.1.aar": {
     "pom_sha256": "0157b052e8433a6bab5df7ffe4fbf01bd10a55f18f111b37faf7dfafe14c7923",
     "sha256": "40ca8adfdb7effb61facb39bd9ca2e2f3a40d106743b0cd6dc9e21e8bedd4f85"
+  },
+  "androidx/print/print/1.1.0-beta01/print-1.1.0-beta01.aar": {
+    "pom_sha256": "3c2655f2f5b04362616b98b4109fb76412a5353eda62f1adeeac8d12133b64d8",
+    "sha256": "0d771d7f0389ae9e20ffbdd5b9ff20f62429782b661491ed1dd6bbdef2386094"
   },
   "androidx/profileinstaller/profileinstaller/1.4.1/profileinstaller-1.4.1.aar": {
     "pom_sha256": "6dde43827b40535e4053d1c52d4b227a411556c289e65400c9a1cc61e2b41ce3",
@@ -399,6 +459,10 @@
   "androidx/recyclerview/recyclerview-selection/1.3.0-alpha01/recyclerview-selection-1.3.0-alpha01.aar": {
     "pom_sha256": "daa73364a5fd9db17077d00abce5a2cceb438647f877985f95ef6cc29221c95e",
     "sha256": "510380cc14b5bb33ddfa880bdffdd250d87e6bb774e883a51379aba44e8f373b"
+  },
+  "androidx/remotecallback/remotecallback/1.0.0-alpha02/remotecallback-1.0.0-alpha02.aar": {
+    "pom_sha256": "6300c01249c7466dc74a7e77fcbbaee326a11d912c01d130b7cf9075466dbfd6",
+    "sha256": "c81475295d78ce33a661b9ea6defee5ab225473a33ee657b954289a05ef42d75"
   },
   "androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.jar": {
     "pom_sha256": "b8eb4938ed95d7fcdaa2712ebca363e46a0f9228b8be7f23154def56846815dc",
@@ -485,6 +549,10 @@
     "pom_sha256": "e20359f336c9570482eaccc0f1c6eec10e871b64eb84e49bcd313af3279b6796",
     "sha256": "dcc47543e25f0e564a5a2379874e3f9cac331f847b1eb8239a9049cb6c97fbaf"
   },
+  "androidx/viewpager/viewpager/1.1.0/viewpager-1.1.0.aar": {
+    "pom_sha256": "7e21466ba55e0b11290284a9018043aff278477344935d014993e7a2094a786a",
+    "sha256": "809f12e2cc3cdd4f9537bcae1824d5617a747b43a73d56f6e8f80a9873520807"
+  },
   "androidx/wear/compose/compose-material-core/1.7.0-alpha01/compose-material-core-1.7.0-alpha01.aar": {
     "pom_sha256": "cebc38b32070815a6b1a9e2ef32a908285fc39ccb6c0eb74b510bbc55f9f8b44",
     "sha256": "83c5d4d47ef74317691f2bbb312182118c039037a4d228233943915163c3e04e"
@@ -500,6 +568,14 @@
   "androidx/work/work-runtime-ktx/2.12.0-alpha01/work-runtime-ktx-2.12.0-alpha01.aar": {
     "pom_sha256": "4bb85da981f1808a348d6e9364dbe7e0f8233021dda17c5ac76c3130b6212332",
     "sha256": "790ae38c8bea8888f6ca11af53d12f64ae390236c1cb7f09aae661ae5067051a"
+  },
+  "com/android/support/exifinterface/28.0.0/exifinterface-28.0.0.aar": {
+    "pom_sha256": "b6027c30237f50bb32c9f07467aa4c4defb6e0cc18fd6f6fd3516ab03df0cb74",
+    "sha256": "bbf44e519edd6333a24a3285aa21fd00181b920b81ca8aa89a8899f03ab4d6b0"
+  },
+  "com/android/support/support-annotations/28.0.0/support-annotations-28.0.0.jar": {
+    "pom_sha256": "a086481e014492fd3a4d5f4459875b8a70a201258f0b225836212ee29df0091a",
+    "sha256": "5d5b9414f02d3fa0ee7526b8d5ddae0da67c8ecc8c4d63ffa6cf91488a93b927"
   },
   "com/google/android/material/material/1.14.0/material-1.14.0.aar": {
     "pom_sha256": "b8d90c94f010f0205e49074321aa449e663ed2e818f8494e1264b2f2f85c08c8",

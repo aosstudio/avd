@@ -3,6 +3,7 @@ build/soong	soong-limit-bootstrap-heap.patch
 device/google/cuttlefish	cuttlefish-unregistered-display-team-metadata.patch
 .	guest-without-adobe-dng-sdk.patch
 packages/modules/Telephony	telephony-source-libphonenumber.patch
+packages/apps/ImsServiceEntitlement	ims-omit-firebase-push.patch
 packages/apps/ExactCalculator	guest-exactcalculator-crcalc-source.patch
 .	guest-onboarding-source-commons-lang.patch
 .	guest-commons-lang-onboarding-visibility.patch

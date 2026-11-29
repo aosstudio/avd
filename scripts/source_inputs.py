@@ -117,6 +117,18 @@ def generated_api_files() -> list[Path]:
     return paths
 
 
+def historical_platform_files() -> list[Path]:
+    lock = json.loads((LOCKS / "inputs.json").read_text())
+    paths = [Path("historical-sdk-NOTICE")]
+    for api, scopes in lock["historical_sdk_apis"].items():
+        for scope in scopes:
+            directory = Path(api) / scope
+            paths.append(directory / "android.jar")
+            if scope == "public":
+                paths.append(directory / "framework.aidl")
+    return paths
+
+
 def projects(archive_lock: str = "source-archives.json") -> list[Project]:
     lock = json.loads((LOCKS / "inputs.json").read_text())
     snapshot = (LOCKS / "lineage-24.0.xml").read_bytes()
@@ -291,6 +303,19 @@ def stage_room_processor_notices(source: Path) -> None:
                         notices.write(archive.read(member))
 
 
+def stage_slice(source: Path) -> None:
+    slices = source / "external/androidx-slice"
+    shutil.copyfile(LOCKS.parent / "configs/slice.Android.bp", slices / "Android.bp")
+    core = slices / "slice-core"
+    manifest = (core / "src/main/AndroidManifest.xml").read_text()
+    (core / "AndroidManifest.xml").write_text(
+        manifest.replace("<manifest ", '<manifest package="androidx.slice.core" ', 1)
+    )
+    for name in ("builders", "view"):
+        manifest_path = slices / f"slice-{name}/AndroidManifest.xml"
+        manifest_path.write_text(f'<manifest package="androidx.slice.{name}" />\n')
+
+
 def prepare(archives: Path, source: Path) -> None:
     selection = sorted(
         (project for lock in ARCHIVE_LOCKS for project in projects(lock)),
@@ -313,11 +338,15 @@ def prepare(archives: Path, source: Path) -> None:
 
     stage_foundation_maven(source)
     stage_room_processor_notices(source)
-    for component in ("interpolator", "recyclerview"):
+    stage_slice(source)
+    for component in ("appsearch", "interpolator", "recyclerview"):
         shutil.copyfile(
             LOCKS.parent / f"configs/{component}.Android.bp",
             source / f"external/androidx-{component}/Android.bp",
         )
+    (source / "external/androidx-appsearch/AndroidManifest.xml").write_text(
+        '<manifest package="androidx.appsearch" />\n'
+    )
     shutil.copyfile(
         LOCKS.parent / "configs/recyclerview.AndroidManifest.xml",
         source / "external/androidx-recyclerview/AndroidManifest.xml",
@@ -420,6 +449,10 @@ def prepare(archives: Path, source: Path) -> None:
         (source / "external/chromium-webview" / webview_file).touch(exist_ok=False)
 
     history = source / "build/source-avd-sdk-history"
+    for history_path in historical_platform_files():
+        target = sdk / history_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.symlink_to(os.path.relpath(history / history_path, target.parent))
     for api in generated_api_files():
         target = sdk / api
         target.parent.mkdir(parents=True, exist_ok=True)

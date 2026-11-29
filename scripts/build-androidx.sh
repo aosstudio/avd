@@ -26,6 +26,7 @@ cd -- "$source/prebuilts/sdk/current/androidx"
     --rewrite '^androidx\.constraintlayout:constraintlayout$=androidx-constraintlayout_constraintlayout' \
     --rewrite '^(androidx\.[^:]+):(.+)-(android|jvm)$=${1}_${2}' \
     --rewrite '^(androidx\.[^:]+):(.+)$=${1}_${2}' \
+    --rewrite '^com\.android\.support:(support-)?(annotations|exifinterface)$=android-support-${2}' \
     --rewrite '^com\.google\.android\.material:material$=com.google.android.material_material' \
     --rewrite '^com\.google\.guava:listenablefuture$=guava-listenablefuture-prebuilt-jar' \
     --rewrite '^org.jetbrains.kotlin:kotlin-stdlib$=kotlin-stdlib' \

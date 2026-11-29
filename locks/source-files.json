@@ -474,10 +474,28 @@
     "url": "https://raw.githubusercontent.com/xerial/sqlite-jdbc/080c808eac7612f90852e09088f75806afafa15b/NOTICE"
   },
   {
+    "name": "androidx-appsearch-LICENSE.b64",
+    "path": "external/androidx-appsearch/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/c034924de5f374cf7ed44c04e5ece6fc73516e26/LICENSE.txt?format=TEXT"
+  },
+  {
+    "name": "appsearch-compiler-1.2.0-alpha01.jar",
+    "path": "external/androidx-appsearch/appsearch-compiler-1.2.0-alpha01.jar",
+    "sha256": "6a6b0d91fc1c75b34dbcd4439d4de6eca534e6d6c795dd45db502cbc6eccaf41",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/appsearch/appsearch-compiler/1.2.0-alpha01/appsearch-compiler-1.2.0-alpha01.jar"
+  },
+  {
     "name": "androidx-interpolator-LICENSE.b64",
     "path": "external/androidx-interpolator/LICENSE.txt",
     "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
     "url": "https://android.googlesource.com/platform/frameworks/support/+/7538c6d99eec74c0a84f2860486af6887a750fed/LICENSE.txt?format=TEXT"
+  },
+  {
+    "name": "androidx-slice-LICENSE.b64",
+    "path": "external/androidx-slice/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/4aa409d104231ea63ba917270cd1b2c3dd747353/LICENSE.txt?format=TEXT"
   },
   {
     "name": "androidx-recyclerview-LICENSE.b64",

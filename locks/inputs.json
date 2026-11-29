@@ -68,7 +68,31 @@
       "url": "https://codeload.github.com/aosstudio/sdk/tar.gz/9111f201941e07bb8fb59149ed18e5b2a4924050"
     }
   },
+  "historical_sdk_apis": {
+    "29": ["public", "system"],
+    "30": ["public"]
+  },
   "plan_inputs": [
+    {
+      "name": "sdk-29-public.txt.b64",
+      "sha256": "3cc3536ed855bc9aa79186ab7f875ae36dd12a8d3acc8a869246b927103a8cf6",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-29-system.txt.b64",
+      "sha256": "9efe46044f3af14b1a72d46e11dfcc6f78ac9a036ab74457529febd887b4556e",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-30-public.txt.b64",
+      "sha256": "21a0ffeb1ed736e592bca19f4150db43f0ec7da7be820d9ea5b95431f9602a0e",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/34a1b9c951c38537ab96b69bc308f6e0884823f5/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "historical-sdk-NOTICE.b64",
+      "sha256": "5546eab9b1e07d85da8f3d1f98727f4008b89c7fbf25907b62a8060f86066ded",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/NOTICE?format=TEXT"
+    },
     {
       "name": "openssl-3.5.9.tar.gz",
       "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",

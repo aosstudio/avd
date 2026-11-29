@@ -40,6 +40,34 @@ install -m 0644 -- "$annotations/META-INF/aosstudio/r8/LICENSE.upstream" "$outpu
 # The adapter uses Metalava's internal stub writer from the locked release.
 "$kotlinc" -jvm-target 17 -no-stdlib -no-reflect -Xskip-metadata-version-check \
     "-Xfriend-paths=$metalava" -classpath "$metalava" tools/WriteTypeOnlyStubs.kt -d "$work/writer.jar"
+
+# Preserve the released compile surfaces without consuming SDK distribution archives.
+base64 -d "$texts/historical-sdk-NOTICE.b64" >"$output/historical-sdk-NOTICE"
+host_jars=$inputs/aosp-host-tools-java/framework
+while IFS=$'\t' read -r api scope; do
+    target=$output/$api/$scope
+    variant=$work/sdk-$api-$scope
+    mkdir -p -- "$target" "$variant"
+    # These legacy signatures omitted the constructor's declaration of T.
+    base64 -d "$texts/sdk-$api-$scope.txt.b64" |
+        sed -E 's/ctor public OutputConfiguration\((.*Class<T>.*)\);/ctor public <T> OutputConfiguration(\1);/' \
+        >"$variant/signature.txt"
+    platform_signatures=("$variant/signature.txt")
+    if [[ $scope == system ]]; then
+        platform_signatures=("$work/sdk-$api-public/signature.txt" "${platform_signatures[@]}")
+    fi
+    (
+        cd -- "$variant"
+        java -cp "$work/writer.jar:$metalava" WriteTypeOnlyStubsKt stubs "${platform_signatures[@]}"
+        find stubs -name '*.java' | sort > sources.txt
+        java -jar "$host_jars/turbine.jar" --output "$target/android.jar" --nojavac_fallback --sources @sources.txt
+        if [[ $scope == public ]]; then
+            java -jar "$host_jars/sdkparcelables.jar" "$target/android.jar" framework.aidl --guarantee_stable
+            sort -u framework.aidl >"$target/framework.aidl"
+        fi
+    )
+done < <(jq -er '.historical_sdk_apis | to_entries[] | .key as $api | .value[] | [$api, .] | @tsv' locks/inputs.json)
+
 signatures=()
 for scope in public system module-lib; do
     base64 -d "$texts/media-22-$scope.txt.b64" >"$work/$scope.txt"
