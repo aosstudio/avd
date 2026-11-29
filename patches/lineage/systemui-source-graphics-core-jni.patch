@@ -1,0 +1,12 @@
+Package the source-built Graphics Core JNI library in SystemUI.
+
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -1095,4 +1095,7 @@
+         "SystemUI-application",
+     ],
++    jni_libs: ["libgraphics-core"],
++    jni_uses_sdk_apis: true,
++    use_embedded_native_libs: true,
+     resource_dirs: [],
+     enable_ksp: true,

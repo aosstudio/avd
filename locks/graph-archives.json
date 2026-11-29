@@ -1,4 +1,11 @@
 {
+  "external/androidx-graphics-core": {
+    "repository": "platform/frameworks/support",
+    "commit": "f151c2908819a969f6a44ba4940c65b661a721c9",
+    "subtree": "graphics/graphics-core/src/main/cpp",
+    "sha256": "94780204e06a8e6f5b789b439d97e7d88114f0953148a78f6502b36f617b4e4d",
+    "tree": "6edd0b73e5dc04cff81c8a30b1d204d9e075aa34"
+  },
   "cts/libs/json": {"sha256": "c0a330b82c36d2b5bf32fabc670779194c7f61af9c7f3baa583818a9f4f15146", "tree": "edb71a137a90b6299f7622ff3742b702fcd66406"},
   "external/androidx-appsearch": {
     "repository": "platform/frameworks/support",

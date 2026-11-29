@@ -340,6 +340,11 @@
     "pom_sha256": "ed0f03fd8de0f6e679fb48ae252c1f75ae8bc185c0236e452587c10ee1fe5d55",
     "sha256": "41afd48630c07e97e06c45a4fbc9eafb0f9e76927ff46c13d768c2e2fdcf6db7"
   },
+  "androidx/graphics/graphics-core/1.1.0-beta01/graphics-core-1.1.0-beta01.aar": {
+    "notice": "META-INF/androidx/graphics/graphics-core/LICENSE.txt",
+    "pom_sha256": "4d327e9501222f31e4d3d14d96d85b8238220fd5a53546b1a99c70a6c9256170",
+    "sha256": "ed306537476aee13d4aa19b026a389b4a5456a320de6e5ecd9b095bcfd371dea"
+  },
   "androidx/graphics/graphics-path/1.1.0-rc01/graphics-path-1.1.0-rc01.aar": {
     "pom_sha256": "0a3061650d35fde5c9c30e861ba0636c3866a05de1ae38752d57a30d47f38e92",
     "sha256": "3f77bbb17d3b57e09b52572084b752af9a22483ac73f8d46bc9ba0180871ace3"

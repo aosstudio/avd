@@ -401,7 +401,13 @@ def prepare(archives: Path, source: Path) -> None:
     stage_dialer_notices(source)
     stage_room_processor_notices(source)
     stage_slice(source)
-    for component in ("appsearch", "interpolator", "recyclerview", "viewpager2"):
+    for component in (
+        "appsearch",
+        "graphics-core",
+        "interpolator",
+        "recyclerview",
+        "viewpager2",
+    ):
         shutil.copyfile(
             LOCKS.parent / f"configs/{component}.Android.bp",
             source / f"external/androidx-{component}/Android.bp",

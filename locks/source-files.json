@@ -610,5 +610,11 @@
     "path": "prebuilts/sdk/current/androidx/appfunctions-processor/appfunctions-compiler-1.0.0-alpha08.jar",
     "sha256": "41ec6d8e102b401925678ae2392f5897acadf2a0e9a378fc991c59a3a6a09499",
     "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/0f07e8d60ab0aba46129e427101f96ba459a95c1/current/androidx/m2repository/androidx/appfunctions/appfunctions-compiler/1.0.0-alpha08/appfunctions-compiler-1.0.0-alpha08.jar?format=TEXT"
+  },
+  {
+    "name": "androidx-graphics-core-LICENSE.b64",
+    "path": "external/androidx-graphics-core/LICENSE.txt",
+    "sha256": "1236b05fc28c4ea06da4c5df5886c457d836443891f390c5108c1bda0b53c23d",
+    "url": "https://android.googlesource.com/platform/frameworks/support/+/f151c2908819a969f6a44ba4940c65b661a721c9/LICENSE.txt?format=TEXT"
   }
 ]
