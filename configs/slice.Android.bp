@@ -59,7 +59,7 @@ android_library {
     defaults: ["aosstudio_slice_defaults"],
     manifest: "slice-view/AndroidManifest.xml",
     srcs: ["slice-view/src/main/java/**/*.java"],
-    resource_dirs: ["slice-view/src/main/res", "slice-view/src/main/res-public"],
+    resource_dirs: ["slice-view/src/main/res"],
     static_libs: [
         "androidx.appcompat_appcompat",
         "androidx.collection_collection",
