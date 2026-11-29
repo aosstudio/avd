@@ -99,12 +99,15 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --setenv LINEAGE_BUILD "${product#lineage_}"
     --chdir /mnt/source)
 
+ninja_command=("${sandbox[@]}"
+    --setenv PATH "$jdk/bin:/mnt/source/prebuilts/build-tools/path/linux-x86:/usr/bin:/bin"
+    "$ninja")
 if [[ $mode == stage ]]; then
     shift
     [[ $# -ge 1 && -f $work/stage.ninja && -z ${AVD_BUILD_CACHE:-} ]]
-    exec "${sandbox[@]}" "$ninja" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}" "$@"
+    exec "${ninja_command[@]}" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}" "$@"
 fi
-run=("${sandbox[@]}" "$ninja" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
+run=("${ninja_command[@]}" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
 if [[ $mode == graph && $# -gt 1 ]]; then
     shift
     "${run[@]}" -t commands "$@" | awk '/&& false[[:space:]]*$/ { print substr($0, 1, 350) > "/dev/stderr"; blocked = 1 }
