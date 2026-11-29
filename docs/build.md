@@ -73,7 +73,7 @@ PermissionController uses the Apache-2.0 Car UI 2.6.0 publication from Google's 
 
 | Stage | Work and handoff |
 | --- | --- |
-| Plan | Generate the upstream Soong/Kati graph, check the target closure, dry-run the full Ninja target to catch missing files and export job matrices and reduced Ninja manifests. |
+| Plan | Generate the upstream Soong/Kati graph, dry-run the full Ninja target, and export job matrices and reduced Ninja manifests. Ninja validations are scheduled as explicit targets in the split build so they can use outputs from earlier jobs. |
 | Prepare | Generate headers and sources and build the host tools needed by independent device object compilation. |
 | Platform | Compile eight batches of device object files. The planner groups objects by source project and balances the batches by object count. |
 | Framework | Compile shared dependencies in three waves based on the Ninja dependency graph and estimated action cost. |

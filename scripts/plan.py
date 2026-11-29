@@ -8,6 +8,8 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import subprocess
+from tempfile import TemporaryFile
 from typing import Iterator, TextIO, TypedDict
 
 
@@ -26,6 +28,8 @@ PARTITIONS = {
 NODE = re.compile(r'^"(0x[0-9a-f]+)" \[label="(.*)"(, shape=ellipse)?\]$')
 EDGE = re.compile(r'^"(0x[0-9a-f]+)" -> "(0x[0-9a-f]+)"(?: \[(.*)\])?$')
 NINJA_SEPARATOR = re.compile(r"\$[ $:]|:")
+NINJA_PATH = re.compile(r"(?:\$[ $:]|[^ :|\t\n])+")
+NINJA_VALIDATIONS = re.compile(r"(?<!\$)[ \t]+\|@[ \t]+")
 
 
 @dataclass
@@ -158,7 +162,7 @@ def action_weight(rule: str) -> int:
     return 1
 
 
-def plan(graph: Graph) -> tuple[Plan, dict[str, set[str]]]:
+def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]]:
     @cache
     def leaves(path: str) -> frozenset[str]:
         node = graph.producer.get(path)
@@ -242,11 +246,12 @@ def plan(graph: Graph) -> tuple[Plan, dict[str, set[str]]]:
         raise ValueError("Cycle in the AVD build graph")
 
     image: set[int] = set()
+    validation_nodes = {graph.producer[path] for path in validations}
     for node in order:
         if node not in partition and (
             parents[node] & image
             or parents[node] & partition.keys()
-            or not children[node]
+            or (not children[node] and node not in validation_nodes)
         ):
             image.add(node)
     pre_tail = real - image - partition.keys()
@@ -445,9 +450,12 @@ def build_outputs(line: str) -> list[str]:
             for match in NINJA_SEPARATOR.finditer(line, 6)
             if match[0] == ":"
         )
-        paths = re.findall(r"(?:\$[ $:]|[^ :|\t\n])+", line[6:separator])
-        paths = [re.sub(r"\$([ $:])", r"\1", path) for path in paths]
+        paths = ninja_paths(line[6:separator])
     return [path for path in paths if path != "|"]
+
+
+def ninja_paths(value: str) -> list[str]:
+    return [re.sub(r"\$([ $:])", r"\1", path) for path in NINJA_PATH.findall(value)]
 
 
 def ninja_lines(source: TextIO) -> Iterator[tuple[str, str]]:
@@ -464,6 +472,37 @@ def ninja_lines(source: TextIO) -> Iterator[tuple[str, str]]:
         )
 
 
+def ninja_include(line: str) -> str:
+    member = line.strip().split(maxsplit=1)[1]
+    if not member.startswith(BUILD):
+        raise ValueError(f"Unexpected Ninja include: {member}")
+    return member.removeprefix(BUILD)
+
+
+def read_validations(root: Path, entry: str) -> dict[str, list[str]]:
+    validators: dict[str, list[str]] = {}
+    visited: set[str] = set()
+    pending = [entry]
+    while pending:
+        relative = pending.pop()
+        if relative in visited:
+            continue
+        visited.add(relative)
+        with (root / relative).open() as source:
+            for line, _ in ninja_lines(source):
+                if line.startswith(("subninja ", "include ")):
+                    pending.append(ninja_include(line))
+                elif (
+                    line.startswith("build ")
+                    and "|@" in line
+                    and (marker := NINJA_VALIDATIONS.search(line))
+                ):
+                    targets = ninja_paths(line[marker.end() :])
+                    for output in build_outputs(line):
+                        validators[output] = targets
+    return validators
+
+
 def project_manifests(
     root: Path, entry: str, destination: Path, selected: set[str], rules: set[str]
 ) -> None:
@@ -478,16 +517,17 @@ def project_manifests(
             keep = True
             for line, block in ninja_lines(source):
                 if line.startswith(("subninja ", "include ")):
-                    member = line.strip().split(maxsplit=1)[1]
-                    if not member.startswith(BUILD):
-                        raise ValueError(f"Unexpected Ninja include: {member}")
-                    child = member.removeprefix(BUILD)
+                    child = ninja_include(line)
                     project(child)
                     output.write(f"{line.split()[0]} /mnt/work/manifests/{child}\n")
                 elif line.startswith("build "):
                     keep = any(path in selected for path in build_outputs(line))
                     if keep:
-                        output.write(block)
+                        # The validators are scheduled as explicit shard targets.
+                        marker = (
+                            NINJA_VALIDATIONS.search(line) if "|@" in line else None
+                        )
+                        output.write(line[: marker.start()] + "\n" if marker else block)
                 elif line.startswith("rule "):
                     keep = line.split()[1] in rules
                     if keep:
@@ -543,10 +583,34 @@ def main() -> None:
     parser.add_argument("entry")
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
+    validators = read_validations(args.ninja_root, args.entry)
     with args.graph.open() as stream:
         graph = read_graph(stream)
-        result, selection = plan(graph)
+    validations: set[str] = set()
     args.destination.mkdir(parents=True, exist_ok=True)
+    while (
+        additional := {
+            path for output in graph.producer for path in validators.get(output, [])
+        }
+        - validations
+    ):
+        validations.update(additional)
+        del graph
+        with TemporaryFile(mode="w+t", dir=args.destination) as stream:
+            subprocess.run(
+                [
+                    "bash",
+                    Path(__file__).with_name("build.sh"),
+                    "graph",
+                    *sorted(validations),
+                ],
+                stdout=stream,
+                check=True,
+            )
+            stream.seek(0)
+            graph = read_graph(stream)
+    print(f"Scheduled {len(validations)} Ninja validation targets")
+    result, selection = plan(graph, validations)
     (args.destination / "plan.json").write_text(
         json.dumps(result, separators=(",", ":")) + "\n"
     )

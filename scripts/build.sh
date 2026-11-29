@@ -104,6 +104,13 @@ if [[ $mode == stage ]]; then
     [[ $# -ge 1 && -f $work/stage.ninja && -z ${AVD_BUILD_CACHE:-} ]]
     exec "${sandbox[@]}" "$ninja" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}" "$@"
 fi
+run=("${sandbox[@]}" "$ninja" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
+if [[ $mode == graph && $# -gt 1 ]]; then
+    shift
+    "${run[@]}" -t commands "$@" | awk '/&& false[[:space:]]*$/ { print substr($0, 1, 350) > "/dev/stderr"; blocked = 1 }
+        END { exit blocked }'
+    exec "${run[@]}" -t graph emu_img_zip "$@"
+fi
 if [[ -n ${AVD_HOST_FRAMEWORK:-} ]]; then
     mkdir -p "$work/soong-avd-probe/host/linux-x86/framework"
     cp -p -- "$AVD_HOST_FRAMEWORK"/{jarjar,turbine}.jar "$work/soong-avd-probe/host/linux-x86/framework/"
@@ -118,7 +125,6 @@ if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_ker
         "${sandbox[@]}" /bin/rm -f -- "$installed_kernel"
     fi
 fi
-run=("${sandbox[@]}" "$ninja" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
 "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
      /external\/chromium-webview\/prebuilt\/x86_64\/webview\.apk/ { webview++ }
      /external\/aac\/|libFraunhofer(AAC|XHEAACEnc)|libaac_ffi/ { fdk++ }

@@ -425,6 +425,7 @@ def save_plan(destination: Path) -> None:
             ENTRY,
             PLAN,
         ],
+        env=env,
         check=True,
     )
     plan = load_plan(PLAN)
