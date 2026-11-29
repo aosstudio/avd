@@ -1,6 +1,6 @@
 # Build the LineageOS system image
 
-Build on a Linux x86-64 host with Bubblewrap and disk-backed storage. Use the target `lineage_sdk_phone_x86_64-cp2a-eng` from the pinned LineageOS manifest. The build script executes the upstream `emu_img_zip` target offline. Start with eight compile jobs and reserve 250–300 GiB for sources, intermediate files and verification. KVM is required for the current boot check.
+Build on a Linux x86-64 host with Bubblewrap, ImageMagick and disk-backed storage. Use the target `lineage_sdk_phone_x86_64-cp2a-eng` from the pinned LineageOS manifest. The build script executes the upstream `emu_img_zip` target offline. Start with eight compile jobs and reserve 250–300 GiB for sources, intermediate files and verification. KVM is required for the current boot check.
 
 ## Prepare the inputs
 
@@ -55,7 +55,7 @@ The `plan` job fills the OCI cache from the upstream archive and AOSStudio Relea
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 
-AndroidX entries with a `snapshot` pin identify individual Apache-2.0 Maven artifacts and their POMs at the AOSP revision selected by the LineageOS manifest. Their package-specific grants cover those artifacts under the open-source component clause of the SDK terms. The lock covers the artifact and POM downloads, and input preparation preserves their original embedded notices. [Android SDK terms](https://developer.android.com/studio/terms)
+Entries with a `snapshot` pin identify individual Apache-2.0 AndroidX or Android Support artifacts and their POMs at the AOSP revision selected by the LineageOS manifest. Their package-specific grants cover those artifacts under the open-source component clause of the SDK terms. The lock covers the artifact and POM downloads, and input preparation preserves their original embedded notices. [Android SDK terms](https://developer.android.com/studio/terms)
 
 | Stage | Work and handoff |
 | --- | --- |

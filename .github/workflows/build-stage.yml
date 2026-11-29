@@ -76,7 +76,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            bc bison build-essential bubblewrap file flex gperf libncurses-dev libssl-dev \
+            bc bison build-essential bubblewrap file flex gperf imagemagick libncurses-dev libssl-dev \
             libxml2-utils lz4 perl rsync unzip xxd zip zlib1g-dev zstd
 
       - name: Build and save the stage output

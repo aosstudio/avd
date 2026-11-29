@@ -66,9 +66,14 @@ def androidx_artifacts() -> dict[PurePosixPath, AndroidxArtifact]:
         if snapshot := entry.get("snapshot"):
             if re.fullmatch(r"[0-9a-f]{40}", snapshot) is None:
                 raise ValueError(f"Invalid AndroidX snapshot for {path}")
+            section = (
+                "support"
+                if path.parts[:3] == ("com", "android", "support")
+                else "androidx"
+            )
             origin = (
                 "https://android.googlesource.com/platform/prebuilts/sdk"
-                f"/+/{snapshot}/current/androidx/m2repository"
+                f"/+/{snapshot}/current/{section}/m2repository"
             )
             query = "?format=TEXT"
             suffix = ".b64"
@@ -300,6 +305,20 @@ def stage_foundation_maven(source: Path) -> None:
             (licenses / filename).write_bytes(archive.read(member))
 
 
+def stage_dialer_notices(source: Path) -> None:
+    dialer = source / "packages/apps/Dialer/prebuilts"
+    for name, jar, suffix in (
+        ("mime4j-core", "apache-mime4j-core-0.8.15.jar", ""),
+        ("mime4j-dom", "apache-mime4j-dom-0.8.15.jar", ""),
+        ("commons-io", "commons-io-2.19.0.jar", ".txt"),
+    ):
+        with ZipFile(dialer / jar) as dependency:
+            for notice_kind in ("LICENSE", "NOTICE"):
+                (dialer / f"{name}-{notice_kind}").write_bytes(
+                    dependency.read(f"META-INF/{notice_kind}{suffix}")
+                )
+
+
 def stage_room_processor_notices(source: Path) -> None:
     processor = source / ANDROIDX_MAVEN.parent / "room-processor"
     with (processor / "NOTICE").open("xb") as notices:
@@ -352,17 +371,14 @@ def prepare(archives: Path, source: Path) -> None:
             )
 
     stage_foundation_maven(source)
-    dialer = source / "packages/apps/Dialer/prebuilts"
-    for name, jar in (
-        ("mime4j-core", "apache-mime4j-core-0.8.15.jar"),
-        ("mime4j-dom", "apache-mime4j-dom-0.8.15.jar"),
-        ("commons-io", "commons-io-2.19.0.jar"),
-    ):
-        with ZipFile(dialer / jar) as dependency:
-            for notice_kind in ("LICENSE", "NOTICE"):
-                (dialer / f"{name}-{notice_kind}").write_bytes(
-                    dependency.read(f"META-INF/{notice_kind}")
-                )
+    bootanimation_tools = source / "prebuilts/tools-lineage"
+    bootanimation_tools.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(
+        LOCKS.parent / "configs/mogrify.Android.bp", bootanimation_tools / "Android.bp"
+    )
+    shutil.copyfile(LOCKS.parent / "tools/mogrify.sh", bootanimation_tools / "mogrify")
+    (bootanimation_tools / "mogrify").chmod(0o755)
+    stage_dialer_notices(source)
     stage_room_processor_notices(source)
     stage_slice(source)
     for component in ("appsearch", "interpolator", "recyclerview", "viewpager2"):

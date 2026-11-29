@@ -1,3 +1,31 @@
+java_import {
+    name: "commons-cli-1.2",
+    jars: ["jars/commons-cli-1.2.jar"],
+    host_supported: true,
+    sdk_version: "core_current",
+    licenses: ["Android-Apache-2.0"],
+}
+
+java_import {
+    name: "gson-prebuilt-jar-2.9.1",
+    jars: ["jars/gson-2.9.1.jar"],
+    host_supported: true,
+    sdk_version: "37.0",
+    visibility: ["//tools/metalava:__subpackages__"],
+    licenses: ["Android-Apache-2.0"],
+}
+
+java_import {
+    name: "kotlinx-coroutines-guava",
+    jars: ["jars/kotlinx-coroutines-guava-1.9.0.jar"],
+    host_supported: true,
+    sdk_version: "37.0",
+    min_sdk_version: "23",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: ["kotlin-stdlib", "kotlinx_coroutines", "guava"],
+    licenses: ["Android-Apache-2.0"],
+}
+
 license {
     name: "aosstudio_avd_okio_license",
     license_kinds: ["SPDX-license-identifier-Apache-2.0"],

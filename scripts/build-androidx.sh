@@ -25,12 +25,20 @@ cd -- "$source/prebuilts/sdk/current/androidx"
 "$work/pom2bp" --sdk-version 37.0 --write-cmd=false --prepend "$root/configs/androidx-licenses.Android.bp" \
     --rewrite '^androidx\.constraintlayout:constraintlayout$=androidx-constraintlayout_constraintlayout' \
     --rewrite '^androidx\.test\.espresso:espresso-idling-resource$=androidx.test.espresso.idling-resource' \
+    --rewrite '^(androidx\.test[^:]*):(.+)$=${1}.${2}' \
+    --rewrite '^androidx\.window\.extensions(\.core)?:([^:]+)$=androidx.window.extensions${1}_${2}-nodeps' \
     --rewrite '^(androidx\.[^:]+):(.+)-(android|jvm)$=${1}_${2}' \
     --rewrite '^(androidx\.[^:]+):(.+)$=${1}_${2}' \
-    --rewrite '^com\.android\.support:(support-)?(annotations|exifinterface)$=android-support-${2}' \
+    --rewrite '^com\.android\.support:recyclerview-v7$=android-support-v7-recyclerview' \
+    --rewrite '^com\.android\.support:versionedparcelable$=android-versionedparcelable' \
+    --rewrite '^com\.android\.support:(support-)?(.+)$=android-support-${2}' \
+    --rewrite '^android\.arch\.(lifecycle|core):(.+)$=android-arch-${1}-${2}' \
+    --rewrite '^com\.google\.android\.flexbox:flexbox$=flexbox' \
     --rewrite '^com\.google\.android\.material:material$=com.google.android.material_material' \
+    --rewrite '^com\.google\.dagger:hilt-android$=hilt_android' \
     --rewrite '^com\.google\.guava:listenablefuture$=guava-listenablefuture-prebuilt-jar' \
-    --rewrite '^org.jetbrains.kotlin:kotlin-stdlib$=kotlin-stdlib' \
+    --rewrite '^org\.jetbrains\.kotlin:kotlin-stdlib(-common)?$=kotlin-stdlib' \
+    --rewrite '^org\.jetbrains\.kotlinx:atomicfu-jvm$=kotlinx_atomicfu' \
     --rewrite '^org\.jetbrains\.kotlinx:kotlinx-serialization-core$=kotlinx-serialization-core-jvm' \
     --optional-uses-libs 'androidx.window_window=androidx.window.extensions,androidx.window.sidecar' \
     --host androidx.room:room-compiler \
