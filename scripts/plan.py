@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import cache
 import json
 from pathlib import Path, PurePosixPath
+from posixpath import normpath
 import re
 import shutil
 import subprocess
@@ -195,6 +196,18 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
     for node, files in paths.items():
         tools = (path for path in files if path.startswith(HOST + "bin/"))
         paths[node] = files.union(*(runtime_files(path) for path in tools))
+        if graph.rules[node] == "g.rust.bindgen":
+            # Soong can name the generated AIDL C++ sources as input
+            # dependencies while Bindgen reads their sibling headers.
+            paths[node] = paths[node].union(
+                output
+                for path in files
+                if "-cpp-source/gen/" in path
+                and (producer := graph.producer.get(path)) is not None
+                and graph.rules[producer] == "g.aidl.aidlCppRule"
+                for output in graph.outputs[producer]
+                if output.endswith(".h")
+            )
     # Goldfish copies the data staging directory into the ZIP. The upstream
     # recipe only names userdata.img, whose rule lists the actual data files.
     package = graph.producer[PRODUCT + "sdk-repo-linux-system-images.zip"]
@@ -445,6 +458,13 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         exported[ndk_stage].update(path.removeprefix(BUILD) for path in ndk_headers)
 
     for name, stage in stages.items():
+        release_args = "soong/release-config/args-"
+        # The configured arguments name a separate map list read by the tool.
+        configured[name].update(
+            "soong/release-config/maps_list-" + path.removeprefix(release_args)
+            for path in tuple(configured[name])
+            if path.startswith(release_args) and path.endswith(".txt")
+        )
         stage["parents"] = {
             parent: sorted(items) for parent, items in sorted(external[name].items())
         }
@@ -470,7 +490,12 @@ def build_outputs(line: str) -> list[str]:
             if match[0] == ":"
         )
         paths = ninja_paths(line[6:separator])
-    return [path for path in paths if path != "|"]
+    return [canonical_ninja_path(path) for path in paths if path != "|"]
+
+
+def canonical_ninja_path(path: str) -> str:
+    normalized = normpath(path)
+    return normalized.removeprefix("/") if normalized.startswith("//") else normalized
 
 
 def ninja_paths(value: str) -> list[str]:
@@ -516,7 +541,10 @@ def read_validations(root: Path, entry: str) -> dict[str, list[str]]:
                     and "|@" in line
                     and (marker := NINJA_VALIDATIONS.search(line))
                 ):
-                    targets = ninja_paths(line[marker.end() :])
+                    targets = [
+                        canonical_ninja_path(path)
+                        for path in ninja_paths(line[marker.end() :])
+                    ]
                     for output in build_outputs(line):
                         validators[output] = targets
     return validators
@@ -527,6 +555,8 @@ def project_manifests(
 ) -> None:
     # First retain only build blocks in the final image closure. Rules and
     # variables are kept in their original subninja scopes.
+    unresolved = selected.copy()
+
     def project(relative: str) -> None:
         target = destination / relative
         if target.exists():
@@ -540,8 +570,10 @@ def project_manifests(
                     project(child)
                     output.write(f"{line.split()[0]} /mnt/work/manifests/{child}\n")
                 elif line.startswith("build "):
-                    keep = any(path in selected for path in build_outputs(line))
+                    matches = selected.intersection(build_outputs(line))
+                    keep = bool(matches)
                     if keep:
+                        unresolved.difference_update(matches)
                         # The validators are scheduled as explicit shard targets.
                         marker = (
                             NINJA_VALIDATIONS.search(line) if "|@" in line else None
@@ -559,6 +591,11 @@ def project_manifests(
                     output.write(block)
 
     project(entry)
+    if unresolved:
+        missing = ", ".join(sorted(unresolved)[:5])
+        raise ValueError(
+            f"{len(unresolved)} selected Ninja outputs have no rule: {missing}"
+        )
 
 
 def select_stage(
