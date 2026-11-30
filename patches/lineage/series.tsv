@@ -29,6 +29,7 @@ external/chromium-webview	guest-webview-m156-import.patch
 frameworks/base	systemui-source-graphics-core-jni.patch
 frameworks/base	settingslib-ipc-annotation-dependency.patch
 packages/modules/Uwb	guest-ranging-annotation-dependency.patch
+.	guest-r8-sdkextensions-stubs.patch
 .	guest-java-compile-sdk-29.patch
 .	guest-uwb-source-sdk.patch
 .	guest-colorpicker-source-sdk.patch

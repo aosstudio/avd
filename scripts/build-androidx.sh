@@ -40,7 +40,6 @@ cd -- "$source/prebuilts/sdk/current/androidx"
     --rewrite '^org\.jetbrains\.kotlin:kotlin-stdlib(-common)?$=kotlin-stdlib' \
     --rewrite '^org\.jetbrains\.kotlinx:atomicfu-jvm$=kotlinx_atomicfu' \
     --rewrite '^org\.jetbrains\.kotlinx:kotlinx-serialization-core$=kotlinx-serialization-core-jvm' \
-    --extra-libs 'androidx.core_core=framework-sdkextensions.stubs.module_lib' \
     --optional-uses-libs 'androidx.window_window=androidx.window.extensions,androidx.window.sidecar' \
     --host androidx.room:room-compiler \
     --host androidx.room:room-compiler-processing \
