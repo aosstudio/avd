@@ -40,12 +40,12 @@ jobs:
         run: python scripts/stage.py lookup "$STAGE"
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-        if: steps.cache.outputs.hit == 'false' || contains(fromJSON('["plan","cache-check","verify"]'), inputs.stage)
+        if: steps.cache.outputs.needs_inputs == 'true' || inputs.cache_only || inputs.stage == 'verify'
         with:
           version: '1.4.0'
 
       - name: Authenticate to the private input registry
-        if: steps.cache.outputs.hit == 'false' || contains(fromJSON('["plan","cache-check","verify"]'), inputs.stage)
+        if: steps.cache.outputs.needs_inputs == 'true' || inputs.cache_only || inputs.stage == 'verify'
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: |
@@ -55,7 +55,7 @@ jobs:
           printf 'AVD_GHCR_CONFIG=%s\n' "$config" >> "$GITHUB_ENV"
 
       - name: Cache locked upstream inputs
-        if: inputs.stage == 'plan'
+        if: inputs.stage == 'plan' && (inputs.cache_only || steps.cache.outputs.needs_inputs == 'true')
         run: |
           mkdir -p out/split
           python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
@@ -72,19 +72,27 @@ jobs:
         run: python scripts/stage.py inputs cache-check
 
       - name: Install build prerequisites
-        if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
+        if: steps.cache.outputs.needs_inputs == 'true' && !inputs.cache_only
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             bc bison build-essential bubblewrap file flex gperf imagemagick libncurses-dev libssl-dev \
             libxml2-utils lz4 perl rsync unzip xxd zip zlib1g-dev zstd
 
+      - name: Download this run's build plan
+        if: inputs.stage != 'plan' && steps.cache.outputs.hit == 'false' && !inputs.cache_only
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: avd-plan
+          path: out/split
+
       - name: Build and save the stage output
         if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
         env:
+          AVD_GRAPH_MISS: ${{ steps.cache.outputs.graph_miss }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$STAGE" == plan ]]; then
+          if [[ "$STAGE" == plan && "$AVD_GRAPH_MISS" == true ]]; then
             # Soong graph generation exceeds the hosted runner's default swap.
             swap_file=$(mktemp "$PWD/out/.plan-swap.XXXXXXXX")
             fallocate -l 8G "$swap_file"
@@ -93,6 +101,16 @@ jobs:
           fi
           python scripts/measure.py --stage "$STAGE" --disk out --min-free-gib 8 \
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
+
+      - name: Upload this run's build plan
+        if: inputs.stage == 'plan' && !inputs.cache_only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: avd-plan
+          path: out/split/plan.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
 
       - name: Report stage disk measurements
         if: always() && (steps.cache.outputs.hit == 'false' || inputs.stage == 'plan')

@@ -75,7 +75,7 @@ PermissionController uses the Apache-2.0 Car UI 2.6.0 publication from Google's 
 
 | Stage | Work and handoff |
 | --- | --- |
-| Plan | Generate the upstream Soong/Kati graph, dry-run the full Ninja target, and export job matrices and reduced Ninja manifests. Ninja validations are scheduled as explicit targets in the split build so they can use outputs from earlier jobs. |
+| Plan | Restore or generate the upstream Soong/Kati graph, then export fresh job matrices and reduced Ninja manifests. Ninja validations are scheduled as explicit targets in the split build so they can use outputs from earlier jobs. |
 | Prepare | Generate headers and sources and build the host tools needed by independent device object compilation. |
 | Platform | Compile eight batches of device object files. The planner groups objects by source project and balances the batches by object count. |
 | Framework | Compile shared dependencies in three waves based on the Ninja dependency graph and estimated action cost. |
@@ -90,5 +90,7 @@ Jobs restore the files that their Ninja rules need. This includes installed host
 ### Reuse outputs between commits
 
 Use the branch's draft Release to download and reuse completed jobs. Each job has a fixed asset name. If the archive reaches 2 GiB, the upload uses segments plus a fixed-name manifest uploaded last. Each downloaded segment is checked against GitHub's asset digest. To rebuild a job, delete its asset or the corresponding multipart manifest and delete the downstream assets affected by the change. Apply the same procedure when changing an input. The cleanup workflow removes the matching draft after the branch is deleted.
+
+The Plan job restores `plan-graph.tar.zst` and `plan-support.tar.zst` independently. The graph archive holds the Soong and Kati manifests, Ninja dependencies and validations, and configured files. The support archive holds the host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. Remove the graph archive when changing graph inputs such as the source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build those files. Changes to sharding alone can reuse both archives. Each Build run generates a fresh `plan.tar.zst` and passes it to that run's jobs as an Actions artifact.
 
 Before publishing an AVD, satisfy the FFmpeg corresponding-source and relink obligations for WebView, qualify release signing, and repeat the runtime checks on the final ZIP. [Android release signing](https://source.android.com/docs/core/ota/sign_builds)

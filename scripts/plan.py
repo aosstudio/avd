@@ -1,6 +1,5 @@
 """Project the upstream Ninja graph onto the AVD build jobs."""
 
-import argparse
 from collections import defaultdict, deque
 from dataclasses import dataclass
 from functools import cache
@@ -9,8 +8,6 @@ from pathlib import Path, PurePosixPath
 from posixpath import normpath
 import re
 import shutil
-import subprocess
-from tempfile import TemporaryFile
 from typing import Iterator, TextIO, TypedDict
 
 
@@ -19,6 +16,7 @@ PRODUCT = BUILD + "target/product/emu64x/"
 HOST = BUILD + "host/linux-x86/"
 NDK_HEADERS_STAMP = "soong/ndk_headers.timestamp"
 NDK_INCLUDE = "soong/ndk/sysroot/usr/include/"
+RELEASE_ARGS = "soong/release-config/args-"
 PARTITIONS = {
     "system": (
         "system.img",
@@ -54,6 +52,25 @@ class Stage(TypedDict):
 class Plan(TypedDict):
     stages: dict[str, Stage]
     matrices: dict[str, list[str]]
+
+
+def release_maps(paths: set[str]) -> set[str]:
+    # The configured arguments name a separate map list read by the tool.
+    return {
+        "soong/release-config/maps_list-" + path.removeprefix(RELEASE_ARGS)
+        for path in paths
+        if path.startswith(RELEASE_ARGS) and path.endswith(".txt")
+    }
+
+
+def graph_configured(graph: Graph) -> set[str]:
+    paths = {
+        path.removeprefix(BUILD)
+        for inputs in graph.inputs.values()
+        for path in inputs
+        if path.startswith(BUILD) and path not in graph.producer
+    }
+    return paths | release_maps(paths)
 
 
 def read_graph(stream: TextIO) -> Graph:
@@ -509,13 +526,7 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         exported[ndk_stage].update(path.removeprefix(BUILD) for path in ndk_headers)
 
     for name, stage in stages.items():
-        release_args = "soong/release-config/args-"
-        # The configured arguments name a separate map list read by the tool.
-        configured[name].update(
-            "soong/release-config/maps_list-" + path.removeprefix(release_args)
-            for path in tuple(configured[name])
-            if path.startswith(release_args) and path.endswith(".txt")
-        )
+        configured[name].update(release_maps(configured[name]))
         stage["parents"] = {
             parent: sorted(items) for parent, items in sorted(external[name].items())
         }
@@ -574,7 +585,7 @@ def ninja_include(line: str) -> str:
     return member.removeprefix(BUILD)
 
 
-def read_validations(root: Path, entry: str) -> dict[str, list[str]]:
+def scan_manifests(root: Path, entry: str) -> tuple[dict[str, list[str]], set[str]]:
     validators: dict[str, list[str]] = {}
     visited: set[str] = set()
     pending = [entry]
@@ -598,7 +609,7 @@ def read_validations(root: Path, entry: str) -> dict[str, list[str]]:
                     ]
                     for output in build_outputs(line):
                         validators[output] = targets
-    return validators
+    return validators, visited
 
 
 def project_manifests(
@@ -683,45 +694,16 @@ def safe_output(path: str) -> Path:
     return Path(parsed)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("graph", type=Path)
-    parser.add_argument("ninja_root", type=Path)
-    parser.add_argument("entry")
-    parser.add_argument("destination", type=Path)
-    args = parser.parse_args()
-    validators = read_validations(args.ninja_root, args.entry)
-    with args.graph.open() as stream:
-        graph = read_graph(stream)
-    validations: set[str] = set()
-    args.destination.mkdir(parents=True, exist_ok=True)
-    while (
-        additional := {
-            path for output in graph.producer for path in validators.get(output, [])
-        }
-        - validations
-    ):
-        validations.update(additional)
-        del graph
-        with TemporaryFile(mode="w+t", dir=args.destination) as stream:
-            subprocess.run(
-                [
-                    "bash",
-                    Path(__file__).with_name("build.sh"),
-                    "graph",
-                    *sorted(validations),
-                ],
-                stdout=stream,
-                check=True,
-            )
-            stream.seek(0)
-            graph = read_graph(stream)
+def write_plan(
+    graph: Graph, validations: set[str], ninja_root: Path, entry: str, destination: Path
+) -> Plan:
     print(f"Scheduled {len(validations)} Ninja validation targets")
+    destination.mkdir()
     result, selection = plan(graph, validations)
-    (args.destination / "plan.json").write_text(
+    (destination / "plan.json").write_text(
         json.dumps(result, separators=(",", ":")) + "\n"
     )
-    (args.destination / "selection.json").write_text(
+    (destination / "selection.json").write_text(
         json.dumps(
             {stage: sorted(paths) for stage, paths in selection.items()},
             separators=(",", ":"),
@@ -729,9 +711,9 @@ def main() -> None:
         + "\n"
     )
     project_manifests(
-        args.ninja_root,
-        args.entry,
-        args.destination / "manifests",
+        ninja_root,
+        entry,
+        destination / "manifests",
         set().union(*selection.values()),
         set(graph.rules.values()),
     )
@@ -739,7 +721,4 @@ def main() -> None:
         print(
             f"{name:30} {stage['actions']:7} actions {len(stage['exports']):7} outputs to transfer"
         )
-
-
-if __name__ == "__main__":
-    main()
+    return result

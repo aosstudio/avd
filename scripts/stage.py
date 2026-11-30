@@ -6,7 +6,6 @@ import os
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
-import sys
 from typing import cast
 from zipfile import ZipFile
 
@@ -17,9 +16,13 @@ from plan import (
     NDK_INCLUDE,
     PRODUCT,
     Plan,
+    graph_configured,
     ninja_path,
+    read_graph,
+    scan_manifests,
     select_stage,
     safe_output,
+    write_plan,
 )
 from release_cache import ReleaseCache
 from source_inputs import (
@@ -38,6 +41,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
 STATE = OUT / "split"
 PLAN = STATE / "plan"
+GRAPH = STATE / "plan-graph"
+SUPPORT = STATE / "plan-support"
 WORK = STATE / "work"
 IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
@@ -48,6 +53,8 @@ MINIDEBUG = [
     "art-host/create_minidebuginfo",
     "art-host/libc++.so",
 ]
+SUPPORT_ARCHIVES = ["minidebug.tar.zst", "sdk-history.tar.zst", "host-openssl.tar.zst"]
+HOST_FRAMEWORK = ["host-framework/jarjar.jar", "host-framework/turbine.jar"]
 SDK_HISTORY_FILES = [
     "Android.bp",
     "NOTICE.txt",
@@ -308,7 +315,9 @@ def stage_r8(source: Path) -> None:
     shutil.copyfile(ROOT / "configs/r8.Android.bp", r8 / "Android.bp")
 
 
-def build_environment(stage: str) -> dict[str, str]:
+def build_environment(
+    stage: str, *, graph_miss: bool = False, support_hit: bool = False
+) -> dict[str, str]:
     source = STATE / "source"
     host_tools = STATE / "host-tools"
     host_path = STATE / "host-path"
@@ -342,49 +351,43 @@ def build_environment(stage: str) -> dict[str, str]:
     shutil.copyfile(ROOT / "configs/host-openssl.Android.bp", openssl / "Android.bp")
     build_host_tools(source, host_tools, host_path)
     if stage == "plan":
-        inputs = plan_inputs(seed=False)
-        subprocess.run(
-            ["bash", "scripts/build-androidx.sh", source, STATE / "androidx-tools"],
-            env=env,
-            check=True,
-        )
-        subprocess.run(
-            [
-                "bash",
-                "scripts/build-host-openssl.sh",
-                inputs / "openssl-3.5.9.tar.gz",
-                source,
-                openssl / "openssl-3.5.9",
-            ],
-            env=env,
-            check=True,
-        )
-        framework = STATE / "host-framework"
-        print("Build the plan's host Java tools", flush=True)
-        subprocess.run(
-            [
-                "bash",
-                "scripts/build-host-framework.sh",
-                source / "external/jarjar",
-                framework,
-            ],
-            env=env,
-            check=True,
-        )
-        env["AVD_HOST_FRAMEWORK"] = str(framework)
-        print("Generate the SDK history for the plan", flush=True)
-        subprocess.run(
-            [
-                "bash",
-                "scripts/build-sdk-history.sh",
-                inputs,
-                env["AVD_SDK_HISTORY"],
-                source,
-            ],
-            env=env,
-            check=True,
-        )
+        env["AVD_HOST_FRAMEWORK"] = str(SUPPORT / "host-framework")
+        if graph_miss:
+            subprocess.run(
+                ["bash", "scripts/build-androidx.sh", source, STATE / "androidx-tools"],
+                env=env,
+                check=True,
+            )
+        if support_hit:
+            restore_support(SUPPORT)
+        else:
+            SUPPORT.mkdir()
+            build_plan_support(env, source, openssl)
     return env
+
+
+def build_plan_support(env: dict[str, str], source: Path, openssl: Path) -> None:
+    inputs = plan_inputs(seed=False)
+    commands = (
+        (
+            "Prepare the host OpenSSL files",
+            "scripts/build-host-openssl.sh",
+            [inputs / "openssl-3.5.9.tar.gz", source, openssl / "openssl-3.5.9"],
+        ),
+        (
+            "Build the plan's host Java tools",
+            "scripts/build-host-framework.sh",
+            [source / "external/jarjar", SUPPORT / "host-framework"],
+        ),
+        (
+            "Generate the SDK history for the plan",
+            "scripts/build-sdk-history.sh",
+            [inputs, STATE / "sdk-history", source],
+        ),
+    )
+    for description, script, arguments in commands:
+        print(description, flush=True)
+        subprocess.run(["bash", script, *arguments], env=env, check=True)
 
 
 def tar_paths(
@@ -418,59 +421,134 @@ def load_plan(directory: Path) -> Plan:
     return cast(Plan, json.loads((directory / "plan.json").read_text()))
 
 
-def save_plan(destination: Path) -> None:
-    env = build_environment("plan")
+def generate_graph(env: dict[str, str]) -> list[str]:
     print("Generate the Soong and Kati build graph", flush=True)
-    with (STATE / "graph.dot").open("xb") as dot:
-        subprocess.run(
-            ["bash", "scripts/build.sh", "graph"], env=env, stdout=dot, check=True
-        )
-    subprocess.run(
-        [
-            sys.executable,
-            "scripts/plan.py",
-            STATE / "graph.dot",
-            WORK / "soong-avd-probe",
-            ENTRY,
-            PLAN,
-        ],
-        env=env,
-        check=True,
-    )
-    plan = load_plan(PLAN)
-    configure = sorted(
-        {path for stage in plan["stages"].values() for path in stage["configured"]}
-    )
-    if configure:
-        tar_paths(WORK / "soong-avd-probe", PLAN / "configured.tar.zst", configure)
-    tar_paths(WORK / "tools", PLAN / "minidebug.tar.zst", MINIDEBUG)
-    tar_paths(STATE / "sdk-history", PLAN / "sdk-history.tar.zst", SDK_HISTORY_FILES)
+    GRAPH.mkdir()
+    dot_path = GRAPH / "graph.dot"
+    graph_command = ["bash", "scripts/build.sh", "graph"]
+    with dot_path.open("xb") as dot:
+        subprocess.run(graph_command, env=env, stdout=dot, check=True)
+    ninja_root = WORK / "soong-avd-probe"
+    validators, manifests = scan_manifests(ninja_root, ENTRY)
+    validations: set[str] = set()
+    while True:
+        with dot_path.open() as dot:
+            graph = read_graph(dot)
+        additional = {
+            path for output in graph.producer for path in validators.get(output, [])
+        } - validations
+        if not additional:
+            break
+        validations.update(additional)
+        del graph
+        with dot_path.open("wb") as dot:
+            subprocess.run(
+                [*graph_command, *sorted(validations)], env=env, stdout=dot, check=True
+            )
+    configured = graph_configured(graph)
+    with (WORK / "minidebug.dot").open() as dot:
+        configured.update(graph_configured(read_graph(dot)))
+    tar_paths(ninja_root, GRAPH / "configured.tar.zst", sorted(configured))
+    (GRAPH / "validations.txt").write_text("\n".join(sorted(validations)))
+    for member in sorted(manifests):
+        copied = GRAPH / "manifests" / safe_output(member)
+        copied.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ninja_root / member, copied)
+    return [
+        "graph.dot",
+        "configured.tar.zst",
+        "validations.txt",
+        *(f"manifests/{member}" for member in sorted(manifests)),
+    ]
+
+
+def pack_support(env: dict[str, str], *, graph_hit: bool) -> None:
+    if graph_hit:
+        ninja_root = WORK / "soong-avd-probe"
+        shutil.copytree(GRAPH / "manifests", ninja_root)
+        extract_archive(GRAPH / "configured.tar.zst", ninja_root)
+    subprocess.run(["bash", "scripts/build.sh", "minidebug"], env=env, check=True)
+    tar_paths(WORK / "tools", SUPPORT / "minidebug.tar.zst", MINIDEBUG)
+    tar_paths(STATE / "sdk-history", SUPPORT / "sdk-history.tar.zst", SDK_HISTORY_FILES)
     subprocess.run(
         [
             "tar",
             "--create",
             "--zstd",
             "--file",
-            PLAN / "host-openssl.tar.zst",
+            SUPPORT / "host-openssl.tar.zst",
             "--directory",
             STATE / "source" / HOST_OPENSSL,
             "openssl-3.5.9",
         ],
         check=True,
     )
+
+
+def extract_archive(archive: Path, destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["tar", "--extract", "--zstd", "-f", archive, "-C", destination], check=True
+    )
+
+
+def save_plan(destination: Path, cache: ReleaseCache, release: int) -> None:
+    assets = cache.assets(release)
+    hits: set[Path] = set()
+    for directory in (GRAPH, SUPPORT):
+        name = cache_output(directory.name)
+        if receipt := cache.lookup(release, name, assets=assets):
+            print(f"Reuse {name}", flush=True)
+            archive = STATE / name
+            cache.fetch(receipt, archive)
+            extract_archive(archive, directory)
+            archive.unlink()
+            hits.add(directory)
+    if hits != {GRAPH, SUPPORT}:
+        env = build_environment(
+            "plan", graph_miss=GRAPH not in hits, support_hit=SUPPORT in hits
+        )
+        if GRAPH not in hits:
+            graph_members = generate_graph(env)
+            archive = STATE / cache_output(GRAPH.name)
+            tar_paths(GRAPH, archive, graph_members)
+            cache.store(release, archive.name, archive)
+            archive.unlink()
+        if SUPPORT not in hits:
+            pack_support(env, graph_hit=GRAPH in hits)
+            archive = STATE / cache_output(SUPPORT.name)
+            tar_paths(SUPPORT, archive, [*SUPPORT_ARCHIVES, *HOST_FRAMEWORK])
+            cache.store(release, archive.name, archive)
+            archive.unlink()
+
+    with (GRAPH / "graph.dot").open() as dot:
+        graph = read_graph(dot)
+    validations = set((GRAPH / "validations.txt").read_text().splitlines())
+    plan = write_plan(graph, validations, GRAPH / "manifests", ENTRY, PLAN)
+    configured = GRAPH / "configured.tar.zst"
+    members = subprocess.check_output(
+        ["tar", "-tf", configured, "-I", "zstd"], text=True
+    )
+    missing = {
+        path for stage in plan["stages"].values() for path in stage["configured"]
+    } - set(members.splitlines())
+    if missing:
+        raise ValueError(
+            f"Build graph snapshot is missing configured files: {sorted(missing)}"
+        )
+    shutil.copyfile(configured, PLAN / configured.name)
+    for name in SUPPORT_ARCHIVES:
+        shutil.copyfile(SUPPORT / name, PLAN / name)
     files = [
         "plan.json",
         "selection.json",
-        "minidebug.tar.zst",
-        "sdk-history.tar.zst",
-        "host-openssl.tar.zst",
+        configured.name,
+        *SUPPORT_ARCHIVES,
         *(
             str(file.relative_to(PLAN))
             for file in sorted((PLAN / "manifests").rglob("*.ninja"))
         ),
     ]
-    if configure:
-        files.append("configured.tar.zst")
     tar_paths(PLAN, destination, files)
 
 
@@ -533,16 +611,9 @@ def cache_output(stage: str) -> str:
     return IMAGE if stage == "image" else f"{stage}.tar.zst"
 
 
-def get_plan(cache: ReleaseCache, release: int) -> Plan:
-    receipt = cache.lookup(release, cache_output("plan"))
-    if receipt is None:
-        raise ValueError("The branch has no saved AVD plan")
+def get_plan() -> Plan:
     archive = STATE / "plan.tar.zst"
-    cache.fetch(receipt, archive)
-    PLAN.mkdir()
-    subprocess.run(
-        ["tar", "--extract", "--zstd", "-f", archive, "-C", PLAN], check=True
-    )
+    extract_archive(archive, PLAN)
     archive.unlink()
     return load_plan(PLAN)
 
@@ -564,10 +635,7 @@ def stage_inputs(plan: Plan, stage: str) -> dict[str, list[str]]:
     return inputs
 
 
-def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) -> None:
-    plan = get_plan(cache, release)
-    info = plan["stages"][stage]
-    env = build_environment("build")
+def restore_support(directory: Path) -> None:
     subprocess.run(
         [
             "tar",
@@ -576,20 +644,29 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
             "--no-same-owner",
             "--no-same-permissions",
             "--file",
-            PLAN / "host-openssl.tar.zst",
+            directory / "host-openssl.tar.zst",
             "--directory",
             STATE / "source" / HOST_OPENSSL,
             "openssl-3.5.9",
         ],
         check=True,
     )
-    tar_paths(STATE / "host-tools", PLAN / "minidebug.tar.zst", MINIDEBUG, extract=True)
+    tar_paths(
+        STATE / "host-tools", directory / "minidebug.tar.zst", MINIDEBUG, extract=True
+    )
     tar_paths(
         STATE / "sdk-history",
-        PLAN / "sdk-history.tar.zst",
+        directory / "sdk-history.tar.zst",
         SDK_HISTORY_FILES,
         extract=True,
     )
+
+
+def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) -> None:
+    plan = get_plan()
+    info = plan["stages"][stage]
+    env = build_environment("build")
+    restore_support(PLAN)
     stage_workspace(PLAN, stage, WORK)
     tree = WORK / "soong-avd-probe"
     assets = cache.assets(release)
@@ -668,37 +745,43 @@ def main() -> None:
     cache = ReleaseCache(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"])
     if args.command == "lookup":
         release = cache.find()
-        hit = (
-            release is not None
-            and cache.lookup(release, cache_output(args.stage)) is not None
-        )
+        assets = cache.assets(release) if release is not None else {}
+        if args.stage == "plan":
+            hit = False
+            graph_miss = cache_output(GRAPH.name) not in assets
+            support_miss = cache_output(SUPPORT.name) not in assets
+            output("graph_miss", str(graph_miss).lower())
+            needs_inputs = graph_miss or support_miss
+        else:
+            hit = release is not None and (
+                cache.lookup(release, cache_output(args.stage), assets=assets)
+                is not None
+            )
+            needs_inputs = not hit
         output("hit", "true" if hit else "false")
+        output("needs_inputs", str(needs_inputs).lower())
         print(f"{'Reuse' if hit else 'Build'} {cache_output(args.stage)}")
         return
     if args.command == "build":
         destination = STATE / cache_output(args.stage)
         if args.stage == "plan":
-            save_plan(destination)
-            release = cache.ensure()
-        else:
-            release = cache.find()
-            if release is None:
-                raise ValueError("The branch draft Release disappeared")
-            build_job(cache, release, args.stage, destination)
+            save_plan(destination, cache, cache.ensure())
+            return
+        release = cache.find()
+        if release is None:
+            raise ValueError("The branch draft Release disappeared")
+        build_job(cache, release, args.stage, destination)
         cache.store(release, destination.name, destination)
+        return
+    if args.command == "matrices":
+        output(
+            "matrices", json.dumps(load_plan(PLAN)["matrices"], separators=(",", ":"))
+        )
         return
     release = cache.find()
     if release is None:
         raise ValueError("The branch draft Release disappeared")
-    if args.command == "matrices":
-        plan = (
-            load_plan(PLAN)
-            if (PLAN / "plan.json").exists()
-            else get_plan(cache, release)
-        )
-        output("matrices", json.dumps(plan["matrices"], separators=(",", ":")))
-    else:
-        verify(cache, release)
+    verify(cache, release)
 
 
 if __name__ == "__main__":

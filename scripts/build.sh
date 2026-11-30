@@ -2,8 +2,8 @@
 set -euo pipefail
 umask 077
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-mode=${1:?Expected preflight, build, graph, or stage}
-[[ $mode == preflight || $mode == build || $mode == graph || $mode == stage ]]
+mode=${1:?Expected preflight, build, graph, minidebug, or stage}
+[[ $mode == preflight || $mode == build || $mode == graph || $mode == minidebug || $mode == stage ]]
 root=$PWD
 out=${AVD_BUILD_OUTPUT:-$root/out}
 work=${AVD_WORK_DIR:-$out/work}
@@ -135,7 +135,7 @@ if [[ -n ${AVD_HOST_FRAMEWORK:-} ]]; then
     mkdir -p "$work/soong-avd-probe/host/linux-x86/framework"
     cp -p -- "$AVD_HOST_FRAMEWORK"/{jarjar,turbine}.jar "$work/soong-avd-probe/host/linux-x86/framework/"
 fi
-if [[ ${#mounts[@]} == 0 || -n ${AVD_BUILD_CACHE_OVERLAY:-} ]] || ! "${sandbox[@]}" /usr/bin/test -s "$build/combined-$product.ninja"; then
+if [[ $mode != minidebug ]] && { [[ ${#mounts[@]} == 0 || -n ${AVD_BUILD_CACHE_OVERLAY:-} ]] || ! "${sandbox[@]}" /usr/bin/test -s "$build/combined-$product.ninja"; }; then
     "${sandbox[@]}" /bin/bash build/soong/soong_ui.bash --make-mode --skip-ninja -j"${BUILD_JOBS:-8}" emu_img_zip >&2
 fi
 if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_kernel"; then
@@ -145,18 +145,27 @@ if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_ker
         "${sandbox[@]}" /bin/rm -f -- "$installed_kernel"
     fi
 fi
-"${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
+if [[ $mode != minidebug ]]; then
+    "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
      /external\/chromium-webview\/prebuilt\/x86_64\/webview\.apk/ { webview++ }
      /external\/aac\/|libFraunhofer(AAC|XHEAACEnc)|libaac_ffi/ { fdk++ }
      END { printf "AVD graph: %d commands, %d blocked, %d WebView, %d FDK AAC references\n", NR, blocked, webview, fdk
            exit !NR || blocked || !webview || fdk }' | tee "$out/graph.log" >&2
+fi
+intermediate="$build/soong/.intermediates"
+minidebug="$intermediate/art/tools/create_minidebuginfo/create_minidebuginfo/linux_glibc_x86_64/create_minidebuginfo"
+libcxx="$intermediate/prebuilts/clang/host/linux-x86/libc++/linux_glibc_x86_64_shared/libc++.so"
+if [[ $mode == graph ]]; then
+    # A dry run needs to resolve the tool path. The support step builds it.
+    [[ -e $work/tools/create_minidebuginfo ]] || touch -- "$work/tools/create_minidebuginfo"
+    "${run[@]}" -n emu_img_zip >/dev/null
+    "${run[@]}" -t graph "$minidebug" "$libcxx" > "$work/minidebug.dot"
+    exec "${run[@]}" -t graph emu_img_zip
+fi
 if [[ ! -x $work/tools/create_minidebuginfo ]]; then
     # Ninja lists the MiniDebugInfo tool even for strip rules that never invoke it.
     # The empty dependency can be read, but cannot serve as an executable.
     touch -- "$work/tools/create_minidebuginfo"
-    intermediate="$build/soong/.intermediates"
-    minidebug="$intermediate/art/tools/create_minidebuginfo/create_minidebuginfo/linux_glibc_x86_64/create_minidebuginfo"
-    libcxx="$intermediate/prebuilts/clang/host/linux-x86/libc++/linux_glibc_x86_64_shared/libc++.so"
     "${run[@]}" -j"${BUILD_JOBS:-8}" "$minidebug" "$libcxx" >&2
     mkdir -p "$work/tools/art-host"
     "${sandbox[@]}" /bin/cp -- "$minidebug" "$libcxx" /mnt/work/tools/art-host/
@@ -169,10 +178,7 @@ exec "$tool_dir/create_minidebuginfo" "$@"
 MINIDEBUG
     chmod 0755 -- "$work/tools/create_minidebuginfo"
 fi
-if [[ $mode == graph ]]; then
-    "${run[@]}" -n emu_img_zip >/dev/null
-    exec "${run[@]}" -t graph emu_img_zip
-fi
+[[ $mode != minidebug ]] || exit 0
 if [[ $mode == preflight ]]; then
     "${run[@]}" -n emu_img_zip >"$out/preflight.log"
     tail -n 1 "$out/preflight.log"
