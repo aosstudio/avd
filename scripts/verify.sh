@@ -85,7 +85,9 @@ if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
     display_args=()
 fi
 start_emulator() {
-    "$ANDROID_HOME/emulator/emulator" -avd "$name" -port "$emu_port" "${display_args[@]}" -no-audio -no-snapshot -gpu swiftshader -accel on >"$work/$1" 2>&1 &
+    "$ANDROID_HOME/emulator/emulator" -avd "$name" -port "$emu_port" "${display_args[@]}" \
+        -no-audio -no-snapshot -no-metrics -crash-report-mode disabled -gpu swiftshader -accel on \
+        >"$work/$1" 2>&1 &
     emulator_pid=$!
 }
 start_emulator emulator.log
@@ -94,14 +96,14 @@ boot() {
     local previous=${1:-} deadline=$((SECONDS + 360)) boot_id
     while ((SECONDS < deadline)); do
         kill -0 "$emulator_pid" 2>/dev/null || { tail -30 "$work/emulator.log" >&2; return 1; }
-        boot_id=$("${device[@]}" shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r' || true)
-        if [[ -n $boot_id && $boot_id != "$previous" ]] && [[ $("${device[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then
+        boot_id=$(timeout 5s "${device[@]}" shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r' || true)
+        if [[ -n $boot_id && $boot_id != "$previous" ]] && [[ $(timeout 5s "${device[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then
             printf '%s\n' "$boot_id"
             return
         fi
         sleep 2
     done
-    "${device[@]}" logcat -d >"$work/boot-timeout-logcat.log" 2>&1 || true
+    timeout 10s "${device[@]}" logcat -d >"$work/boot-timeout-logcat.log" 2>&1 || true
     printf 'Timed out waiting for LineageOS. See %s/emulator.log\n' "$work" >&2
     return 1
 }

@@ -46,6 +46,8 @@ SUPPORT = STATE / "plan-support"
 WORK = STATE / "work"
 IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
+ROOT_SETUP = PRODUCT.removeprefix(BUILD) + "root/init.environ.rc"
+ROOT_SETUP_STAGES = {"install", "partition-system"}
 ENTRY = "combined-lineage_sdk_phone_x86_64.ninja"
 HOST_OPENSSL = Path("prebuilts/build-tools/aosstudio-host-openssl")
 MINIDEBUG = [
@@ -554,7 +556,11 @@ def save_plan(destination: Path, cache: ReleaseCache, release: int) -> None:
 
 def stage_workspace(plan: Path, stage: str, work: Path) -> None:
     selection: dict[str, list[str]] = json.loads((plan / "selection.json").read_text())
-    select_stage(plan / "manifests", work, set(selection[stage]), ENTRY)
+    selected = set(selection[stage])
+    if stage in ROOT_SETUP_STAGES:
+        # The Kati install recipe also creates the guest root directories and links.
+        selected.add(BUILD + ROOT_SETUP)
+    select_stage(plan / "manifests", work, selected, ENTRY)
     configured = load_plan(plan)["stages"][stage]["configured"]
     tar_paths(
         work / "soong-avd-probe", plan / "configured.tar.zst", configured, extract=True
@@ -577,6 +583,7 @@ def register_guest_links(work: Path, paths: list[str]) -> None:
     product = PRODUCT.removeprefix(BUILD)
     guest_roots = {
         "apex",
+        "data",
         "odm",
         "product",
         "system",
@@ -621,6 +628,8 @@ def get_plan() -> Plan:
 def stage_inputs(plan: Plan, stage: str) -> dict[str, list[str]]:
     inputs = dict(plan["stages"][stage]["parents"])
     for parent, paths in inputs.items():
+        if stage in ROOT_SETUP_STAGES and ROOT_SETUP in paths:
+            inputs[parent] = [path for path in paths if path != ROOT_SETUP]
         if NDK_HEADERS_STAMP in paths:
             headers = {
                 path
@@ -631,7 +640,7 @@ def stage_inputs(plan: Plan, stage: str) -> dict[str, list[str]]:
                 raise ValueError(
                     f"{parent} exports the NDK header stamp without headers"
                 )
-            inputs[parent] = sorted(headers.union(paths))
+            inputs[parent] = sorted(headers.union(inputs[parent]))
     return inputs
 
 

@@ -742,7 +742,8 @@ def select_stage(
         projected.write("\nbuild aosstudio_stage: phony")
         for item in sorted(selected):
             projected.write(" $\n  " + ninja_path(item))
-        projected.write("\n")
+        # Kati marks aliases as phony outputs in Android's Ninja.
+        projected.write("\n  phony_output = true\n")
 
 
 def ninja_path(path: str) -> str:

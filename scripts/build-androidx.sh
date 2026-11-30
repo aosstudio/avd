@@ -20,6 +20,7 @@ BUILDDIR=$work SRCDIR=$source BLUEPRINTDIR=$source/build/blueprint \
 
 cd -- "$source/prebuilts/sdk/current/androidx"
 # A released API keeps the annotation imports out of the framework-stub dependency cycle.
+# Keep the Java-only WindowManager shared libraries' annotations on the compile classpath.
 # The replacement arguments use Go regexp capture references.
 # shellcheck disable=SC2016
 "$work/pom2bp" --sdk-version 37.0 --write-cmd=false --prepend "$root/configs/androidx-licenses.Android.bp" \
@@ -47,7 +48,11 @@ cd -- "$source/prebuilts/sdk/current/androidx"
     --host-and-device androidx.room:room-common-jvm \
     --host-and-device androidx.room:room-external-antlr \
     --host-and-device androidx.room:room-migration-jvm m2repository |
-    sed -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
+    sed -E -e '/^    name: "androidx\.window\.extensions(\.core_core|_extensions)-nodeps",$/,/^}/ {
+        s/^    static_libs: \[$/    libs: [/
+        /^        "kotlin-stdlib",$/d
+    }' \
+        -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
         -e '/^    name: "androidx.datastore_datastore-preferences-proto",$/a\    static_libs: ["androidx.datastore_datastore-preferences-external-protobuf"],' \
         -e '/^    name: "androidx.room_room-external-antlr",$/a\    licenses: ["aosstudio_androidx_antlr_license"],' \
         >"$work/Android.bp"
