@@ -78,7 +78,7 @@ PermissionController uses the Apache-2.0 Car UI 2.6.0 publication from Google's 
 | Plan | Restore or generate the upstream Soong/Kati graph, then export fresh job matrices and reduced Ninja manifests. Ninja validations are scheduled as explicit targets in the split build so they can use outputs from earlier jobs. |
 | Prepare | Generate headers and sources and build the host tools needed by independent device object compilation. |
 | Platform | Compile eight batches of device object files. The planner groups objects by source project and balances the batches by object count. |
-| Framework | Compile shared dependencies in three waves based on the Ninja dependency graph and estimated action cost. |
+| Framework | Compile shared dependencies in graph order. The last wave builds apps, connectivity, other Mainline modules and platform code in parallel after exporting the prerequisites shared by those jobs. |
 | Components | Build SystemUI, Launcher and Settings in separate jobs. |
 | Install | Complete installation and associated metadata once the component outputs are available. |
 | Partitions | Build the system and system_ext images, the product image, and the vendor, system_dlkm and ramdisk images in three jobs. |

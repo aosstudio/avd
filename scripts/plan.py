@@ -182,6 +182,26 @@ def action_weight(rule: str) -> int:
     return 1
 
 
+def framework_lane(path: str) -> str:
+    if "/packages/modules/" in path:
+        module = path.split("/packages/modules/", 1)[1].split("/", 1)[0]
+        if module in {
+            "Bluetooth",
+            "Connectivity",
+            "IPsec",
+            "NetworkStack",
+            "Nfc",
+            "Telephony",
+            "Uwb",
+            "Wifi",
+        }:
+            return "connectivity"
+        return "mainline"
+    if "/packages/apps/" in path or "/packages/providers/" in path:
+        return "apps"
+    return "platform"
+
+
 def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]]:
     @cache
     def leaves(path: str) -> frozenset[str]:
@@ -446,6 +466,47 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         else:
             shards[node] = "framework-core-system-shared"
 
+    # Put only the producers used by multiple lanes in the earlier wave.
+    # Work back from the terminal consumers to keep each lane closed over
+    # its inputs, apart from the shared outputs and earlier waves.
+    framework_lanes: dict[int, set[str]] = {}
+    framework = {
+        node for node, shard in shards.items() if shard == "framework-framework"
+    }
+    outputs = {node: min(graph.outputs[node]) for node in framework}
+    intermediate = {
+        node: framework_lane(path)
+        for node, path in outputs.items()
+        if "/.intermediates/" in path
+    }
+    for node in reversed(order):
+        if node not in framework:
+            continue
+        lanes = {
+            lane for child in children[node] for lane in framework_lanes.get(child, ())
+        }
+        if not lanes:
+            # Install and packaging targets have no source path of their own.
+            if node in intermediate:
+                lanes = {intermediate[node]}
+            else:
+                input_lanes = {
+                    intermediate[parent]
+                    for parent in parents[node]
+                    if parent in intermediate
+                }
+                lanes = (
+                    input_lanes
+                    if len(input_lanes) == 1
+                    else {framework_lane(outputs[node])}
+                )
+        framework_lanes[node] = lanes
+        if len(lanes) == 1:
+            waves[node] = "framework-products"
+            shards[node] = f"framework-{next(iter(lanes))}"
+        else:
+            shards[node] = "framework-shared"
+
     stages: dict[str, Stage] = {}
     matrices: dict[str, list[str]] = defaultdict(list)
     manifests: dict[str, set[str]] = defaultdict(set)
@@ -462,6 +523,7 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
                 "framework-core",
                 "framework-core-system",
                 "framework",
+                "framework-products",
                 "components",
                 "install",
                 "partitions",

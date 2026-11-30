@@ -116,8 +116,21 @@ jobs:
     with:
       stage: ${{ matrix.stage }}
 
-  components:
+  framework-products:
     needs: [plan, framework]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-products'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  components:
+    needs: [plan, framework-products]
     permissions:
       contents: write
       packages: read

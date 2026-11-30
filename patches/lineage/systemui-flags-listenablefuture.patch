@@ -1,0 +1,13 @@
+SystemUIFlagsLib references ListenableFuture directly. The Concurrent Futures
+POM declares it, but the generated java_import omits POM dependencies.
+Use the existing interface JAR on the flags library's compile classpath.
+https://issuetracker.google.com/issues/131431257
+
+--- a/packages/SystemUI/shared/Android.bp
++++ b/packages/SystemUI/shared/Android.bp
+@@ -104,4 +104,5 @@
+     libs: [
+         "androidx.concurrent_concurrent-futures",
++        "guava-listenablefuture-prebuilt-jar",
+     ],
+     static_libs: [

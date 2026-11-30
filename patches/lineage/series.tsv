@@ -27,6 +27,7 @@ external/chromium-webview	guest-webview-m156-import.patch
 .	guest-goldfish-lineage-soong-board-config.patch
 .	guest-use-pocketfft.patch
 frameworks/base	systemui-source-graphics-core-jni.patch
+frameworks/base	systemui-flags-listenablefuture.patch
 frameworks/base	settingslib-ipc-annotation-dependency.patch
 packages/modules/Uwb	guest-ranging-annotation-dependency.patch
 .	guest-r8-sdkextensions-stubs.patch
