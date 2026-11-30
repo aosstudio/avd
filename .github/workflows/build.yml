@@ -90,8 +90,21 @@ jobs:
     with:
       stage: ${{ matrix.stage }}
 
-  framework:
+  framework-core-system:
     needs: [plan, framework-core]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core-system'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      stage: ${{ matrix.stage }}
+
+  framework:
+    needs: [plan, framework-core-system]
     permissions:
       contents: write
       packages: read

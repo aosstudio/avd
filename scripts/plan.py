@@ -404,6 +404,31 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
             for node in component:
                 shards[node] = f"{wave}-{theme}"
 
+    # Put prerequisites used by both system lanes in the existing core wave.
+    # Following consumers in reverse topological order keeps each lane closed
+    # over its inputs, apart from the outputs supplied by earlier waves.
+    system_lanes: dict[int, set[str]] = {}
+    for node in reversed(order):
+        if shards[node] != "framework-core-system-files":
+            continue
+        rule = graph.rules[node]
+        path = min(graph.outputs[node])
+        jvm_or_resources = not rule.startswith(("g.cc.", "g.rust.", "g.go.")) and (
+            rule.startswith("g.java.")
+            or any(kind in rule.lower() for kind in ("metalava", "aapt", "resource"))
+            or "/android_common" in path
+            or path.endswith((".apk", ".jar"))
+        )
+        lanes = {"java" if jvm_or_resources else "native"}
+        for child in children[node]:
+            lanes.update(system_lanes.get(child, ()))
+        system_lanes[node] = lanes
+        if len(lanes) == 1:
+            waves[node] = "framework-core-system"
+            shards[node] = f"framework-core-system-{next(iter(lanes))}"
+        else:
+            shards[node] = "framework-core-system-shared"
+
     stages: dict[str, Stage] = {}
     matrices: dict[str, list[str]] = defaultdict(list)
     manifests: dict[str, set[str]] = defaultdict(set)
@@ -416,7 +441,10 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
             (
                 "prepare",
                 "platform",
-                *layers,
+                "framework-base",
+                "framework-core",
+                "framework-core-system",
+                "framework",
                 "components",
                 "install",
                 "partitions",
