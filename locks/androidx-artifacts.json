@@ -699,13 +699,13 @@
     "pom_sha256": "8e5d72e2bceef6ef807bc38834dbc7aa53177fd20da349f53dce5a4f2a028bbf",
     "sha256": "f97e3cf6aaf4e3fb97ef219d37a9c0a0720183c1f6db87b37642521e26fb6d30"
   },
-  "androidx/tracing/tracing-android/2.0.0-alpha04/tracing-android-2.0.0-alpha04.aar": {
-    "pom_sha256": "38859c2abc70ca79e4a5ae3e3214b3d311c54b80f8262086b36c843bb4b51a4b",
-    "sha256": "f51dd2bf0614fbef162a5bcd20e9f2cf0038c499012cbfa2da5dc962ca826386"
+  "androidx/tracing/tracing-android/2.0.0-alpha06/tracing-android-2.0.0-alpha06.aar": {
+    "pom_sha256": "948b3603d93270f96ffcf26b38d7caf06577213eed1c66c5a0ae17694e601824",
+    "sha256": "55986b77f8cef9658ebfe45e31a05df3239490246b29b6ea5f893fd91fd6552b"
   },
-  "androidx/tracing/tracing-ktx/2.0.0-alpha04/tracing-ktx-2.0.0-alpha04.aar": {
-    "pom_sha256": "37fccea43e74ecd740dd91f49ef6fac7340caf34843cc3c79cd4aefcc549e738",
-    "sha256": "700f4f560a138f411e4d827bc03a33041d442f45daa9c7de1fc17b21bc5f8a78"
+  "androidx/tracing/tracing-ktx/2.0.0-alpha06/tracing-ktx-2.0.0-alpha06.aar": {
+    "pom_sha256": "0f67a3515d52c04e8111ea3394ad5229d053b20ffd1e8ca25535767d910cf299",
+    "sha256": "ac05fbb2e35a835c83f2169d7852beb281231b761c586920d32d61c3ff5a0a0a"
   },
   "androidx/transition/transition-ktx/1.7.0-rc01/transition-ktx-1.7.0-rc01.aar": {
     "pom_sha256": "9f01a6c7d151e992408c8444799ccfe7284db1bcadb4a9fb61eb825ee0fef2e2",

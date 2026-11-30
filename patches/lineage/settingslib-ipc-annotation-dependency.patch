@@ -1,0 +1,9 @@
+SettingsLibIpc imports AndroidX annotations directly. Its Collection dependency
+is reconstructed as a java_import, which does not carry the POM dependencies.
+
+--- a/packages/SettingsLib/Ipc/Android.bp
++++ b/packages/SettingsLib/Ipc/Android.bp
+@@ -10,2 +10,3 @@
+     srcs: ["src/**/*.kt"],
++    libs: ["androidx.annotation_annotation"],
+     static_libs: [

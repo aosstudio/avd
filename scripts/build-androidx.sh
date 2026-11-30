@@ -40,6 +40,7 @@ cd -- "$source/prebuilts/sdk/current/androidx"
     --rewrite '^org\.jetbrains\.kotlin:kotlin-stdlib(-common)?$=kotlin-stdlib' \
     --rewrite '^org\.jetbrains\.kotlinx:atomicfu-jvm$=kotlinx_atomicfu' \
     --rewrite '^org\.jetbrains\.kotlinx:kotlinx-serialization-core$=kotlinx-serialization-core-jvm' \
+    --extra-libs 'androidx.core_core=framework-sdkextensions.stubs.module_lib' \
     --optional-uses-libs 'androidx.window_window=androidx.window.extensions,androidx.window.sidecar' \
     --host androidx.room:room-compiler \
     --host androidx.room:room-compiler-processing \
@@ -48,6 +49,7 @@ cd -- "$source/prebuilts/sdk/current/androidx"
     --host-and-device androidx.room:room-external-antlr \
     --host-and-device androidx.room:room-migration-jvm m2repository |
     sed -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
+        -e '/^    name: "androidx.datastore_datastore-preferences-proto",$/a\    static_libs: ["androidx.datastore_datastore-preferences-external-protobuf"],' \
         -e '/^    name: "androidx.room_room-external-antlr",$/a\    licenses: ["aosstudio_androidx_antlr_license"],' \
         >"$work/Android.bp"
 install -m 0644 -- "$work/Android.bp" Android.bp
