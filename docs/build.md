@@ -93,4 +93,8 @@ Use the branch's draft Release to download and reuse completed jobs. Each job ha
 
 The Plan job restores `plan-graph.tar.zst` and `plan-support.tar.zst` independently. The graph archive holds the Soong and Kati manifests, Ninja dependencies and validations, and configured files. The support archive holds the host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. Remove the graph archive when changing graph inputs such as the source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build those files. Changes to sharding alone can reuse both archives. Each Build run generates a fresh `plan.tar.zst` and passes it to that run's jobs as an Actions artifact.
 
-Before publishing an AVD, satisfy the FFmpeg corresponding-source and relink obligations for WebView, qualify release signing, and repeat the runtime checks on the final ZIP. [Android release signing](https://source.android.com/docs/core/ota/sign_builds)
+### Publish a nightly build
+
+Before enabling public Nightlies, satisfy the FFmpeg corresponding-source and relink obligations for WebView and qualify release signing. Set the repository Actions variable `AVD_NIGHTLY_RELEASE_ENABLED` to `true` once those prerequisites are complete. [Android release signing](https://source.android.com/docs/core/ota/sign_builds)
+
+Run **Build LineageOS AVD** on `main` with `cache_only` disabled. After the boot and runtime checks pass, the workflow publishes the verified ZIP to the `latest` tag as the `Nightly build` prerelease.

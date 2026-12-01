@@ -722,6 +722,7 @@ def verify(cache: ReleaseCache, release: int) -> None:
     )
     subprocess.run(["bash", "scripts/build-samples.sh", samples], env=env, check=True)
     subprocess.run(["bash", "scripts/verify.sh"], env=env, check=True)
+    output("image", str(archive))
 
 
 def main() -> None:

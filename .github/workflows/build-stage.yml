@@ -144,6 +144,7 @@ jobs:
           sg kvm -c 'test -r /dev/kvm && test -w /dev/kvm'
 
       - name: Install and boot the stored AVD
+        id: verify
         if: inputs.stage == 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -157,4 +158,33 @@ jobs:
         run: |
           if [[ -f out/split/verify-disk.jsonl ]]; then
             jq -c 'select(.event != "sample")' out/split/verify-disk.jsonl
+          fi
+
+      - name: Publish nightly release
+        if: inputs.stage == 'verify' && github.ref == 'refs/heads/main' && vars.AVD_NIGHTLY_RELEASE_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AVD_IMAGE: ${{ steps.verify.outputs.image }}
+        run: |
+          test -s "$AVD_IMAGE"
+
+          tag=latest
+          ref=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" \
+            --jq '.[] | select(.ref == "refs/tags/latest") | .ref')
+          if [[ -n "$ref" ]]; then
+            gh api --silent --method PATCH "repos/$GH_REPO/git/refs/tags/$tag" \
+              -f "sha=$GITHUB_SHA" -F force=true
+          else
+            gh api --silent --method POST "repos/$GH_REPO/git/refs" \
+              -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          fi
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$AVD_IMAGE" --clobber
+            gh release edit "$tag" --draft=false --prerelease --latest=false \
+              --title 'Nightly build' --notes ''
+          else
+            gh release create "$tag" "$AVD_IMAGE" --verify-tag --prerelease --latest=false \
+              --title 'Nightly build' --notes ''
           fi
