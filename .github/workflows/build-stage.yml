@@ -133,8 +133,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            acl bubblewrap libasound2t64 libgl1 libnss3 libpulse0 libx11-xcb1 libxcb-cursor0 \
-            libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zip zstd
+            acl bubblewrap libasound2t64 libegl1 libgl1 libnss3 libpulse0 libx11-xcb1 \
+            libxcb-cursor0 libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zip zstd
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
