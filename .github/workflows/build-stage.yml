@@ -133,11 +133,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            acl bubblewrap libasound2t64 libegl1 libgl1 libnss3 libpulse0 libx11-xcb1 \
+            bubblewrap libasound2t64 libegl1 libgl1 libnss3 libpulse0 libx11-xcb1 \
             libxcb-cursor0 libxkbcommon-x11-0 xauth xdotool x11-utils xvfb unzip zip zstd
           test -c /dev/kvm
-          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          test -r /dev/kvm && test -w /dev/kvm
+          sudo usermod -aG kvm "$(id -un)"
+          printf '%s\n' 'KERNEL=="kvm", GROUP:="kvm", MODE:="0660"' |
+            sudo tee /etc/udev/rules.d/99-aosstudio-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm --settle
+          sg kvm -c 'test -r /dev/kvm && test -w /dev/kvm'
 
       - name: Install and boot the stored AVD
         if: inputs.stage == 'verify'
@@ -145,8 +149,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out/split
-          python scripts/measure.py --stage verify --disk out --min-free-gib 8 \
-            --report out/split/verify-disk.jsonl -- python scripts/stage.py verify verify
+          sg kvm -c 'exec python scripts/measure.py --stage verify --disk out --min-free-gib 8 \
+            --report out/split/verify-disk.jsonl -- python scripts/stage.py verify verify'
 
       - name: Report verification disk measurements
         if: always() && inputs.stage == 'verify'
