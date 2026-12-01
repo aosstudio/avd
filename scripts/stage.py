@@ -12,8 +12,6 @@ from zipfile import ZipFile
 from input_cache import Download, InputCache
 from plan import (
     BUILD,
-    NDK_HEADERS_STAMP,
-    NDK_INCLUDE,
     PRODUCT,
     Plan,
     graph_configured,
@@ -46,8 +44,6 @@ SUPPORT = STATE / "plan-support"
 WORK = STATE / "work"
 IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
-ROOT_SETUP = PRODUCT.removeprefix(BUILD) + "root/init.environ.rc"
-ROOT_SETUP_STAGES = {"install", "partition-system"}
 ENTRY = "combined-lineage_sdk_phone_x86_64.ninja"
 HOST_OPENSSL = Path("prebuilts/build-tools/aosstudio-host-openssl")
 MINIDEBUG = [
@@ -333,7 +329,6 @@ def build_environment(
         "AVD_HOST_PATH": str(host_path),
     }
     for variable in (
-        "AVD_BUILD_CACHE",
         "AVD_WEBVIEW_ARCHIVE",
         "AVD_RELEASE_CACHE",
         "GH_TOKEN",
@@ -556,11 +551,7 @@ def save_plan(destination: Path, cache: ReleaseCache, release: int) -> None:
 
 def stage_workspace(plan: Path, stage: str, work: Path) -> None:
     selection: dict[str, list[str]] = json.loads((plan / "selection.json").read_text())
-    selected = set(selection[stage])
-    if stage in ROOT_SETUP_STAGES:
-        # The Kati install recipe also creates the guest root directories and links.
-        selected.add(BUILD + ROOT_SETUP)
-    select_stage(plan / "manifests", work, selected, ENTRY)
+    select_stage(plan / "manifests", work, set(selection[stage]), ENTRY)
     configured = load_plan(plan)["stages"][stage]["configured"]
     tar_paths(
         work / "soong-avd-probe", plan / "configured.tar.zst", configured, extract=True
@@ -625,25 +616,6 @@ def get_plan() -> Plan:
     return load_plan(PLAN)
 
 
-def stage_inputs(plan: Plan, stage: str) -> dict[str, list[str]]:
-    inputs = dict(plan["stages"][stage]["parents"])
-    for parent, paths in inputs.items():
-        if stage in ROOT_SETUP_STAGES and ROOT_SETUP in paths:
-            inputs[parent] = [path for path in paths if path != ROOT_SETUP]
-        if NDK_HEADERS_STAMP in paths:
-            headers = {
-                path
-                for path in plan["stages"][parent]["exports"]
-                if path.startswith(NDK_INCLUDE)
-            }
-            if not headers:
-                raise ValueError(
-                    f"{parent} exports the NDK header stamp without headers"
-                )
-            inputs[parent] = sorted(headers.union(inputs[parent]))
-    return inputs
-
-
 def restore_support(directory: Path) -> None:
     subprocess.run(
         [
@@ -680,7 +652,7 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
     tree = WORK / "soong-avd-probe"
     assets = cache.assets(release)
     archive = STATE / "upstream.tar.zst"
-    inputs = stage_inputs(plan, stage)
+    inputs = info["parents"]
     for parent, paths in inputs.items():
         receipt = cache.lookup(release, cache_output(parent), assets=assets)
         if receipt is None:

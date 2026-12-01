@@ -1,0 +1,25 @@
+Use the Goldfish provisioner for the AVD's first boot.
+
+LineageSetupWizard has a higher HOME priority than SdkSetup and intercepts
+the initial home launch. Keep the noninteractive emulator setup, which
+joins AndroidWifi and then lets the normal launcher take over. Enable the
+on-screen keyboard while the hardware keyboard is connected.
+
+--- a/provision/EmulatorProvisonLib/src/com/android/sdksetup/ProvisionActivity.java
++++ b/provision/EmulatorProvisonLib/src/com/android/sdksetup/ProvisionActivity.java
+@@ -111,6 +111,8 @@
+         provisionKeyboard(
+                 keyboardName,
+                 SystemProperties.get("vendor.qemu.keyboard_layout", "keyboard_layout_english_us"));
++        Settings.Secure.putInt(getContentResolver(),
++                Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD, 1);
+         provisionDisplay();
+         provisionTelephony();
+         provisionLocation();
+--- a/provision/SdkSetup/Android.bp
++++ b/provision/SdkSetup/Android.bp
+@@ -17,3 +17,3 @@
+     required: ["privapp_whitelist_com.android.sdksetup"],
+-    overrides: ["Provision"],
++    overrides: ["Provision", "LineageSetupWizard"],
+ }

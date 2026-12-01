@@ -26,7 +26,7 @@ kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/x86_64/6.12
 kernel_mount=/mnt/source/prebuilts/qemu-kernel/x86_64/6.12
 installed_kernel=$build/target/product/emu64x/kernel-ranchu
 
-mkdir -p "$work"/{tmp,home,go-cache,tools,overlay,overlay-work,soong-avd-probe} "$out/local"
+mkdir -p "$work"/{tmp,home,go-cache,tools,soong-avd-probe} "$out/local"
 for path in "$work" "$source"; do
     case $(findmnt -n -o FSTYPE -T "$path") in
         tmpfs|ramfs) printf 'Use disk-backed storage for %s.\n' "$path" >&2; exit 1 ;;
@@ -64,15 +64,6 @@ if not output.exists() or output.read_text(encoding="utf-8") != document:
     output.write_text(document, encoding="utf-8")
 PY
 
-mounts=()
-if [[ -n ${AVD_BUILD_CACHE:-} ]]; then
-    base=$(realpath -e -- "$AVD_BUILD_CACHE")
-    mounts=(--overlay-src "$base")
-    if [[ -n ${AVD_BUILD_CACHE_OVERLAY:-} ]]; then
-        mounts+=(--overlay-src "$(realpath -e -- "$AVD_BUILD_CACHE_OVERLAY")")
-    fi
-    mounts+=(--overlay "$work/overlay" "$work/overlay-work" "$build")
-fi
 history_files=$(PYTHONPATH="$root/scripts" "${PYTHON:-python3}" - "$history" "$work" <<'PY'
 from pathlib import Path
 import sys
@@ -91,7 +82,7 @@ done <<< "$history_files"
 
 sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --ro-bind "$runtime" / --proc /proc --dev /dev --tmpfs /mnt
-    --ro-bind "$source" /mnt/source --bind "$work" /mnt/work "${mounts[@]}"
+    --ro-bind "$source" /mnt/source --bind "$work" /mnt/work
     --bind "$out/local" /mnt/artifacts --bind "$work/tmp" /tmp
     --ro-bind "$work/tools" /mnt/source/prebuilts/build-tools/linux-x86/bin
     --ro-bind "$host_path" /mnt/source/prebuilts/build-tools/path/linux-x86
@@ -121,7 +112,7 @@ ninja_command=("${sandbox[@]}"
     "$ninja")
 if [[ $mode == stage ]]; then
     shift
-    [[ $# -ge 1 && -f $work/stage.ninja && -z ${AVD_BUILD_CACHE:-} ]]
+    [[ $# -ge 1 && -f $work/stage.ninja ]]
     exec "${ninja_command[@]}" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}" "$@"
 fi
 run=("${ninja_command[@]}" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
@@ -135,15 +126,12 @@ if [[ -n ${AVD_HOST_FRAMEWORK:-} ]]; then
     mkdir -p "$work/soong-avd-probe/host/linux-x86/framework"
     cp -p -- "$AVD_HOST_FRAMEWORK"/{jarjar,turbine}.jar "$work/soong-avd-probe/host/linux-x86/framework/"
 fi
-if [[ $mode != minidebug ]] && { [[ ${#mounts[@]} == 0 || -n ${AVD_BUILD_CACHE_OVERLAY:-} ]] || ! "${sandbox[@]}" /usr/bin/test -s "$build/combined-$product.ninja"; }; then
+if [[ $mode != minidebug ]]; then
     "${sandbox[@]}" /bin/bash build/soong/soong_ui.bash --make-mode --skip-ninja -j"${BUILD_JOBS:-8}" emu_img_zip >&2
 fi
-if ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_kernel"; then
-    # Check bytes before Ninja scans the reused graph. A cached output may have a newer mtime.
-    find "$kernel" -type f -exec touch -- {} +
-    if [[ $mode == build ]]; then
-        "${sandbox[@]}" /bin/rm -f -- "$installed_kernel"
-    fi
+if [[ $mode == build ]] &&
+    ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_kernel"; then
+    "${sandbox[@]}" /bin/rm -f -- "$installed_kernel"
 fi
 if [[ $mode != minidebug ]]; then
     "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }

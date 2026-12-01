@@ -16,6 +16,8 @@ PRODUCT = BUILD + "target/product/emu64x/"
 HOST = BUILD + "host/linux-x86/"
 NDK_HEADERS_STAMP = "soong/ndk_headers.timestamp"
 NDK_INCLUDE = "soong/ndk/sysroot/usr/include/"
+ROOT_SETUP = PRODUCT + "root/init.environ.rc"
+ROOT_SETUP_STAGES = {"install", "partition-system"}
 RELEASE_ARGS = "soong/release-config/args-"
 PARTITIONS = {
     "system": (
@@ -531,16 +533,25 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
             )
         )
     }
+    root_setup = graph.producer[ROOT_SETUP]
     for node in order:
         shard, wave = shards[node], waves[node]
+        inputs = paths[node]
         if shard not in stages:
             stages[shard] = Stage(
                 wave=wave, actions=0, parents={}, exports=[], configured=[]
             )
             matrices[wave].append(shard)
+            if shard in ROOT_SETUP_STAGES and shard != shards[root_setup]:
+                # Kati also creates the guest root directories and symlinks.
+                manifests[shard].update(graph.outputs[root_setup])
+                inputs = inputs.union(paths[root_setup])
+                stages[shard]["actions"] += 1
         stages[shard]["actions"] += 1
         manifests[shard].update(graph.outputs[node])
-        for path in paths[node]:
+        for path in inputs:
+            if path == ROOT_SETUP and shard in ROOT_SETUP_STAGES:
+                continue
             producer = graph.producer.get(path)
             if producer is None:
                 if path.startswith(BUILD):
@@ -585,7 +596,12 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
     ):
         raise ValueError("NDK sysroot headers must be built with their stamp")
     if NDK_HEADERS_STAMP in exported[ndk_stage]:
-        exported[ndk_stage].update(path.removeprefix(BUILD) for path in ndk_headers)
+        headers = {path.removeprefix(BUILD) for path in ndk_headers}
+        exported[ndk_stage].update(headers)
+        for stage_parents in external.values():
+            ndk_inputs = stage_parents.get(ndk_stage)
+            if ndk_inputs and NDK_HEADERS_STAMP in ndk_inputs:
+                ndk_inputs.update(headers)
 
     for name, stage in stages.items():
         configured[name].update(release_maps(configured[name]))

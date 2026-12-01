@@ -38,6 +38,7 @@ image=$ANDROID_HOME/system-images/android-37/lineage/x86_64
 cmp -- "$image/kernel-ranchu" "$kernel"
 name=aosstudio_avd_check
 printf 'no\n' | "${offline[@]}" "$manager/avdmanager" create avd --name "$name" --package "$package" --device medium_phone >"$work/create.log" 2>&1 || { cat "$work/create.log" >&2; exit 1; }
+# Exercise the guest with a hardware keyboard attached. The CLI profile lacks one.
 config=$ANDROID_AVD_HOME/$name.avd/config.ini
 sed -i '/^hw\.keyboard\(\.lid\)\?=/d' "$config"
 printf 'hw.keyboard=yes\nhw.keyboard.lid=no\n' >>"$config"
@@ -119,30 +120,36 @@ grep -Eq '^[^ ]+ /data ext4 rw,' "$work/mounts.log"
 "${device[@]}" shell cat /proc/modules >"$work/kernel-modules.log"
 "${device[@]}" shell pm list packages -a | tr -d '\r' >"$work/packages.log"
 if grep -Ex 'package:(com.android.vending|com.google.android.gms|org.microg.gms|com.google.android.gsf)' "$work/packages.log"; then exit 1; fi
-bash scripts/provision.sh "$ANDROID_HOME/platform-tools/adb" "$serial" "$name" >"$work/provision.log"
-stop_emulator
-mv -- "$work/emulator.log" "$work/emulator-first.log"
-start_emulator emulator.log
-boot "$first_boot" >"$work/boot-id"
-for _ in {1..60}; do
-    "${device[@]}" shell dumpsys activity activities >"$work/launcher.log"
-    if grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/launcher.log"; then break; fi
-    sleep 2
-done
-grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/launcher.log"
-"${device[@]}" exec-out screencap -p >"$work/launcher.png"
-[[ $("${device[@]}" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r') == 1 ]]
-"${device[@]}" shell dumpsys input >"$work/input.log"
-grep -Fq qwerty2 "$work/input.log"
-for _ in {1..45}; do
-    "${device[@]}" shell cmd wifi status >"$work/wifi.log"
-    if grep -Fq '&VALIDATED&' "$work/wifi.log"; then break; fi
-    sleep 2
-done
-grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/wifi.log"
-grep -Fq '&VALIDATED&' "$work/wifi.log"
-"${device[@]}" shell ip -4 route show table all >"$work/routes.log"
-grep -Eq '^default via .* dev wlan0([[:space:]]|$)' "$work/routes.log"
+
+check_boot_defaults() {
+    local boot_name=$1
+    for _ in {1..60}; do
+        "${device[@]}" shell dumpsys activity activities >"$work/$boot_name-launcher.log"
+        if grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/$boot_name-launcher.log"; then break; fi
+        sleep 2
+    done
+    grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/$boot_name-launcher.log" || {
+        printf '%s did not reach Launcher3 without interaction.\n' "$boot_name" >&2
+        return 1
+    }
+    [[ $("${device[@]}" shell settings get global device_provisioned | tr -d '\r') == 1 ]]
+    [[ $("${device[@]}" shell settings get secure user_setup_complete | tr -d '\r') == 1 ]]
+    [[ $("${device[@]}" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r') == 1 ]]
+    "${device[@]}" shell dumpsys input >"$work/$boot_name-input.log"
+    grep -Fq qwerty2 "$work/$boot_name-input.log"
+    for _ in {1..45}; do
+        "${device[@]}" shell cmd wifi status >"$work/$boot_name-wifi.log"
+        if grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"; then break; fi
+        sleep 2
+    done
+    grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/$boot_name-wifi.log"
+    grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"
+    "${device[@]}" shell ip -4 route show table all >"$work/$boot_name-routes.log"
+    grep -Eq '^default via .* dev wlan0([[:space:]]|$)' "$work/$boot_name-routes.log"
+    "${device[@]}" exec-out screencap -p >"$work/$boot_name-launcher.png"
+}
+
+check_boot_defaults first-boot
 
 if [[ -n ${AVD_AAC_PROBE:-} ]]; then
     "${device[@]}" shell ls -1 /apex/com.android.media.swcodec/lib64 >"$work/media-codecs.log"
@@ -228,4 +235,9 @@ for sample in java kotlin; do
     check_text "Hello from $label" "$work/$sample-window.xml"
 done
 "${device[@]}" logcat -d >"$work/logcat.log"
-printf 'Verified SDK installation, LineageOS cold boot, Wi-Fi, the WebView payload and rendering, and Java/Kotlin sample launches.\n'
+stop_emulator
+mv -- "$work/emulator.log" "$work/emulator-first.log"
+start_emulator emulator.log
+boot "$first_boot" >"$work/boot-id"
+check_boot_defaults second-boot
+printf 'Verified SDK installation, first boot directly into Launcher3, cold restart, Wi-Fi, the WebView payload and rendering, and Java/Kotlin sample launches.\n'

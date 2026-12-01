@@ -14,6 +14,7 @@ packages/apps/ExactCalculator	guest-exactcalculator-crcalc-source.patch
 .	guest-make-system-sdk-conditional-syntax.patch
 .	guest-make-image-conditional-syntax.patch
 .	guest-goldfish-lineage-source-properties.patch
+device/generic/goldfish	guest-goldfish-first-boot.patch
 .	guest-lineage-build-date-override.patch
 build/make	guest-vendor-build-prop-stamps.patch
 vendor/lineage	guest-omit-unrar.patch

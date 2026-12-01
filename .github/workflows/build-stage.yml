@@ -40,12 +40,12 @@ jobs:
         run: python scripts/stage.py lookup "$STAGE"
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-        if: steps.cache.outputs.needs_inputs == 'true' || inputs.cache_only || inputs.stage == 'verify'
+        if: inputs.stage == 'plan' || inputs.stage == 'cache-check' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
         with:
           version: '1.4.0'
 
       - name: Authenticate to the private input registry
-        if: steps.cache.outputs.needs_inputs == 'true' || inputs.cache_only || inputs.stage == 'verify'
+        if: inputs.stage == 'plan' || inputs.stage == 'cache-check' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: |
@@ -55,7 +55,7 @@ jobs:
           printf 'AVD_GHCR_CONFIG=%s\n' "$config" >> "$GITHUB_ENV"
 
       - name: Cache locked upstream inputs
-        if: inputs.stage == 'plan' && (inputs.cache_only || steps.cache.outputs.needs_inputs == 'true')
+        if: inputs.stage == 'plan'
         run: |
           mkdir -p out/split
           python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \

@@ -17,10 +17,6 @@ Set these variables for the prepared LineageOS build environment.
 | `AVD_GO` | Audited Go toolchain used to build Soong. |
 | `AVD_SDK_HISTORY` | The audited source-built API history selected by the prepared tree. |
 
-`AVD_BUILD_CACHE` optionally supplies a matching Soong output tree. Bubblewrap mounts it as the read-only lower layer and writes changes under `out/work/`. Use it only with the exact source layout and product configuration that produced the cache.
-
-For a local rebuild from a previous Bubblewrap build, point `AVD_BUILD_CACHE_OVERLAY` at that run's `work/overlay` and keep its original `AVD_BUILD_CACHE` as the base layer. Set `AVD_BUILD_OUTPUT` to a fresh disk-backed directory under `out/`. Soong reevaluates the current sources before Ninja reuses outputs from either layer.
-
 For a pilot source tree that still contains `external/aac`, apply the codec replacement before building.
 
 ```sh
@@ -39,9 +35,9 @@ AVD_KOTLIN_APK=/path/to/kotlin-app-debug.apk \
 make verify
 ```
 
-The ZIP and input record are written under `out/local/`. Verification installs the ZIP and released emulator into a clean SDK root using SDK Manager and a local file repository. It creates an AVD and checks the packaged kernel against the released bytes. It configures the first-boot defaults in the AVD state and restarts the emulator with snapshots disabled. The cold guest must reach Launcher3, register the host keyboard, retain the software keyboard setting and validate AndroidWifi without interaction. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
+The ZIP and input record are written under `out/local/`. The image uses Goldfish `SdkSetup` for noninteractive first boot. It completes Android setup, joins AndroidWifi and enables the soft keyboard alongside the hardware keyboard. Verification installs the ZIP and released emulator into a clean SDK root using SDK Manager and creates a fresh AVD. It checks the packaged kernel against the released bytes. On first boot and after a cold restart it checks that Launcher3 opens, both keyboards are enabled and AndroidWifi validates. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
 
-Set `AVD_VERIFY_GUI=1` and provide Xvfb and xdotool on `PATH` to exercise both keyboards. The GUI check focuses a Jelly text field, waits for the on-screen keyboard and types into the emulator's X11 window with host key events.
+Set `AVD_VERIFY_GUI=1` and provide Xvfb and xdotool on `PATH` to exercise both keyboards on first boot. Verification attaches a host keyboard through the AVD hardware profile. The GUI check focuses a Jelly text field, waits for the on-screen keyboard and types into the emulator's X11 window with host key events.
 
 To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacRoundTrip.java) with the released JDK against the AOSStudio API 37 `android.jar` and use the released SDK's D8 with `--min-api 37` to package the classes as `aac-codec-probe.jar`. Set `AVD_AAC_PROBE` to that JAR for local verification. The guest MediaCodec round trip uses split PCM buffers and a partial final frame. It checks that real AAC output decodes to non-silent PCM at the requested rate and channel count.
 
@@ -51,7 +47,7 @@ Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workfl
 
 Select **cache_only** to populate the upstream source and Release caches for the selected branch. A separate job with read-only registry access restores samples from the source groups and uses the regular host bootstrap script to build and check `acp` and One True Awk with networking disabled.
 
-The `plan` job fills the OCI cache from the upstream archive and AOSStudio Release locks. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
+The `plan` job checks the OCI cache on every run and fills missing entries from the upstream archive and AOSStudio Release locks, including when the cached build graph is current. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 
@@ -97,4 +93,4 @@ The Plan job restores `plan-graph.tar.zst` and `plan-support.tar.zst` independen
 
 Before enabling public Nightlies, satisfy the FFmpeg corresponding-source and relink obligations for WebView and qualify release signing. Set the repository Actions variable `AVD_NIGHTLY_RELEASE_ENABLED` to `true` once those prerequisites are complete. [Android release signing](https://source.android.com/docs/core/ota/sign_builds)
 
-Run **Build LineageOS AVD** on `main` with `cache_only` disabled. After the boot and runtime checks pass, the workflow publishes the verified ZIP to the `latest` tag as the `Nightly build` prerelease.
+Run **Build LineageOS AVD** on `main` with `cache_only` disabled. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow uploads that ZIP to the `latest` tag as the `Nightly build` prerelease, including when the image job reused the ZIP.
