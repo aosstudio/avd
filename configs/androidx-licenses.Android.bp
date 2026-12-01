@@ -1,0 +1,74 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+license {
+    name: "aosstudio_appfunctions_compiler_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["appfunctions-processor/LICENSE.txt"],
+}
+
+java_import_host {
+    name: "androidx.appfunctions_appfunctions-compiler",
+    jars: ["appfunctions-processor/appfunctions-compiler-1.0.0-alpha08.jar"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "kotlin_symbol_processing_api",
+        "kotlin-stdlib",
+        "kotlinpoet",
+    ],
+    licenses: ["aosstudio_appfunctions_compiler_license"],
+}
+
+java_plugin {
+    name: "androidx.appfunctions_appfunctions-compiler-plugin",
+    static_libs: ["androidx.appfunctions_appfunctions-compiler"],
+    processor_class: "androidx.appfunctions.compiler.AppFunctionCompiler",
+    generates_api: true,
+}
+
+license {
+    name: "aosstudio_androidx_protobuf_license",
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["m2repository/androidx/datastore/datastore-preferences-external-protobuf/1.3.0-alpha08/LICENSE.txt"],
+}
+
+license {
+    name: "aosstudio_androidx_antlr_license",
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["m2repository/androidx/room/room-external-antlr/2.8.4/LICENSE.txt"],
+}
+
+license {
+    name: "aosstudio_room_host_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "legacy_unencumbered",
+    ],
+    license_text: ["room-processor/NOTICE", "room-processor/sqlite-jdbc-NOTICE"],
+}
+
+java_import_host {
+    name: "aosstudio_room_host_dependencies",
+    jars: ["room-processor/*.jar"],
+    licenses: ["aosstudio_room_host_license"],
+}
+
+java_plugin {
+    name: "androidx.room_room-compiler-plugin",
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.room_room-common",
+        "androidx.room_room-compiler",
+        "androidx.room_room-compiler-processing",
+        "androidx.room_room-external-antlr",
+        "androidx.room_room-migration",
+        "aosstudio_room_host_dependencies",
+        "kotlin-annotations",
+        "kotlin-reflect",
+        "kotlin-stdlib",
+    ],
+    processor_class: "androidx.room.RoomProcessor",
+    generates_api: true,
+}

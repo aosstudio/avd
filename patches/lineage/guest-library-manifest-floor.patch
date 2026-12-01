@@ -1,0 +1,13 @@
+Set the AVD's library manifest minimum to API 24.
+
+The locked AndroidX Core and Activity manifests require API 24.
+The existing manifest fixer preserves any higher declared minimum.
+
+--- a/java/android_manifest.go
++++ b/java/android_manifest.go
+@@ -187 +187,4 @@
+-		args = append(args, "--minSdkVersion ", minSdkVersion)
++		if api, err := strconv.Atoi(minSdkVersion); params.IsLibrary && err == nil && api < 24 {
++			minSdkVersion = "24"
++		}
++		args = append(args, "--minSdkVersion ", minSdkVersion)

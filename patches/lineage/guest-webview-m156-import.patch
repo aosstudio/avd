@@ -1,0 +1,30 @@
+Use the source-built M156 manifest libraries and attach the matching credits to the system image notice.
+Upstream integration: https://github.com/chromium/chromium/blob/main/android_webview/docs/aosp-system-integration.md
+
+--- a/Android.bp
++++ b/Android.bp
+@@ -25,9 +25,15 @@
+     name: "external_chromium-webview_license",
+     visibility: [":__subpackages__"],
+     license_kinds: [
++        "SPDX-license-identifier-Apache-2.0",
++        "SPDX-license-identifier-BSD-2-Clause",
++        "SPDX-license-identifier-BSD-3-Clause",
++        "SPDX-license-identifier-ISC",
++        "SPDX-license-identifier-LGPL-2.1",
++        "SPDX-license-identifier-MIT",
+         "SPDX-license-identifier-Unicode-DFS",
+     ],
+-    // large-scale-change unable to identify any license_text files
++    license_text: ["LICENSE", "NOTICE.html"],
+ }
+ 
+ android_app_import {
+@@ -55,6 +61,6 @@
+     optional_uses_libs: [
+         "android.test.base",
+         "androidx.window.extensions",
+-        "com.android.extensions.xr",
++        "android.ext.adservices",
+     ],
+ }

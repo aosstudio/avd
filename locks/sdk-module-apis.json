@@ -1,0 +1,830 @@
+{
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/AppSearch/+/b37c6dcdb986c6aa69245ae35a6fae70afa86a47/22": {
+    "sdk_library/public/framework-appsearch.txt": {
+      "path": "37.0/public/api/framework-appsearch.txt",
+      "sha256": "caf983514522f7ce0b5eaeff26b15069557c67755eeaff231d746d00ea984300"
+    },
+    "sdk_library/public/framework-appsearch-removed.txt": {
+      "path": "37.0/public/api/framework-appsearch-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-appsearch.txt": {
+      "path": "37.0/system/api/framework-appsearch.txt",
+      "sha256": "42ee600ca6c2f7d0c9b3fef1d65b09a5be0458cd45759394e5669c234b69ff6d"
+    },
+    "sdk_library/system/framework-appsearch-removed.txt": {
+      "path": "37.0/system/api/framework-appsearch-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-appsearch.txt": {
+      "path": "37.0/module-lib/api/framework-appsearch.txt",
+      "sha256": "a2ca51ad4fd0c9127f7aa24b60466020a19be6a59c326988d42c1e0c57feb81b"
+    },
+    "sdk_library/module-lib/framework-appsearch-removed.txt": {
+      "path": "37.0/module-lib/api/framework-appsearch-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "licenses/packages/modules/AppSearch/NOTICE": {
+      "path": "NOTICE.appsearch-module-sdk",
+      "sha256": "58698510c6f56f9ba8064e80bb8d449aa47e0a1bcef33bb91752aca4da114783"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/CrashRecovery/+/91fedb63fbcf2840f4698348b6660537599c161c/22": {
+    "sdk_library/public/service-crashrecovery-removed.txt": {
+      "path": "37.0/public/api/service-crashrecovery-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-crashrecovery-removed.txt": {
+      "path": "37.0/public/api/framework-crashrecovery-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-crashrecovery.txt": {
+      "path": "37.0/public/api/framework-crashrecovery.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-crashrecovery.txt": {
+      "path": "37.0/public/api/service-crashrecovery.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-crashrecovery-removed.txt": {
+      "path": "37.0/system/api/framework-crashrecovery-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-crashrecovery.txt": {
+      "path": "37.0/system/api/framework-crashrecovery.txt",
+      "sha256": "ba984af51a632722006cf220bceb8bc9a28ab06df1700a3777e995e7c889f1e4"
+    },
+    "sdk_library/module-lib/framework-crashrecovery-removed.txt": {
+      "path": "37.0/module-lib/api/framework-crashrecovery-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-crashrecovery.txt": {
+      "path": "37.0/module-lib/api/framework-crashrecovery.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-crashrecovery-removed.txt": {
+      "path": "37.0/system-server/api/service-crashrecovery-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-crashrecovery.txt": {
+      "path": "37.0/system-server/api/service-crashrecovery.txt",
+      "sha256": "b82a95d571e5c8494c40812ad6cbc8b1c41e4bc279ee2e305a5e18856bda4a41"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Wifi/+/54f75b7c5c1e34dbfe2da770c26fc27e5220421b/current": {
+    "sdk_library/public/framework-wifi.txt": {
+      "path": "37.0/public/api/framework-wifi.txt",
+      "sha256": "3a433a83e686a8bee55551359682a6af52be976c9ec8b1c3096f947165d98bb9"
+    },
+    "sdk_library/public/framework-wifi-removed.txt": {
+      "path": "37.0/public/api/framework-wifi-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-wifi.txt": {
+      "path": "37.0/system/api/framework-wifi.txt",
+      "sha256": "4d2c31795365cf761d0aeb0a6ef09b4a59f10763f1693402a0be61843fd46768"
+    },
+    "sdk_library/system/framework-wifi-removed.txt": {
+      "path": "37.0/system/api/framework-wifi-removed.txt",
+      "sha256": "45326506abdf13054d86d5e507a8d9f749276eba9210640316327b3e9dc59e57"
+    },
+    "sdk_library/module-lib/framework-wifi.txt": {
+      "path": "37.0/module-lib/api/framework-wifi.txt",
+      "sha256": "69f1b04bc06d0479bd208e247d14937015c37be44df7fbe2e832a86e4e38bb8f"
+    },
+    "sdk_library/module-lib/framework-wifi-removed.txt": {
+      "path": "37.0/module-lib/api/framework-wifi-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-wifi-stubs.jar": {
+      "path": "current/module-lib/framework-wifi.jar",
+      "sha256": "50bb6d1b08854edb2fa53b3ef75b0f7ac849c45cacf25f8e2cd28f3f7bb36e52"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Connectivity/+/f8f4f7a0c524dbdcbf7ff350256dfbbf44c47cec/current": {
+    "sdk_library/public/framework-tethering.txt": {
+      "path": "37.0/public/api/framework-tethering.txt",
+      "sha256": "97ad71840d5c9347bd00cf4599dfa7473111c2899fd3629bce89ed4d3919e573"
+    },
+    "sdk_library/public/framework-connectivity-removed.txt": {
+      "path": "37.0/public/api/framework-connectivity-removed.txt",
+      "sha256": "2d91ae945da4b2d688ed10a37c4a855a72220e14621cea09e59ba703d36ad022"
+    },
+    "sdk_library/public/framework-connectivity-b-removed.txt": {
+      "path": "37.0/public/api/framework-connectivity-b-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-connectivity.txt": {
+      "path": "37.0/public/api/framework-connectivity.txt",
+      "sha256": "8a74cc658527e3e9b8658d9de4935375485d12951affe9638860d9de2ae07040"
+    },
+    "sdk_library/public/framework-tethering-removed.txt": {
+      "path": "37.0/public/api/framework-tethering-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-connectivity-t-removed.txt": {
+      "path": "37.0/public/api/framework-connectivity-t-removed.txt",
+      "sha256": "de320c95ec77112d8a9ddf0158dfa71b96cbe389b70300676b9fe23327eabd84"
+    },
+    "sdk_library/public/framework-connectivity-t.txt": {
+      "path": "37.0/public/api/framework-connectivity-t.txt",
+      "sha256": "1069745007c15819ab5eededb1a089ada76e8dbde217835bf5d39626dce0eeeb"
+    },
+    "sdk_library/public/framework-connectivity-b.txt": {
+      "path": "37.0/public/api/framework-connectivity-b.txt",
+      "sha256": "8234c735d3497add234ae090bd6fb391aaf493133cfa7aa75d39aa3188aefb0e"
+    },
+    "sdk_library/system/framework-tethering.txt": {
+      "path": "37.0/system/api/framework-tethering.txt",
+      "sha256": "4316719ccf33f2e5de162b7ad9a625cb36eb2cf5e5f802e62602d4f538f15d95"
+    },
+    "sdk_library/system/framework-connectivity-removed.txt": {
+      "path": "37.0/system/api/framework-connectivity-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-connectivity-b-removed.txt": {
+      "path": "37.0/system/api/framework-connectivity-b-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-connectivity.txt": {
+      "path": "37.0/system/api/framework-connectivity.txt",
+      "sha256": "f68497f0e38a1c3f38f5bc00c2a63904a55f3881836e0a2b734a6a8d27366e25"
+    },
+    "sdk_library/system/framework-tethering-removed.txt": {
+      "path": "37.0/system/api/framework-tethering-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-connectivity-t-removed.txt": {
+      "path": "37.0/system/api/framework-connectivity-t-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-connectivity-t.txt": {
+      "path": "37.0/system/api/framework-connectivity-t.txt",
+      "sha256": "799c5b3eff96e891d0f91c896d5be5c95327e983f5e10cf26932f16cec4bf7f6"
+    },
+    "sdk_library/system/framework-connectivity-b.txt": {
+      "path": "37.0/system/api/framework-connectivity-b.txt",
+      "sha256": "aa146e1db71342151fa1590a029ca12b2dece8f480bcb0223e64edcba4c5741b"
+    },
+    "sdk_library/module-lib/framework-tethering.txt": {
+      "path": "37.0/module-lib/api/framework-tethering.txt",
+      "sha256": "3a85c8cb66ee27e04d6376ca16e780d2a64b493a89a72d7655257df9b613485d"
+    },
+    "sdk_library/module-lib/framework-connectivity-removed.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-connectivity-b-removed.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity-b-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-connectivity.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity.txt",
+      "sha256": "fccc384cf25979180d46f1eb27d36e59272c421497b264a5a7e943f331b5aa5a"
+    },
+    "sdk_library/module-lib/framework-tethering-removed.txt": {
+      "path": "37.0/module-lib/api/framework-tethering-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-connectivity-t-removed.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity-t-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-connectivity-t.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity-t.txt",
+      "sha256": "7164049c3befe1fce7e197e6a16e364967a78d6752a63179e83bcb87db5d86be"
+    },
+    "sdk_library/module-lib/framework-connectivity-b.txt": {
+      "path": "37.0/module-lib/api/framework-connectivity-b.txt",
+      "sha256": "9ca30acd6abc5824d8bb6f9c88f4cd1c181b72b5a1f5092c95b64194e1a044db"
+    },
+    "sdk_library/module-lib/framework-connectivity-stubs.jar": {
+      "path": "current/module-lib/framework-connectivity.jar",
+      "sha256": "0739b946b6f29d6a2878c986eafdd84485ea144b2bfcea9771162c47a6a54da3"
+    },
+    "sdk_library/module-lib/framework-connectivity-t-stubs.jar": {
+      "path": "current/module-lib/framework-connectivity-t.jar",
+      "sha256": "2c2ff9efb0dbccd0e294d6d14374d806154f5c7ecef35c9f85faf556894c8e21"
+    },
+    "sdk_library/module-lib/framework-tethering-stubs.jar": {
+      "path": "current/module-lib/framework-tethering.jar",
+      "sha256": "f176bca426a74f7dc5468a8bce3c157cf440e672602c6204d4307c5a6fa44695"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Media/+/7ae21eb3b6c07b8bf0b45225e6facbbc1d03c879/current": {
+    "sdk_library/public/service-media-s-removed.txt": {
+      "path": "37.0/public/api/service-media-s-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-media-s.txt": {
+      "path": "37.0/public/api/service-media-s.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-media.txt": {
+      "path": "37.0/public/api/framework-media.txt",
+      "sha256": "b72a795f1de7b775d27c4e893cc523f7fb2f23f143ff00346b5ef46ce7a3cf2b"
+    },
+    "sdk_library/public/framework-media-removed.txt": {
+      "path": "37.0/public/api/framework-media-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-media.txt": {
+      "path": "37.0/system/api/framework-media.txt",
+      "sha256": "bcd2570a8300e0028fa074badb6b79d0ebfde7873d4640d21f0805cc32b5c3ff"
+    },
+    "sdk_library/system/framework-media-removed.txt": {
+      "path": "37.0/system/api/framework-media-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-media.txt": {
+      "path": "37.0/module-lib/api/framework-media.txt",
+      "sha256": "af62f0f969eeeacbaa1dd9250335cd21e41a8a03dfeac1171ee9b5f9312ca7b5"
+    },
+    "sdk_library/module-lib/framework-media-removed.txt": {
+      "path": "37.0/module-lib/api/framework-media-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-media-s-removed.txt": {
+      "path": "37.0/system-server/api/service-media-s-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-media-s.txt": {
+      "path": "37.0/system-server/api/service-media-s.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "licenses/frameworks/av/NOTICE": {
+      "path": "NOTICE.frameworks-av-module-sdk",
+      "sha256": "748353893e4ccff29e9f3d4f43de9f09fed9c628e5b747608f992f7edbe6aa33"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Nfc/+/758cc79ec8cb929f504308245428bd8135e3ddc1/current": {
+    "sdk_library/public/framework-nfc.txt": {
+      "path": "37.0/public/api/framework-nfc.txt",
+      "sha256": "a6d76cd4ffbbfffd359f26fe9540d24e4833e4f9077cab787721b8a0ae09b66a"
+    },
+    "sdk_library/public/framework-nfc-removed.txt": {
+      "path": "37.0/public/api/framework-nfc-removed.txt",
+      "sha256": "32b029abd18ecf379ecfabccda5c508d70111df59a78f859f013aad075032ec3"
+    },
+    "sdk_library/system/framework-nfc.txt": {
+      "path": "37.0/system/api/framework-nfc.txt",
+      "sha256": "4ec6f1a4e144f8bb6b51cfc379988b7389ca39fa0328ada10693e585795ff762"
+    },
+    "sdk_library/system/framework-nfc-removed.txt": {
+      "path": "37.0/system/api/framework-nfc-removed.txt",
+      "sha256": "4ad1f6e25745c79379f7f9bb6a976f0b076f1daceace7d72683f74bd809144a9"
+    },
+    "sdk_library/module-lib/framework-nfc.txt": {
+      "path": "37.0/module-lib/api/framework-nfc.txt",
+      "sha256": "6e87d792c3d3d699b84eff22c7377d2c72207e24c9871354013854e7fdfa22ae"
+    },
+    "sdk_library/module-lib/framework-nfc-removed.txt": {
+      "path": "37.0/module-lib/api/framework-nfc-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/StatsD/+/d1dcd195e72a31af961fb104c2d539fb758bedcb/current": {
+    "sdk_library/public/framework-statsd.txt": {
+      "path": "37.0/public/api/framework-statsd.txt",
+      "sha256": "109310d0878dee120a9b6510297cc08f7938f9bc010618d99bede78226b38be7"
+    },
+    "sdk_library/public/framework-statsd-removed.txt": {
+      "path": "37.0/public/api/framework-statsd-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-statsd.txt": {
+      "path": "37.0/system/api/framework-statsd.txt",
+      "sha256": "6e6ddf9835a8f4e358d0475660faf8e7784dcf312e978d44e07d1b660d6187e0"
+    },
+    "sdk_library/system/framework-statsd-removed.txt": {
+      "path": "37.0/system/api/framework-statsd-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-statsd.txt": {
+      "path": "37.0/module-lib/api/framework-statsd.txt",
+      "sha256": "487027f1fb40346d48e2ebc6ae319019a7189077990104d50c76a90ba7d2879d"
+    },
+    "sdk_library/module-lib/framework-statsd-removed.txt": {
+      "path": "37.0/module-lib/api/framework-statsd-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Scheduling/+/6a906a88917fbe838ddc15af4c52dd13c9cc4a75/22": {
+    "sdk_library/public/framework-scheduling.txt": {
+      "path": "37.0/public/api/framework-scheduling.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-scheduling-removed.txt": {
+      "path": "37.0/public/api/framework-scheduling-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-scheduling.txt": {
+      "path": "37.0/system/api/framework-scheduling.txt",
+      "sha256": "76e15727ae02e1d22746a952be9c7a8855f9fad30b77a7e117d58c3be28d3872"
+    },
+    "sdk_library/system/framework-scheduling-removed.txt": {
+      "path": "37.0/system/api/framework-scheduling-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-scheduling.txt": {
+      "path": "37.0/module-lib/api/framework-scheduling.txt",
+      "sha256": "f6bf6e01d42cad516ca2aa1e6e5038b59c0b705221f0d8d476f91af082a22b32"
+    },
+    "sdk_library/module-lib/framework-scheduling-removed.txt": {
+      "path": "37.0/module-lib/api/framework-scheduling-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Uwb/+/9bb1ab6f551e97fcd8c9850e13a48dbe1cb7feac/current": {
+    "sdk_library/public/framework-uwb.txt": {
+      "path": "37.0/public/api/framework-uwb.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-uwb-removed.txt": {
+      "path": "37.0/public/api/framework-uwb-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-ranging.txt": {
+      "path": "37.0/public/api/framework-ranging.txt",
+      "sha256": "dc879e5c8cb02549ac62b307a887dd28b3e0f9293593861a79a58cb2bbe31d95"
+    },
+    "sdk_library/public/framework-ranging-removed.txt": {
+      "path": "37.0/public/api/framework-ranging-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-uwb.txt": {
+      "path": "37.0/system/api/framework-uwb.txt",
+      "sha256": "b21eb6c89cff93662ef83fe8f172f009979cafe1f1ea2ead5e7df3c44a365153"
+    },
+    "sdk_library/system/framework-uwb-removed.txt": {
+      "path": "37.0/system/api/framework-uwb-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-ranging.txt": {
+      "path": "37.0/system/api/framework-ranging.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-ranging-removed.txt": {
+      "path": "37.0/system/api/framework-ranging-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-uwb.txt": {
+      "path": "37.0/module-lib/api/framework-uwb.txt",
+      "sha256": "5e93a0acfca2b11f26f6ef95d9160751939cd54efe0375f6aef440990c7e6a45"
+    },
+    "sdk_library/module-lib/framework-uwb-removed.txt": {
+      "path": "37.0/module-lib/api/framework-uwb-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-ranging.txt": {
+      "path": "37.0/module-lib/api/framework-ranging.txt",
+      "sha256": "a19828f0c104e59c90d1e6b75df49f37e4684f98613efc102c6b94dc74af376f"
+    },
+    "sdk_library/module-lib/framework-ranging-removed.txt": {
+      "path": "37.0/module-lib/api/framework-ranging-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/current": {
+    "sdk_library/public/framework-photopicker.txt": {
+      "path": "37.0/public/api/framework-photopicker.txt",
+      "sha256": "aa4c0189111df67d52f00299e6f25f36eb76e821394fd575d9c3e328f966ecef"
+    },
+    "sdk_library/public/framework-photopicker-removed.txt": {
+      "path": "37.0/public/api/framework-photopicker-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-mediaprovider-removed.txt": {
+      "path": "37.0/public/api/framework-mediaprovider-removed.txt",
+      "sha256": "97f24adbe34ccb1779c9b9a518cd76f8af888c6e9311bf3fd5bd4fe3a3ad838a"
+    },
+    "sdk_library/public/framework-pdf-removed.txt": {
+      "path": "37.0/public/api/framework-pdf-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-pdf-v-removed.txt": {
+      "path": "37.0/public/api/framework-pdf-v-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-photopicker.txt": {
+      "path": "37.0/system/api/framework-photopicker.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-photopicker-removed.txt": {
+      "path": "37.0/system/api/framework-photopicker-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-mediaprovider.txt": {
+      "path": "37.0/system/api/framework-mediaprovider.txt",
+      "sha256": "6f7b22b6834783a55380ab7e942e45e20d86c9426411a49d5c66711ddc6f0186"
+    },
+    "sdk_library/system/framework-mediaprovider-removed.txt": {
+      "path": "37.0/system/api/framework-mediaprovider-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-pdf.txt": {
+      "path": "37.0/system/api/framework-pdf.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-pdf-removed.txt": {
+      "path": "37.0/system/api/framework-pdf-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-pdf-v.txt": {
+      "path": "37.0/system/api/framework-pdf-v.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-pdf-v-removed.txt": {
+      "path": "37.0/system/api/framework-pdf-v-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-photopicker.txt": {
+      "path": "37.0/module-lib/api/framework-photopicker.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-photopicker-removed.txt": {
+      "path": "37.0/module-lib/api/framework-photopicker-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-mediaprovider.txt": {
+      "path": "37.0/module-lib/api/framework-mediaprovider.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-mediaprovider-removed.txt": {
+      "path": "37.0/module-lib/api/framework-mediaprovider-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-pdf.txt": {
+      "path": "37.0/module-lib/api/framework-pdf.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-pdf-removed.txt": {
+      "path": "37.0/module-lib/api/framework-pdf-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-pdf-v.txt": {
+      "path": "37.0/module-lib/api/framework-pdf-v.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-pdf-v-removed.txt": {
+      "path": "37.0/module-lib/api/framework-pdf-v-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-mediaprovider-stubs.jar": {
+      "path": "current/module-lib/framework-mediaprovider.jar",
+      "sha256": "21c70f8a78ae61c99377c86eca9941c64913e6c969782a928cbaad1e7247f675"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22": {
+    "sdk_library/public/framework-mediaprovider.txt": {
+      "path": "37.0/public/api/framework-mediaprovider.txt",
+      "sha256": "5dcb8685f75e1abc0e9ed6186d5d16403a7f7a69bffeca12184fe79fd61bb1ac"
+    },
+    "sdk_library/public/framework-pdf.txt": {
+      "path": "37.0/public/api/framework-pdf.txt",
+      "sha256": "7c0d85cd8b0d20095dd89ff60f40903b533a40c941973a05b48f9415ca2619bd"
+    },
+    "sdk_library/public/framework-pdf-v.txt": {
+      "path": "37.0/public/api/framework-pdf-v.txt",
+      "sha256": "6f41f4e07e41e823d43fb99deab76bf3170c3660c3af71d77827af6ef1a8536d"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/IPsec/+/c635651d0741535b6d37809c22678b3c76243a53/22": {
+    "sdk_library/public/android.net.ipsec.ike.txt": {
+      "path": "37.0/public/api/android.net.ipsec.ike.txt",
+      "sha256": "2b0840483a2cd9ed46a321c9b27c8e1a1160cc0c7b89f7f09e688dfc6424c589"
+    },
+    "sdk_library/public/android.net.ipsec.ike-removed.txt": {
+      "path": "37.0/public/api/android.net.ipsec.ike-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/android.net.ipsec.ike.txt": {
+      "path": "37.0/system/api/android.net.ipsec.ike.txt",
+      "sha256": "cc83e8a5c782902270acc01318d9c8f065562f4874535871900d29ff9e438796"
+    },
+    "sdk_library/system/android.net.ipsec.ike-removed.txt": {
+      "path": "37.0/system/api/android.net.ipsec.ike-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/android.net.ipsec.ike.txt": {
+      "path": "37.0/module-lib/api/android.net.ipsec.ike.txt",
+      "sha256": "fcc2e6e9a4d9d319b3c4c7f1c4a89ba820f2d69e727e27e3419c3cd1ed23b0e8"
+    },
+    "sdk_library/module-lib/android.net.ipsec.ike-removed.txt": {
+      "path": "37.0/module-lib/api/android.net.ipsec.ike-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Telephony/+/0439cbfb71576a7afb59264497d377209849824f/22": {
+    "sdk_library/public/framework-telecom.txt": {
+      "path": "37.0/public/api/framework-telecom.txt",
+      "sha256": "1e1a6bb4bfe8078b183e8af0de9ef86fc54d05a19f862672b6510599df9d718b"
+    },
+    "sdk_library/public/framework-telecom-removed.txt": {
+      "path": "37.0/public/api/framework-telecom-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-telephony.txt": {
+      "path": "37.0/public/api/framework-telephony.txt",
+      "sha256": "5e2bb4c87848c87f24c426d15cd85174f41847740394743b982721ddea009f5f"
+    },
+    "sdk_library/public/framework-telephony-removed.txt": {
+      "path": "37.0/public/api/framework-telephony-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-telecom.txt": {
+      "path": "37.0/system/api/framework-telecom.txt",
+      "sha256": "3ad9f4b57a4df0d3e453c73e34229c73a06a6f637b532dd65705ee0d98bd1e08"
+    },
+    "sdk_library/system/framework-telecom-removed.txt": {
+      "path": "37.0/system/api/framework-telecom-removed.txt",
+      "sha256": "5a6c7a97d706a61740a52522a9aa9353b7c10b5eb587af06868e1827b1cc495a"
+    },
+    "sdk_library/system/framework-telephony.txt": {
+      "path": "37.0/system/api/framework-telephony.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-telephony-removed.txt": {
+      "path": "37.0/system/api/framework-telephony-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-telecom.txt": {
+      "path": "37.0/module-lib/api/framework-telecom.txt",
+      "sha256": "91bfcbf7a4c43ef74734431e41a10a84194295864708552ad80c70c882506279"
+    },
+    "sdk_library/module-lib/framework-telecom-removed.txt": {
+      "path": "37.0/module-lib/api/framework-telecom-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-telephony.txt": {
+      "path": "37.0/module-lib/api/framework-telephony.txt",
+      "sha256": "2a0e0a61ed5a8c22f364d29866c3253098bb2275ab3bf17274793ecbfe08b850"
+    },
+    "sdk_library/module-lib/framework-telephony-removed.txt": {
+      "path": "37.0/module-lib/api/framework-telephony-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/SdkExtensions/+/d678d8ab3fb3602f46f33801190df2abb4eaca39/22": {
+    "sdk_library/public/framework-sdkextensions.txt": {
+      "path": "37.0/public/api/framework-sdkextensions.txt",
+      "sha256": "4efc31dc0f37a030302cb704acc722da8fd5ae4c87d693e9caa11d03c24ea831"
+    },
+    "sdk_library/public/framework-sdkextensions-removed.txt": {
+      "path": "37.0/public/api/framework-sdkextensions-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-sdkextensions.txt": {
+      "path": "37.0/system/api/framework-sdkextensions.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-sdkextensions-removed.txt": {
+      "path": "37.0/system/api/framework-sdkextensions-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-sdkextensions.txt": {
+      "path": "37.0/module-lib/api/framework-sdkextensions.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-sdkextensions-removed.txt": {
+      "path": "37.0/module-lib/api/framework-sdkextensions-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Permission/+/6ab9786a0c66bc5b088aefad1e5d97490f7feed3/current": {
+    "sdk_library/public/framework-permission-removed.txt": {
+      "path": "37.0/public/api/framework-permission-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-permission-s-removed.txt": {
+      "path": "37.0/public/api/framework-permission-s-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-permission-s.txt": {
+      "path": "37.0/public/api/framework-permission-s.txt",
+      "sha256": "aaf5a4b2f6998548d1619778c92795c7dafade7aeb3e7fb6b3562fc8126c0ba7"
+    },
+    "sdk_library/public/framework-permission.txt": {
+      "path": "37.0/public/api/framework-permission.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-permission-removed.txt": {
+      "path": "37.0/public/api/service-permission-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-permission.txt": {
+      "path": "37.0/public/api/service-permission.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-permission-removed.txt": {
+      "path": "37.0/system/api/framework-permission-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-permission-s-removed.txt": {
+      "path": "37.0/system/api/framework-permission-s-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-permission-s.txt": {
+      "path": "37.0/system/api/framework-permission-s.txt",
+      "sha256": "f1d8c716e2f078006c747ccb0c1cf232c1b7a4f2c81043abe5694f8ea9024e44"
+    },
+    "sdk_library/system/framework-permission.txt": {
+      "path": "37.0/system/api/framework-permission.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-permission-removed.txt": {
+      "path": "37.0/module-lib/api/framework-permission-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-permission-s-removed.txt": {
+      "path": "37.0/module-lib/api/framework-permission-s-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-permission-s.txt": {
+      "path": "37.0/module-lib/api/framework-permission-s.txt",
+      "sha256": "9c88af98fa88941a12334d1e66fa7e4d7ebe180254213fac5f8c214c13627b3d"
+    },
+    "sdk_library/module-lib/framework-permission.txt": {
+      "path": "37.0/module-lib/api/framework-permission.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-permission-removed.txt": {
+      "path": "37.0/system-server/api/service-permission-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-permission.txt": {
+      "path": "37.0/system-server/api/service-permission.txt",
+      "sha256": "fb70260a81d1627e30ba6f276b08c3b22a8659c27cae54d94999ae88ed4ef6ba"
+    },
+    "sdk_library/module-lib/framework-permission-s-stubs.jar": {
+      "path": "current/module-lib/framework-permission-s.jar",
+      "sha256": "50c4db4f10429b69d489f5f3064f1205dfbd0a8a05d7fefb2681dc0aeb590531"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/AdServices/+/03213da220bf4867446a332d2e39af5f313fe358/current": {
+    "sdk_library/public/framework-adservices.txt": {
+      "path": "37.0/public/api/framework-adservices.txt",
+      "sha256": "ef83d4f36eea1b6fd7b6b040588f5e45c0a805df05e12eb26113ada04bc0e497"
+    },
+    "sdk_library/public/framework-adservices-removed.txt": {
+      "path": "37.0/public/api/framework-adservices-removed.txt",
+      "sha256": "d4b19e3cd53da4d5994fb3e1162539d03c1986c1db278093a8277b485bb2078f"
+    },
+    "sdk_library/system/framework-adservices.txt": {
+      "path": "37.0/system/api/framework-adservices.txt",
+      "sha256": "23ac543198a6ec99bc3beb714682121bc82988bd7709ca108f1c9268105f9872"
+    },
+    "sdk_library/system/framework-adservices-removed.txt": {
+      "path": "37.0/system/api/framework-adservices-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-adservices.txt": {
+      "path": "37.0/module-lib/api/framework-adservices.txt",
+      "sha256": "54afbfa2f353d838908786a91ff81f5d8702152a4245b3b60f493be865c6adc4"
+    },
+    "sdk_library/module-lib/framework-adservices-removed.txt": {
+      "path": "37.0/module-lib/api/framework-adservices-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-sdksandbox.txt": {
+      "path": "37.0/public/api/service-sdksandbox.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/service-sdksandbox-removed.txt": {
+      "path": "37.0/public/api/service-sdksandbox-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system-server/service-sdksandbox.txt": {
+      "path": "37.0/system-server/api/service-sdksandbox.txt",
+      "sha256": "a6edb1bee8aae5daf2e0e5583581c18750ce76c907d58ead3760dba0d4e1a4cf"
+    },
+    "sdk_library/system-server/service-sdksandbox-removed.txt": {
+      "path": "37.0/system-server/api/service-sdksandbox-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "licenses/build/soong/licenses/LICENSE": {
+      "path": "LICENSE.aosp-module-snapshots",
+      "sha256": "01cd5191f2c0ccdb7085cc8ec6db495c955eaed85546081304c1f9317699a368"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/Bluetooth/+/e136781b5b67fafd3332787bc3a3b5ae72c53c4a/current": {
+    "sdk_library/public/framework-bluetooth-removed.txt": {
+      "path": "37.0/public/api/framework-bluetooth-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-bluetooth.txt": {
+      "path": "37.0/system/api/framework-bluetooth.txt",
+      "sha256": "d522c4488e421bb79a11cc41efed3dc1383e4c6685399c0c9f8fc2890e2448d0"
+    },
+    "sdk_library/system/framework-bluetooth-removed.txt": {
+      "path": "37.0/system/api/framework-bluetooth-removed.txt",
+      "sha256": "ea2b4b4733084d6a4256246decdb7b3f193764d924c90bbcbb2e7dd7a47f916a"
+    },
+    "sdk_library/module-lib/framework-bluetooth.txt": {
+      "path": "37.0/module-lib/api/framework-bluetooth.txt",
+      "sha256": "27393f8e0d34977f14ab1592a51669ddf494b6a6d8a792f0cbe41647afe994b9"
+    },
+    "sdk_library/module-lib/framework-bluetooth-removed.txt": {
+      "path": "37.0/module-lib/api/framework-bluetooth-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/public/framework-bluetooth.txt": {
+      "path": "37.0/public/api/framework-bluetooth.txt",
+      "sha256": "fcfe61144f82a81d369b67f45c6ba5d52f5d6e06367ada0b42a5f4153d48ef7b"
+    },
+    "sdk_library/public/framework-bluetooth-stubs.jar": {
+      "path": "current/public/framework-bluetooth.jar",
+      "sha256": "ca2a32975edb6d449fb8999cdaf9442618d2427fbebf33944df2ece2d1fc72d4"
+    },
+    "sdk_library/system/framework-bluetooth-stubs.jar": {
+      "path": "current/system/framework-bluetooth.jar",
+      "sha256": "a500515500b0850841d516daef554f5346951ae0d454d4877b444ca65f5d6061"
+    },
+    "sdk_library/module-lib/framework-bluetooth-stubs.jar": {
+      "path": "current/module-lib/framework-bluetooth.jar",
+      "sha256": "6543373c9342ec0f4de11f6361febe65214fc888aea55efc4598c2142842e799"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/ConfigInfrastructure/+/93584837f4227f32a519e1635322e2d9e277c9e0/current": {
+    "sdk_library/public/framework-configinfrastructure.txt": {
+      "path": "37.0/public/api/framework-configinfrastructure.txt",
+      "sha256": "09482ac3c42e23e8b341ae17c5ce85ae5c59e40f607274163633766e9ede97b0"
+    },
+    "sdk_library/public/framework-configinfrastructure-removed.txt": {
+      "path": "37.0/public/api/framework-configinfrastructure-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-configinfrastructure.txt": {
+      "path": "37.0/system/api/framework-configinfrastructure.txt",
+      "sha256": "260c2a89593a2d3374d04c7c2b78fdeb3949124d476a33b8d692f8a30db5f569"
+    },
+    "sdk_library/system/framework-configinfrastructure-removed.txt": {
+      "path": "37.0/system/api/framework-configinfrastructure-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-configinfrastructure.txt": {
+      "path": "37.0/module-lib/api/framework-configinfrastructure.txt",
+      "sha256": "441b4561505980b29a98379ed209b1293738287b7bda22534b670f7a04efd290"
+    },
+    "sdk_library/module-lib/framework-configinfrastructure-removed.txt": {
+      "path": "37.0/module-lib/api/framework-configinfrastructure-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-configinfrastructure-stubs.jar": {
+      "path": "current/module-lib/framework-configinfrastructure.jar",
+      "sha256": "4b9edbb6e9c676bec46b4ff239736fbe49f6b1d68c4eaa8e3af5296dcc09057f"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/HealthFitness/+/e3859f48d5c9c102fb52b84e046090d6ea544926/current": {
+    "sdk_library/public/framework-healthfitness.txt": {
+      "path": "37.0/public/api/framework-healthfitness.txt",
+      "sha256": "490d75bbcbcd44a370650271f56df2961cbd6b1b13a8b4c495db0c852ac611cc"
+    },
+    "sdk_library/public/framework-healthfitness-removed.txt": {
+      "path": "37.0/public/api/framework-healthfitness-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-healthfitness.txt": {
+      "path": "37.0/system/api/framework-healthfitness.txt",
+      "sha256": "82eba4d62922ca08b2ed94dd4249290942752560ea54eb9a8619f59f62fd3af8"
+    },
+    "sdk_library/system/framework-healthfitness-removed.txt": {
+      "path": "37.0/system/api/framework-healthfitness-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-healthfitness.txt": {
+      "path": "37.0/module-lib/api/framework-healthfitness.txt",
+      "sha256": "7419304b3e24328b08f491e3e06401fe94b8f5a3517c0bdcad211f1372074e30"
+    },
+    "sdk_library/module-lib/framework-healthfitness-removed.txt": {
+      "path": "37.0/module-lib/api/framework-healthfitness-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  },
+  "https://android.googlesource.com/platform/prebuilts/module_sdk/OnDevicePersonalization/+/386a4a00db2a8b00ec62b3f6c70362cd101bff85/current": {
+    "sdk_library/public/framework-ondevicepersonalization.txt": {
+      "path": "37.0/public/api/framework-ondevicepersonalization.txt",
+      "sha256": "83caf4b1b7f020ce37dbe0b1f5e938a844afc9c8a999f4cf865ce62ca9414f66"
+    },
+    "sdk_library/public/framework-ondevicepersonalization-removed.txt": {
+      "path": "37.0/public/api/framework-ondevicepersonalization-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/system/framework-ondevicepersonalization.txt": {
+      "path": "37.0/system/api/framework-ondevicepersonalization.txt",
+      "sha256": "f30c3f2b12bbed5bbef80530412a7f1cf99ad599377761e4481c4432f3370cc4"
+    },
+    "sdk_library/system/framework-ondevicepersonalization-removed.txt": {
+      "path": "37.0/system/api/framework-ondevicepersonalization-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    },
+    "sdk_library/module-lib/framework-ondevicepersonalization.txt": {
+      "path": "37.0/module-lib/api/framework-ondevicepersonalization.txt",
+      "sha256": "84e6d18c6ee1d24c36c2afe78a756bfcfd552161d482d4869158301ba6414c06"
+    },
+    "sdk_library/module-lib/framework-ondevicepersonalization-removed.txt": {
+      "path": "37.0/module-lib/api/framework-ondevicepersonalization-removed.txt",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67"
+    }
+  }
+}

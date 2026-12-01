@@ -1,0 +1,14 @@
+Subject: Limit the Soong bootstrap heap on the AVD builder
+
+Pass the 9 GiB Go soft memory limit to the primary builder. Blueprint
+invokes it through env -i, so an outer environment variable is discarded.
+The limit completed the local four-core graph generation.
+
+Related Soong bootstrap memory report:
+https://github.com/lineageos4microg/docker-lineage-cicd/issues/814
+
+--- a/ui/build/soong.go
++++ b/ui/build/soong.go
+@@ -217 +217 @@
+-	invocationEnv := make(map[string]string)
++	invocationEnv := map[string]string{"GOMEMLIMIT": "9GiB"}

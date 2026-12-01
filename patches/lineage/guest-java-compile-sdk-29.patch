@@ -1,0 +1,174 @@
+Use the source-built Android 10 SDK as the compile classpath for these Java libraries. Their minimum SDK and Java language level stay the same.
+
+--- a/build/make/tools/releasetools/Android.bp
++++ b/build/make/tools/releasetools/Android.bp
+@@ -138,7 +138,8 @@
+         type: "nano",
+     },
+     srcs: ["ota_metadata.proto"],
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+     target: {
+         android: {
+             jarjar_rules: "jarjar-rules.txt",
+--- a/external/jacoco/Android.bp
++++ b/external/jacoco/Android.bp
+@@ -105,7 +105,8 @@
+     // anything in the bootclasspath (or we would create dependency cycle).
+     // Therefore we compile against the SDK android.jar which gives the same
+     // APIs Jacoco depends on.
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+
+     // TODO(b/69671801): there's no bytecode on the device, so these shouldn't
+     // be necessary.
+--- a/external/libphonenumber/Android.bp
++++ b/external/libphonenumber/Android.bp
+@@ -111,7 +111,8 @@
+     srcs: ["geocoder/src/**/*.java"],
+     java_resource_dirs: ["geocoder/src"],
+
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+     java_version: "1.7",
+ }
+
+@@ -120,7 +121,8 @@
+     name: "libphonenumber-nogeocoder",
+     defaults: ["libphonenumber-unbundled-defaults"],
+
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+     java_version: "1.7",
+ }
+
+--- a/external/protobuf/Android.bp
++++ b/external/protobuf/Android.bp
+@@ -767,7 +767,8 @@
+     defaults: ["libprotobuf_errorprone_defaults"],
+     host_supported: true,
+
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+
+     srcs: [
+         "javanano/src/main/java/com/google/protobuf/nano/**/*.java",
+@@ -798,7 +799,8 @@
+     defaults: ["libprotobuf_errorprone_defaults"],
+     host_supported: true,
+
+-    sdk_version: "8",
++    sdk_version: "29",
++    min_sdk_version: "8",
+
+     srcs: ["javamicro/src/main/java/com/google/protobuf/micro/**/*.java"],
+
+--- a/frameworks/base/proto/Android.bp
++++ b/frameworks/base/proto/Android.bp
+@@ -14,7 +14,8 @@
+         type: "nano",
+     },
+     srcs: ["src/**/*.proto"],
+-    sdk_version: "9",
++    sdk_version: "29",
++    min_sdk_version: "9",
+     // Pin java_version until jarjar is certified to support later versions. http://b/72703434
+     java_version: "1.8",
+     target: {
+--- a/frameworks/ex/common/Android.bp
++++ b/frameworks/ex/common/Android.bp
+@@ -21,7 +21,8 @@
+
+ java_library_static {
+     name: "android-common",
+-    sdk_version: "8",
++    sdk_version: "29",
++    min_sdk_version: "8",
+     srcs: [
+         "java/**/*.java",
+         "java/**/*.logtags",
+--- a/frameworks/opt/calendar/Android.bp
++++ b/frameworks/opt/calendar/Android.bp
+@@ -18,6 +18,7 @@
+
+ java_library {
+     name: "calendar-common",
+-    sdk_version: "15",
++    sdk_version: "29",
++    min_sdk_version: "15",
+     srcs: ["src/**/*.java"],
+ }
+--- a/frameworks/opt/vcard/Android.bp
++++ b/frameworks/opt/vcard/Android.bp
+@@ -19,8 +19,8 @@
+ java_library {
+     name: "com.android.vcard",
+
+-    // 4.0
+-    sdk_version: "14",
++    sdk_version: "29",
++    min_sdk_version: "14",
+
+     srcs: ["java/**/*.java"],
+     apex_available: [
+--- a/system/apex/apexd/Android.bp
++++ b/system/apex/apexd/Android.bp
+@@ -122,7 +122,8 @@
+     local_include_dir: "aidl",
+     backend: {
+         java: {
+-            sdk_version: "28",
++            sdk_version: "29",
++            min_sdk_version: "28",
+         },
+         ndk: {
+             enabled: false,
+--- a/system/hardware/interfaces/suspend/aidl/Android.bp
++++ b/system/hardware/interfaces/suspend/aidl/Android.bp
+@@ -11,7 +11,8 @@
+     ],
+     backend: {
+         java: {
+-            sdk_version: "28",
++            sdk_version: "29",
++            min_sdk_version: "28",
+         },
+     },
+ }
+--- a/tools/metalava/Android.bp
++++ b/tools/metalava/Android.bp
+@@ -49,7 +49,8 @@
+         "stub-annotations/src/main/java/**/*.java",
+     ],
+     // Allow core_current to use stub-annotations.
+-    sdk_version: "28",
++    sdk_version: "29",
++    min_sdk_version: "28",
+     target: {
+         host: {
+             dist: {
+--- a/external/volley/Android.bp
++++ b/external/volley/Android.bp
+@@ -34,7 +34,7 @@
+ java_library {
+
+     name: "volley",
+-    sdk_version: "28",
++    sdk_version: "29",
+     min_sdk_version: "8",
+     srcs: ["core/src/main/java/**/*.java"],
+
+@@ -45,7 +45,7 @@
+         // Only needed at compile-time.
+         "androidx.annotation_annotation",
+
+-        "sdk_public_28_org.apache.http.legacy",
++        "sdk_public_37.0_org.apache.http.legacy",
+     ],
+     optional_uses_libs: [
+         "org.apache.http.legacy",

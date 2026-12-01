@@ -1,0 +1,70 @@
+package {
+    default_applicable_licenses: ["aosstudio_androidx_slice_license"],
+}
+
+license {
+    name: "aosstudio_androidx_slice_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+java_plugin {
+    name: "aosstudio_slice_parcelizer",
+    srcs: ["versionedparcelable-compiler/src/main/java/**/*.java"],
+    static_libs: ["javapoet"],
+    processor_class: "androidx.versionedparcelable.compiler.VersionedParcelProcessor",
+    generates_api: true,
+}
+
+java_defaults {
+    name: "aosstudio_slice_defaults",
+    sdk_version: "37.0",
+    min_sdk_version: "19",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+}
+
+android_library {
+    name: "androidx.slice_slice-core",
+    defaults: ["aosstudio_slice_defaults"],
+    manifest: "slice-core/AndroidManifest.xml",
+    srcs: ["slice-core/src/main/java/**/*.java"],
+    resource_dirs: ["slice-core/src/main/res", "slice-core/src/main/res-public"],
+    plugins: ["aosstudio_slice_parcelizer"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.versionedparcelable_versionedparcelable",
+    ],
+}
+
+android_library {
+    name: "androidx.slice_slice-builders",
+    defaults: ["aosstudio_slice_defaults"],
+    manifest: "slice-builders/AndroidManifest.xml",
+    srcs: ["slice-builders/src/main/java/**/*.java"],
+    resource_dirs: [],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.remotecallback_remotecallback",
+        "androidx.slice_slice-core",
+    ],
+}
+
+android_library {
+    name: "androidx.slice_slice-view",
+    defaults: ["aosstudio_slice_defaults"],
+    manifest: "slice-view/AndroidManifest.xml",
+    srcs: ["slice-view/src/main/java/**/*.java"],
+    resource_dirs: ["slice-view/src/main/res"],
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "androidx.collection_collection",
+        "androidx.lifecycle_lifecycle-livedata-core",
+        "androidx.recyclerview_recyclerview",
+        "androidx.slice_slice-core",
+    ],
+}

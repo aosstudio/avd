@@ -1,0 +1,44 @@
+Subject: Use the released host Metalava at the matching source revision
+
+--- a/metalava/Android.bp
++++ b/metalava/Android.bp
+@@ -29,28 +29,7 @@
+     visibility: [
+         "//visibility:public",
+     ],
+-    srcs: [
+-        "src/main/java/**/*.java",
+-        "src/main/java/**/*.kt",
+-    ],
+-    java_resources: [
+-        ":metalava-version",
+-        ":metalava-resources",
+-    ],
+-    static_libs: [
+-        "jsr305",
+-        "jsr330",
+-        "metalava-model",
+-        "metalava-model-psi",
+-        "metalava-model-source",
+-        "metalava-model-text",
+-        "metalava-model-turbine",
+-        "metalava-reporter",
+-        "metalava-tools-common-m2-deps",
+-        "metalava-gradle-plugin-deps",
+-        "gson-prebuilt-jar-2.9.1",
+-        "kotlin_metadata_jvm",
+-    ],
++    static_libs: ["aosstudio-released-metalava"],
+     main_class: "com.android.tools.metalava.Driver",
+     target: {
+         host: {
+@@ -60,3 +39,9 @@
+         },
+     },
+ }
++
++java_import_host {
++    name: "aosstudio-released-metalava",
++    jars: ["aosstudio-metalava.jar"],
++    visibility: ["//visibility:private"],
++}

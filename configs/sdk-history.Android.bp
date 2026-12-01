@@ -1,0 +1,22 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_sdk_history_license"],
+}
+
+license {
+    name: "aosstudio_avd_sdk_history_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-GPL-2.0-with-classpath-exception",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-OpenSSL",
+        "SPDX-license-identifier-Unicode-DFS",
+        "SPDX-license-identifier-W3C",
+    ],
+    license_text: ["NOTICE.txt", "MediaProvider-LICENSE"],
+}
+
+droiddoc_exported_dir {
+    name: "sdk-dir",
+    path: ".",
+}

@@ -1,0 +1,25 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_manifest_merger_license"],
+}
+
+license {
+    name: "aosstudio_avd_manifest_merger_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["notices/*"],
+}
+
+java_import_host {
+    name: "aosstudio_avd_manifest_merger",
+    jars: ["lib/*.jar"],
+}
+
+java_binary_host {
+    name: "manifest-merger",
+    main_class: "com.android.manifmerger.Merger",
+    static_libs: [
+        "aosstudio_avd_manifest_merger",
+        "gson",
+        "guava",
+        "kotlin-stdlib",
+    ],
+}

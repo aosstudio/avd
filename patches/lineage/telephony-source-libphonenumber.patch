@@ -1,0 +1,37 @@
+Replace the Telephony import with the matching Apache-2.0 source version. Its 541 packaged resources match the original JAR byte for byte.
+
+https://issuetracker.google.com/issues/429501435
+
+https://android.googlesource.com/platform/external/libphonenumber/+/fb8cd8f81390531486d4daaf65b6b473ed29704a
+
+--- a/libs/libphonenumber/Android.bp
++++ b/libs/libphonenumber/Android.bp
+@@ -12,9 +12,26 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-java_import {
++license {
++    name: "telephony_libphonenumber_source_license",
++    visibility: ["//visibility:private"],
++    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
++    license_text: ["NOTICE.libphonenumber"],
++}
++
++java_library {
+     name: "telephony_libphonenumber_nogeocoder",
+-    jars: ["libphonenumber-platform-nogeocoder.jar"],
++    licenses: ["telephony_libphonenumber_source_license"],
++    srcs: [
++        "repackaged/libphonenumber/src/**/*.java",
++        "repackaged/internal/prefixmapper/src/**/*.java",
++    ],
++    java_resource_dirs: [
++        "repackaged/libphonenumber/src",
++        "repackaged/internal/prefixmapper/src",
++    ],
++    libs: ["unsupportedappusage"],
++    sdk_version: "core_current",
+     apex_available: [
+         "//apex_available:platform",
+         "com.android.telephonycore",

@@ -1,0 +1,29 @@
+package {
+    default_applicable_licenses: ["aosstudio_car_ui_license"],
+}
+
+license {
+    name: "aosstudio_car_ui_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE"],
+}
+
+android_library_import {
+    name: "car-ui-lib",
+    aars: ["car-ui-lib-2.6.0.aar"],
+    min_sdk_version: "28",
+    sdk_version: "31",
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.asynclayoutinflater_asynclayoutinflater",
+        "androidx-constraintlayout_constraintlayout",
+        "androidx.fragment_fragment",
+        "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
+    ],
+    apex_available: [
+        "com.android.permission",
+        "//apex_available:platform",
+    ],
+}

@@ -1,0 +1,12 @@
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -26,9 +26,8 @@
+ endif
+ 
+ # Extra cmdline tools
+ PRODUCT_PACKAGES += \
+-    unrar \
+     zstd
+ 
+ # Fonts
+ PRODUCT_PACKAGES += \

@@ -1,0 +1,147 @@
+license {
+    name: "aosstudio_avd_java_formatter_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["licenses/java-formatter", "licenses/java-formatter-checker-qual"],
+}
+
+prebuilt_build_tool {
+    name: "google-java-format",
+    src: "google-java-format",
+    deps: ["google-java-format-1.27.0-all-deps.jar"],
+    visibility: ["//packages/modules/Uwb/ranging/service"],
+    licenses: ["aosstudio_avd_java_formatter_license"],
+}
+
+java_import_host {
+    name: "kotlin_symbol_processing_api",
+    jars: ["jars/symbol-processing-api-2.2.20-2.0.2.jar"],
+    visibility: [
+        "//external/dagger2",
+        "//frameworks/libs/systemui/MutableDagger",
+        "//build/soong/cmd/kotlinc_incremental",
+        "//prebuilts/sdk/current/androidx",
+    ],
+    licenses: ["Android-Apache-2.0"],
+}
+
+java_import {
+    name: "commons-cli-1.2",
+    jars: ["jars/commons-cli-1.2.jar"],
+    host_supported: true,
+    sdk_version: "core_current",
+    licenses: ["Android-Apache-2.0"],
+}
+
+java_import {
+    name: "kotlinx-coroutines-guava",
+    jars: ["jars/kotlinx-coroutines-guava-1.9.0.jar"],
+    host_supported: true,
+    sdk_version: "37.0",
+    min_sdk_version: "23",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: ["kotlin-stdlib", "kotlinx_coroutines", "guava"],
+    licenses: ["Android-Apache-2.0"],
+}
+
+license {
+    name: "aosstudio_avd_okio_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["licenses/okio"],
+}
+
+java_import {
+    name: "okio-jvm",
+    jars: ["jars/okio-jvm-3.17.0.jar"],
+    host_supported: true,
+    sdk_version: "37.0",
+    min_sdk_version: "30",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: ["kotlin-stdlib"],
+    licenses: ["aosstudio_avd_okio_license"],
+}
+
+license {
+    name: "aosstudio_avd_listenablefuture_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["licenses/guava"],
+}
+
+java_import {
+    name: "guava-listenablefuture-prebuilt-jar",
+    jars: ["jars/listenablefuture-1.0.jar"],
+    sdk_version: "current",
+    min_sdk_version: "29",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    licenses: ["aosstudio_avd_listenablefuture_license"],
+}
+
+license {
+    name: "aosstudio_avd_checker_qual_license",
+    license_kinds: ["SPDX-license-identifier-MIT"],
+    license_text: ["licenses/checker-qual"],
+}
+
+java_import {
+    name: "checker-qual",
+    jars: ["jars/checker-qual-2.8.1.jar"],
+    host_supported: true,
+    licenses: ["aosstudio_avd_checker_qual_license"],
+}
+
+license {
+    name: "aosstudio_avd_javax_annotation_license",
+    license_kinds: [
+        "SPDX-license-identifier-CDDL-1.0",
+        "SPDX-license-identifier-GPL-2.0-with-classpath-exception",
+    ],
+    license_text: ["licenses/javax-annotation"],
+}
+
+java_import {
+    name: "javax_annotation-api_1.3.2",
+    jars: ["jars/javax.annotation-api-1.3.2.jar"],
+    host_supported: true,
+    sdk_version: "current",
+    target: {
+        windows: { enabled: true },
+    },
+    licenses: ["aosstudio_avd_javax_annotation_license"],
+}
+
+license {
+    name: "aosstudio_avd_caffeine_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["licenses/caffeine"],
+}
+
+java_import_host {
+    name: "caffeine-prebuilt",
+    jars: ["jars/caffeine-3.2.2.jar"],
+    visibility: ["//external/error_prone"],
+    licenses: ["aosstudio_avd_caffeine_license"],
+}
+
+license {
+    name: "aosstudio_avd_dataflow_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-GPL-2.0-with-classpath-exception",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: [
+        "licenses/dataflow",
+        "licenses/guava",
+        "licenses/hashmap-util",
+        "licenses/plume-util",
+        "licenses/reflection-util",
+    ],
+}
+
+java_import_host {
+    name: "checkerframework_dataflow_errorprone_prebuilt_jar",
+    jars: ["jars/dataflow-errorprone-3.39.0.jar"],
+    licenses: ["aosstudio_avd_dataflow_license"],
+}

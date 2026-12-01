@@ -1,0 +1,10 @@
+cp2a	change_get_adas_allowlist_from_hidden_to_system
+bp1a	geoid_heights_via_altitude_hal
+bp1a	gnss_api_measurement_request_work_source
+bp1a	gnss_api_navic_l1
+bp4a	gnss_assistance_interface
+cp2a	gnss_capability_restart_engine_after_power_mode_change
+bp1a	new_geocoder
+cp2a	support_codetype_in_gnss_status
+cp2a	support_ionex_assistance
+cp2a	support_toa_in_gnss_satellite_almanac

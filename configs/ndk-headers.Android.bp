@@ -1,0 +1,44 @@
+license {
+    name: "aosstudio_ndk_system_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-ISC",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-NCSA",
+    ],
+    license_text: ["NOTICE", "NOTICE.bionic-libstdcxx"],
+}
+
+cc_library_headers {
+    name: "ndk_system",
+    licenses: ["aosstudio_ndk_system_license"],
+    sdk_version: "minimum",
+    sdk_variant_only: true,
+    stl: "none",
+    export_system_include_dirs: ["current/sources/cxx-stl/system/include"],
+    apex_available: ["//apex_available:anyapex", "//apex_available:platform"],
+}
+
+license {
+    name: "aosstudio_ndk_cpufeatures_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD-2-Clause",
+    ],
+    license_text: [
+        "current/sources/android/cpufeatures/NOTICE",
+        "current/sources/android/cpufeatures/NOTICE.bsd",
+    ],
+}
+
+cc_library_static {
+    name: "cpufeatures",
+    licenses: ["aosstudio_ndk_cpufeatures_license"],
+    vendor_available: true,
+    native_bridge_supported: true,
+    srcs: ["current/sources/android/cpufeatures/cpu-features.c"],
+    cflags: ["-Wall", "-Werror"],
+    sdk_version: "minimum",
+    export_include_dirs: ["current/sources/android/cpufeatures"],
+}

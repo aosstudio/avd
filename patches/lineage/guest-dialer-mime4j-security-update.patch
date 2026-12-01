@@ -1,0 +1,57 @@
+Update the Dialer Visual Voicemail MIME parser to the Apache security release.
+https://lists.apache.org/thread/twktm00gmc8lt7tlqrrj16xw7kzbx16s
+Use its published Commons IO dependency and retain the three release notices.
+https://commons.apache.org/proper/commons-io/security.html
+
+--- a/prebuilts/Android.bp
++++ b/prebuilts/Android.bp
+@@ -2,6 +2,23 @@
+ // SPDX-FileCopyrightText: 2023 The LineageOS Project
+ // SPDX-License-Identifier: Apache-2.0
+ //
++
++package {
++    default_applicable_licenses: ["dialer_maven_license"],
++}
++
++license {
++    name: "dialer_maven_license",
++    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
++    license_text: [
++        "mime4j-core-LICENSE",
++        "mime4j-core-NOTICE",
++        "mime4j-dom-LICENSE",
++        "mime4j-dom-NOTICE",
++        "commons-io-LICENSE",
++        "commons-io-NOTICE",
++    ],
++}
+ 
+ java_import {
+     name: "dialer-apache-mime4j-core",
+@@ -9,7 +26,7 @@
+         "//apex_available:platform",
+         "//apex_available:anyapex",
+     ],
+-    jars: ["apache-mime4j-core-0.8.9.jar"],
++    jars: ["apache-mime4j-core-0.8.15.jar"],
+     sdk_version: "current",
+ }
+ 
+@@ -19,7 +36,7 @@
+         "//apex_available:platform",
+         "//apex_available:anyapex",
+     ],
+-    jars: ["apache-mime4j-dom-0.8.9.jar"],
++    jars: ["apache-mime4j-dom-0.8.15.jar"],
+     sdk_version: "current",
+ }
+ 
+@@ -29,6 +46,6 @@
+         "//apex_available:platform",
+         "//apex_available:anyapex",
+     ],
+-    jars: ["commons-io-2.13.0.jar"],
++    jars: ["commons-io-2.19.0.jar"],
+     sdk_version: "current",
+ }

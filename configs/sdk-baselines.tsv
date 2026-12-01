@@ -1,0 +1,30 @@
+runtime-i18n	external/icu/android_icu4j/api/public	public system module-lib	bp2a:com.android.icu:icu_25q2_api cp2a:com.android.icu:icu_26q2_api
+android.test.base	frameworks/base/test-base/api	public system test
+android.test.mock	frameworks/base/test-mock/api	public system test
+android.test.runner	frameworks/base/test-runner/api	public system test
+com.android.media.remotedisplay	frameworks/base/media/lib/remotedisplay/api	public system test
+com.android.location.provider	frameworks/base/location/lib/api	public system test
+framework-location	frameworks/base/location/api	public system module-lib test
+com.android.nfc_extras	frameworks/base/nfc-extras/api	public system test
+javax.obex	frameworks/base/obex/api	public system test
+com.android.future.usb.accessory	frameworks/base/libs/usb/api	public system test
+com.android.media.tv.remoteprovider	frameworks/base/media/lib/tvremote/api	public system test
+framework-virtualization	packages/modules/Virtualization/libs/framework-virtualization/api	public system module-lib test
+framework-ondeviceintelligence-platform	packages/modules/NeuralNetworks/framework/api	public system module-lib test	bp4a:android.app.ondeviceintelligence.flags:on_device_intelligence_25q4 cp2a:android.app.ondeviceintelligence.flags:on_device_intelligence_26q2
+framework-profiling	packages/modules/Profiling/framework/api	public system module-lib	ap3a:android.os.profiling:telemetry_apis bp2a:android.os.profiling:system_triggered_profiling_new bp4a:android.os.profiling:profiling_25q4 bp4a:android.os.profiling:profiling_trigger_kill_recents cp2a:android.os.profiling:profiling_trigger_cold_start cp2a:android.os.profiling:profiling_trigger_kill_excessive_cpu_usage cp2a:android.os.profiling:profiling_trigger_oom cp2a:android.os.profiling.anomaly.flags:anomaly_detector_core_c
+framework-uprobestats	packages/modules/UprobeStats/framework/api	public system module-lib	cp2a:android.uprobestats.mainline.flags:dynamic_instrumentation_event_service
+framework-platformtelephony	packages/modules/Telephony/framework/api	public system module-lib test	bp4a:com.android.telephony.flags:phone_number_parsing_api cp2a:com.android.telephony.flags:support_get_phone_number_ts43
+framework-anomaly-detector	packages/modules/Profiling/anomaly-detector/framework/api	public system module-lib	cp2a:android.os.profiling.anomaly.flags:anomaly_detector_core_c
+framework-webapp	packages/modules/WebApp/framework/api	public system module-lib	cp2a:com.android.webapp.flags:enable_web_app_service_v2
+framework-platformcrashrecovery	frameworks/base/packages/CrashRecovery/framework/api	public system module-lib test	bp2a:android.crashrecovery.flags:enable_crashrecovery
+framework-devicelock	packages/modules/DeviceLock/framework/api	public system module-lib	bp4a:com.android.devicelock.flags:clear_device_restrictions bp4a:com.android.devicelock.flags:device_id_type_serial bp4a:com.android.devicelock.flags:extra_device_lock_version bp4a:com.android.devicelock.flags:notify_kiosk_setup_finished
+framework-sdksandbox	packages/modules/AdServices/sdksandbox/framework/api	public system module-lib	cp2a:android.app.sdksandbox.flags:sdk_sandbox_api_deprecation
+org.apache.http.legacy	external/apache-http/api	public system test
+service-adservices	packages/modules/AdServices/adservices/service/api	public system-server
+service-anomaly-detector	packages/modules/Profiling/anomaly-detector/service/api	public system-server	cp2a:android.os.profiling.anomaly.flags:anomaly_detector_core_c
+service-configinfrastructure	packages/modules/ConfigInfrastructure/service/api	public system-server
+service-healthfitness	packages/modules/HealthFitness/service/api	public system-server
+service-ondevicepersonalization	packages/modules/OnDevicePersonalization/systemservice/api	public system-server
+service-rkp	packages/modules/RemoteKeyProvisioning/system-server/api	public system-server
+service-telecom	packages/modules/Telephony/telecom/service/api	public system-server	cp2a:android.telecom.flags:telecom_mainline_api
+com.android.mediadrm.signer	frameworks/base/media/lib/signer/api	public system test

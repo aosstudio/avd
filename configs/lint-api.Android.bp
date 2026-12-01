@@ -1,0 +1,14 @@
+license {
+    name: "aosstudio_avd_lint_api_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+    ],
+    license_text: ["notices/*"],
+}
+
+java_import_host {
+    name: "lint_api",
+    jars: ["lib/lint/*.jar", "lib/shared/*.jar"],
+    licenses: ["aosstudio_avd_lint_api_license"],
+}

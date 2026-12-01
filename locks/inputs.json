@@ -1,0 +1,673 @@
+{
+  "lineage": {
+    "manifest_url": "https://github.com/LineageOS/android.git",
+    "commit": "913c6baa35ffa32be9ae33368cac69dbec6ead4b",
+    "manifest_sha256": "cd2c4cc846dd4c10fad592576738ad425734c4bcc98fa2c435b38a47e05c6dcb",
+    "source_date": "2026-11-21",
+    "lunch": "lineage_sdk_phone_x86_64-cp2a-eng"
+  },
+  "releases": {
+    "jdk": {
+      "name": "aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz",
+      "sha256": "38ea3237e496258a103aa482a7733a08bef94572473625d47a2f5a9854948840",
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-linux-x86_64.tar.gz"
+    },
+    "guest-kernel": {
+      "name": "aosstudio-guest-kernel-6.12.96-x86_64.tar.gz",
+      "sha256": "14a409346e48483d8cfe52c1146b7d6b6b8177fab70a9e6606bfe5d8976c0ae4",
+      "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
+    },
+    "emulator": {
+      "name": "aosstudio-emulator-37.3.10-linux-x86_64.zip",
+      "sha256": "17a3cc038d4a7d8465acfa2106f1faabfadc411b9c75d5bcae88652dae93ae5a",
+      "url": "https://github.com/aosstudio/emulator/releases/download/latest/aosstudio-emulator-37.3.10-linux-x86_64.zip"
+    },
+    "platform-tools": {
+      "name": "aosstudio-platform-tools-37.0.0-linux-x86_64.zip",
+      "sha256": "aa6bfffa076fbf22fffc16906e61c70b7540109e3a65fef13ef6ce63f051d7cb",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-linux-x86_64.zip"
+    },
+    "cmdline-tools": {
+      "name": "aosstudio-cmdline-tools-24.0-linux-x86_64.zip",
+      "sha256": "fac0be6fec3b260ce24fe4c1b200f93c2003f191d02cfea51399c01d6979a84a",
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-linux-x86_64.zip"
+    },
+    "aosp-host-tools": {
+      "name": "aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz",
+      "sha256": "8abfdce2075b055707f14a1e41d70af10d14d4656936f1416ef70f8f4f3b3579",
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-linux-x86_64.tar.gz"
+    },
+    "aosp-host-tools-java": {
+      "name": "aosstudio-aosp-host-tools-java-17.0.0_r1-linux-x86_64.tar.gz",
+      "sha256": "9e446919fc1efdf347cf8052308cb11fea0781d8bcf5c7c94fbe84aa6ce2adf4",
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-java-17.0.0_r1-linux-x86_64.tar.gz"
+    },
+    "go": {
+      "name": "go1.25.4.linux-amd64.tar.gz",
+      "sha256": "9fa5ffeda4170de60f67f3aa0f824e426421ba724c21e133c1e35d6159ca1bec",
+      "url": "https://go.dev/dl/go1.25.4.linux-amd64.tar.gz"
+    },
+    "sdk-platform": {
+      "name": "aosstudio-sdk-platform-37.0.zip",
+      "sha256": "4221bc55f5b1dc7c493795d2ca6b667cbe73b1d0e86fe5e551e68810b432875d",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-37.0.zip"
+    },
+    "build-tools": {
+      "name": "aosstudio-build-tools-36.0.0-linux-x86_64.zip",
+      "sha256": "f4238d09a4680d1f292599f0fd85855614703b1666e438694a2d8ea7366e64e5",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-linux-x86_64.zip"
+    },
+    "kotlin-compiler": {
+      "name": "kotlin-compiler-2.2.0.zip",
+      "sha256": "1adb6f1a5845ba0aa5a59e412e44c8e405236b957de1a9683619f1dca3b16932",
+      "url": "https://github.com/JetBrains/kotlin/releases/download/v2.2.0/kotlin-compiler-2.2.0.zip"
+    },
+    "sdk-examples": {
+      "name": "sdk-examples-9111f201941e07bb8fb59149ed18e5b2a4924050.tar.gz",
+      "sha256": "240b6f09733e87f6694b03d76fd38a9a8fb25c45a30465c333b0e102fa1e9625",
+      "url": "https://codeload.github.com/aosstudio/sdk/tar.gz/9111f201941e07bb8fb59149ed18e5b2a4924050"
+    }
+  },
+  "historical_sdk_apis": {
+    "29": [
+      "public",
+      "system"
+    ],
+    "30": [
+      "public"
+    ],
+    "31": [
+      "public",
+      "system"
+    ],
+    "33": [
+      "public"
+    ],
+    "34": [
+      "public"
+    ],
+    "35": [
+      "system"
+    ]
+  },
+  "historical_sdk_core_modules": ["30", "31", "33", "34", "35"],
+  "plan_inputs": [
+    {
+      "name": "sdk-29-public.txt.b64",
+      "sha256": "3cc3536ed855bc9aa79186ab7f875ae36dd12a8d3acc8a869246b927103a8cf6",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-29-system.txt.b64",
+      "sha256": "9efe46044f3af14b1a72d46e11dfcc6f78ac9a036ab74457529febd887b4556e",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-30-public.txt.b64",
+      "sha256": "21a0ffeb1ed736e592bca19f4150db43f0ec7da7be820d9ea5b95431f9602a0e",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/34a1b9c951c38537ab96b69bc308f6e0884823f5/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-android.net.ipsec.ike.txt.b64",
+      "sha256": "c37b387cc341175a435f7039662a808db149e58fa40633f112c249d318da42fc",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/f71c80b80dd58661048d9f6adbf212eb7cbc3832/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-conscrypt.module.public.api.txt.b64",
+      "sha256": "50be57628034e81723b16338f26b716ff2dca71f121204d3740afc30fa0b5ed9",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/d5cfc015bf9eef13fc1f4c10ebb86b22aa2253a8/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-appsearch.txt.b64",
+      "sha256": "c77f546d399470bb385e1d21c9a7e7000c625175ceb8d2510bf595cad77069c3",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/apex/appsearch/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-connectivity.txt.b64",
+      "sha256": "5bba899e381c6a3d22fa584dc1971df767fd593ffea577f0f6cd5b37428e808b",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/55a737c0b303157a63e397f3f7dd8bfbad964865/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-graphics.txt.b64",
+      "sha256": "08730633c59b9186d62bbe9c5d602354a86ff8a469d003df9d0bd6b4462bec43",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/libs/hwui/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-media.txt.b64",
+      "sha256": "c4216085a800a81bebd8c6e56fa64a63cc1683f0af180f16f75220e32880da47",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/apex/media/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-mediaprovider.txt.b64",
+      "sha256": "3145b888552ed70e2fc7ce1861a50c6ca72b408b26d1a7b7c3f3f6186b9f629d",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/91ebf4ac61664dec477c42a611206c656569d500/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-permission-s.txt.b64",
+      "sha256": "2401f8005c4ad0a4dba295f4ba3137099550d43e661fc30c6b45127349d987e3",
+      "url": "https://android.googlesource.com/platform/packages/modules/Permission/+/c11239c07afab2d6093c8efb3fa59328b7389df7/framework-s/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-statsd.txt.b64",
+      "sha256": "109310d0878dee120a9b6510297cc08f7938f9bc010618d99bede78226b38be7",
+      "url": "https://android.googlesource.com/platform/packages/modules/StatsD/+/b050b0066bb7002384c8beddefff698e215486a9/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-framework-wifi.txt.b64",
+      "sha256": "2403fde76346ffac72adb4cccba489bccaefaee5812f8d4afd0391fe7056a3f2",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/b582c6a0e870930b6959baaffb439c96235eb2b7/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public.txt.b64",
+      "sha256": "3c9f52c9a1080eb014a67da14ae673b7b2e688239adf7998bbbfb576b1f9a5cd",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/core/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-icu.txt.b64",
+      "sha256": "717799a989f98a0425c76c10669f5300d9e2a60dbb3173b0e0c56e4435dd35ca",
+      "url": "https://android.googlesource.com/platform/external/icu/+/592fc6c865a350b8e1fb31a7845a019968dc7fdb/android_icu4j/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-public-libcore.txt.b64",
+      "sha256": "7389c0fe1a054bda0ae6de632269eeefda6a96d4f52d5b2a8dc4a07892cef7f9",
+      "url": "https://android.googlesource.com/platform/libcore/+/e5e796352c04ed005d34367fbb737e7c3b300e00/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-android.net.ipsec.ike.txt.b64",
+      "sha256": "71460a7c9c66e500ec183163095ae9cd6dd2835c6e538a0d06a51d68715d3410",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/f71c80b80dd58661048d9f6adbf212eb7cbc3832/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system.txt.b64",
+      "sha256": "83470d9ac963cb7565901f1e7dbad4cb713bb3defea09db2b1370fe35c9b1b32",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/core/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-appsearch.txt.b64",
+      "sha256": "42ee600ca6c2f7d0c9b3fef1d65b09a5be0458cd45759394e5669c234b69ff6d",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/apex/appsearch/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-connectivity.txt.b64",
+      "sha256": "2dedce4ae900645848b486a48cdf95c3dafcb9fb5d2bc0d7f188bff25501fea3",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/55a737c0b303157a63e397f3f7dd8bfbad964865/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-media.txt.b64",
+      "sha256": "a3ae5c12f02ef80e02d91b73edb8cbde109cb31d579b8ac2b70d63f632d0e164",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/cebf5c06997b64f4e47a1611edb5f97044509d76/apex/media/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-mediaprovider.txt.b64",
+      "sha256": "518e2b15cc8d55279cb0b3258e3bd0b09fa6be177a9a3e9f51253eca4672add7",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/91ebf4ac61664dec477c42a611206c656569d500/apex/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-permission-s.txt.b64",
+      "sha256": "a4ae97d9cd6cef4c1e894cc3fc78b955632dccfed7734755b9de81538fbe600c",
+      "url": "https://android.googlesource.com/platform/packages/modules/Permission/+/c11239c07afab2d6093c8efb3fa59328b7389df7/framework-s/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-scheduling.txt.b64",
+      "sha256": "76e15727ae02e1d22746a952be9c7a8855f9fad30b77a7e117d58c3be28d3872",
+      "url": "https://android.googlesource.com/platform/packages/modules/Scheduling/+/8ec8eac3908aa881c3f24dcd5438a5d3621af09a/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-sdkextensions.txt.b64",
+      "sha256": "124530f024804d7c94b23d7b6ca7a00a3514aa4f20ed9c86af5561c5c14a00d4",
+      "url": "https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/a784157bff60198318a815c42a05025673e743b7/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-statsd.txt.b64",
+      "sha256": "b9ceaba0f1e75338b3d664854f6fcb6974195d34f4b9c2583f65848f9718419d",
+      "url": "https://android.googlesource.com/platform/packages/modules/StatsD/+/b050b0066bb7002384c8beddefff698e215486a9/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-tethering.txt.b64",
+      "sha256": "fc84490183f53d03d988f2ffb384f1dacc84bc6e8aa4a24bb44ffe592ee586e7",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/55a737c0b303157a63e397f3f7dd8bfbad964865/Tethering/common/TetheringLib/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-31-system-framework-wifi.txt.b64",
+      "sha256": "690bc2addc93a90867d67ab11758f13f908ff8108072563284e37a86d7afde7a",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/b582c6a0e870930b6959baaffb439c96235eb2b7/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-android.net.ipsec.ike.txt.b64",
+      "sha256": "6fef9dbb81e9498f63b6b137d51a522211c22752438c3e8cfaff69f0857b237e",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/7bf81298608f761eae95c31abdd946f9e5153cb9/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-conscrypt.module.public.api.txt.b64",
+      "sha256": "50be57628034e81723b16338f26b716ff2dca71f121204d3740afc30fa0b5ed9",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/3832167e0316aa5ba7ffb921a10c6ba4df0f2b2f/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-adservices.txt.b64",
+      "sha256": "d4b19e3cd53da4d5994fb3e1162539d03c1986c1db278093a8277b485bb2078f",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/118a849be6a21eddcb0f4e9a89ee33114140798d/adservices/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-appsearch.txt.b64",
+      "sha256": "78bcc14ec2bb1c6ebd66466a603770ef19c27b81e4ef7bb1fa31a41c4306873b",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/730e769eca400561569b437cd9d6d20ef5171f27/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-bluetooth.txt.b64",
+      "sha256": "6c7a29b830a43a841cfed5d8d239934da739da63f6bfff173c8522e0a48f6f0d",
+      "url": "https://android.googlesource.com/platform/packages/modules/Bluetooth/+/499408981d9ee670010347ebe61deecc0ff5a7a2/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-connectivity-t.txt.b64",
+      "sha256": "89f6fd3eace98cd7cab0f20c5aa5de6e795dbbfe5d43582f333ba26167abd69b",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/1106ab86764fc0a193b332cc7ce91db18b2b20d9/framework-t/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-connectivity.txt.b64",
+      "sha256": "710b230c8485ae1282ca2c5ee2723903c8ea81cc53a1c14c80827e9f406953bc",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/1106ab86764fc0a193b332cc7ce91db18b2b20d9/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-graphics.txt.b64",
+      "sha256": "08730633c59b9186d62bbe9c5d602354a86ff8a469d003df9d0bd6b4462bec43",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/0d3ff311e6e80dee7fe88a2a2cfa272ce231c3c6/libs/hwui/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-media.txt.b64",
+      "sha256": "c4216085a800a81bebd8c6e56fa64a63cc1683f0af180f16f75220e32880da47",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/c9003e6fcadd78556a42dcb36fb4e86fd516a4fe/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-mediaprovider.txt.b64",
+      "sha256": "6e6fbeacb7d213284c69f92e7dc01554dde5eed9a1e339914898a68115cc6604",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/a888245da3f04e6ee806730ad0551147f20a9eea/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-permission-s.txt.b64",
+      "sha256": "2401f8005c4ad0a4dba295f4ba3137099550d43e661fc30c6b45127349d987e3",
+      "url": "https://android.googlesource.com/platform/packages/modules/Permission/+/a7efb0cdb8fe70f6b135b861925a720c28405da4/framework-s/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-sdkextensions.txt.b64",
+      "sha256": "124530f024804d7c94b23d7b6ca7a00a3514aa4f20ed9c86af5561c5c14a00d4",
+      "url": "https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/9b53094c1161acac71d29fb746dcc26ae17f9a3d/java/android/os/ext/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-sdksandbox.txt.b64",
+      "sha256": "24354cbc9a4eb04ec310905168766c9641b6641261fcfd9d048e7bbfddda48e6",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/118a849be6a21eddcb0f4e9a89ee33114140798d/sdksandbox/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-statsd.txt.b64",
+      "sha256": "109310d0878dee120a9b6510297cc08f7938f9bc010618d99bede78226b38be7",
+      "url": "https://android.googlesource.com/platform/packages/modules/StatsD/+/49de4eafacc0750afaab2581846a354e420b8715/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-framework-wifi.txt.b64",
+      "sha256": "a317f26e541816e0a385b93275e28aee8d5bbdcc2b2dfdb59ac5a8b3f7892895",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/7f0996dc0370d0c411a150effa7817a2ad60e8bb/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public.txt.b64",
+      "sha256": "41c36802093e4d23e919018ee26302260a6204b7f56d7022a6fef9e14e7c5283",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/0d3ff311e6e80dee7fe88a2a2cfa272ce231c3c6/core/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-icu.txt.b64",
+      "sha256": "2bbf86b94f063ede7aa1d9fda3d7b59f466f6ccc22905d7dd9a177d445371075",
+      "url": "https://android.googlesource.com/platform/external/icu/+/d9b67dc833ef96a4507bc6102cf90cba2dd83365/android_icu4j/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-33-public-libcore.txt.b64",
+      "sha256": "300aeff2f7cfcbd24bf62849bcd315fab55e370ad7fb6f56d33269149169ee84",
+      "url": "https://android.googlesource.com/platform/libcore/+/7267082c39a25fb5afbc4eeb5752c1b276d29344/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-android.net.ipsec.ike.txt.b64",
+      "sha256": "6fef9dbb81e9498f63b6b137d51a522211c22752438c3e8cfaff69f0857b237e",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/9accdda0b5c363d53ddeb1afaa927d33738bdf5d/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-conscrypt.module.public.api.txt.b64",
+      "sha256": "50be57628034e81723b16338f26b716ff2dca71f121204d3740afc30fa0b5ed9",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/7695851d1ae0c100e50f382d3235c4c38255874b/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-adservices.txt.b64",
+      "sha256": "8fc1b6d16bd634c84214c8586a26a0cbbb4cf360878bd8a96be0a5ad51d8e55b",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/fbe05959ff87317411ab18691002f8530e305fb6/adservices/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-appsearch.txt.b64",
+      "sha256": "b670bff396940a9b2563a9ce3751b20fa6f8bd89d683309884a9aa168a10b59a",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/27c6d1a4b3051240dd810bc3f5dcb86bb76304aa/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-bluetooth.txt.b64",
+      "sha256": "9222bd66b17d74d7ff614fb82bbbf47e114e85172a4ca8a3f0cea5bfd7c388b7",
+      "url": "https://android.googlesource.com/platform/packages/modules/Bluetooth/+/cbb30d721ad3ec9550fc4fbcffd0c94c55e9acb1/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-connectivity-t.txt.b64",
+      "sha256": "d87cc3750e5cf8c9484d9944d20d4659d03bd0536122207e253b2e5de89af3a1",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/bd692130a596b4e9bc1ea6778db72c423bb8ab6f/framework-t/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-connectivity.txt.b64",
+      "sha256": "907725e5681eff356d5b8fd15792c600933e799975153a4a966d17b7ef696a69",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/bd692130a596b4e9bc1ea6778db72c423bb8ab6f/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-devicelock.txt.b64",
+      "sha256": "170596a9a28441564b4f80d627b511a0976699aec61e0b87f620818ce465b8a4",
+      "url": "https://android.googlesource.com/platform/packages/modules/DeviceLock/+/fd2f780cc595a31c7b20a4b3cf1f6fb93afb882c/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-graphics.txt.b64",
+      "sha256": "08730633c59b9186d62bbe9c5d602354a86ff8a469d003df9d0bd6b4462bec43",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/299fe6f5d6fc6f1af7c3411dcf4e5efdf7217368/libs/hwui/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-healthfitness.txt.b64",
+      "sha256": "e1d9c4c510e1c944e3533266d1750e592c32ef8f7bc6533ed35dd8294e7eb128",
+      "url": "https://android.googlesource.com/platform/packages/modules/HealthFitness/+/a73b32953793046c3dc57b5a52d6a35b8b4b6daf/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-media.txt.b64",
+      "sha256": "c4216085a800a81bebd8c6e56fa64a63cc1683f0af180f16f75220e32880da47",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/9c4d5d2c154155c6251c75e2c949650ca2c68630/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-mediaprovider.txt.b64",
+      "sha256": "9284ca3789fc4c90eaa8414ecef02a732cbb4cb0e6c733e98702143ec4b42778",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/4bc56dd095fb4ee2f754905316aa1ff8515b5ffa/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-permission-s.txt.b64",
+      "sha256": "8814d905276516f235ab7190aa2dca08c0617f32278b73d923516988809a9599",
+      "url": "https://android.googlesource.com/platform/packages/modules/Permission/+/b1614631b0e785ac9657e368ec1d10efa30b9735/framework-s/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-sdkextensions.txt.b64",
+      "sha256": "4efc31dc0f37a030302cb704acc722da8fd5ae4c87d693e9caa11d03c24ea831",
+      "url": "https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/8f136d9ed07e56930e492ea60f3b88ab128a486d/java/android/os/ext/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-sdksandbox.txt.b64",
+      "sha256": "3212fdad286965e4f80b0cafad128677ebffe0151f250810a79d4fb076d9255b",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/fbe05959ff87317411ab18691002f8530e305fb6/sdksandbox/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-statsd.txt.b64",
+      "sha256": "109310d0878dee120a9b6510297cc08f7938f9bc010618d99bede78226b38be7",
+      "url": "https://android.googlesource.com/platform/packages/modules/StatsD/+/21a6c0c4d9de7bc22d4b7772c3bd5837ba3069c1/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-framework-wifi.txt.b64",
+      "sha256": "4b2a353bda6ba396936baf51e06e2cf7b3275b129b130ff84dc027ffb1dfdcd4",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/82d2b854425b2e8731f4902bbba175c653b54d60/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public.txt.b64",
+      "sha256": "9bbd19d8ce37c1d8e2481e24b41f407a5633639b0c6b1f7ab91734b59e473578",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/299fe6f5d6fc6f1af7c3411dcf4e5efdf7217368/core/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-icu.txt.b64",
+      "sha256": "f98b05d4c78eba5e18d1bf737d16928181db3a62cce9b0f5495521a87ac09894",
+      "url": "https://android.googlesource.com/platform/external/icu/+/29f149a06ec84c4da6da53f36a354042140a7af6/android_icu4j/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-34-public-libcore.txt.b64",
+      "sha256": "ec96fff45f587a9c2ae75bac813ab71dac82bbe8d4525c10cefb62a88a60ecde",
+      "url": "https://android.googlesource.com/platform/libcore/+/4ce63484144d6e245ad55e7a0027ea075cbd804c/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-android.net.ipsec.ike.txt.b64",
+      "sha256": "d565509740cfe14ca9b677d4cadbccf68b623d80af1e5b16e7f2752bbbbc3b94",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/46aaa93155c50ceac2840703cbf42201e20394d7/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-conscrypt.module.public.api.txt.b64",
+      "sha256": "50be57628034e81723b16338f26b716ff2dca71f121204d3740afc30fa0b5ed9",
+      "url": "https://android.googlesource.com/platform/external/conscrypt/+/f8e2d81432416b14fbc8e6f62375d9917b044ef1/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public.txt.b64",
+      "sha256": "0b05f6c048181dbe0a5233abe62a69a41a8e04c7b001672d877a9aa5b5402bb7",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/core/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-appsearch.txt.b64",
+      "sha256": "fb33dc40a2b09399262ec81a618808dd36310d773c72ccfa9fe1066b67c40adc",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/5776d8d321cc3525886ff4b507eb7b448b865951/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-bluetooth.txt.b64",
+      "sha256": "79489c780875a9e3ad275618394ad2bbe598941ea9f0d5f29e7d97aac9b49bed",
+      "url": "https://android.googlesource.com/platform/packages/modules/Bluetooth/+/84f57cd7ec507a5daeaf65a692435680037987c9/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-connectivity.txt.b64",
+      "sha256": "62a110e7e8e58fa934e415fd305815f451a7369bd62c77504f8141c7e9be9233",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-connectivity-t.txt.b64",
+      "sha256": "602ee8b44c5b5f9838f5d4fe8570f3b0c45894763977bcfd1de23e5e9e0e3f46",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework-t/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-devicelock.txt.b64",
+      "sha256": "170596a9a28441564b4f80d627b511a0976699aec61e0b87f620818ce465b8a4",
+      "url": "https://android.googlesource.com/platform/packages/modules/DeviceLock/+/9db83af1151d4773a8cf65e111915147d4984131/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-graphics.txt.b64",
+      "sha256": "08730633c59b9186d62bbe9c5d602354a86ff8a469d003df9d0bd6b4462bec43",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/libs/hwui/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-healthfitness.txt.b64",
+      "sha256": "f486a0389bef8b076d9f05c91d866bb487b3d3b19280410a2355085294dbc895",
+      "url": "https://android.googlesource.com/platform/packages/modules/HealthFitness/+/37f52da6d15b630868ff4338652a9f9e225e2bc6/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-location.txt.b64",
+      "sha256": "be5dbe919c19d4fcefe2a54d583a1ba572299ec7f99551f22f841673f873950c",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/location/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-media.txt.b64",
+      "sha256": "c4216085a800a81bebd8c6e56fa64a63cc1683f0af180f16f75220e32880da47",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/579b22cdf08d463034146603014a1eab2a08274a/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-mediaprovider.txt.b64",
+      "sha256": "ca32a1ebc453503b708cd5876e49285fcd69358afc7d1822f8ee1c53f00b670a",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/apex/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-ondevicepersonalization.txt.b64",
+      "sha256": "a8ec7817877a9f03c28a457e264bf4f447baa29ce98355ad7caebc5f4b70e467",
+      "url": "https://android.googlesource.com/platform/packages/modules/OnDevicePersonalization/+/3195f6b6babad2ab7c63bc7b28f9876c58e245ef/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-pdf.txt.b64",
+      "sha256": "770c45d926daffcf5f3fbf002c633dea76c760da2f4481e52f86cac169e1afbb",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/pdf/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-pdf-v.txt.b64",
+      "sha256": "839474ef478a55ab825d92c2bb6f16524404dade2bb3e01d1c452eca9ff51473",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/pdf/framework-v/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-profiling.txt.b64",
+      "sha256": "bab3d826605c9001f1af6fff34694a812f39800886e0ae1e937e24fe50c97a0f",
+      "url": "https://android.googlesource.com/platform/packages/modules/Profiling/+/80382258289dda9a692f3ea5f58b8bc41792ae43/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-sdkextensions.txt.b64",
+      "sha256": "4efc31dc0f37a030302cb704acc722da8fd5ae4c87d693e9caa11d03c24ea831",
+      "url": "https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/fdf46b5f21629f4716c705d3f0a5569dacca5bbe/java/android/os/ext/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-sdksandbox.txt.b64",
+      "sha256": "6283d43b0824f48bfb3142ed81db65742fc564d24bc88b0841bff42bc609bed9",
+      "url": "https://android.googlesource.com/platform/packages/modules/AdServices/+/563c714668050f1f628f74ac14e8655dbd391cbe/sdksandbox/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-framework-wifi.txt.b64",
+      "sha256": "989aa3ad2817e322d50445b65aab54e076b84faf91150ccc65a393e0f94f0312",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/a88d7fbb026bada1345124fc1afbbaa0a6b5498f/framework/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-icu.txt.b64",
+      "sha256": "03812b1c9b21a0791cd6988d99e243039694a6d65c5363b8090e2211d577bb3e",
+      "url": "https://android.googlesource.com/platform/external/icu/+/cf305aeb6df416fa81cfc98bd73d913ee781175d/android_icu4j/api/public/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-public-libcore.txt.b64",
+      "sha256": "4c01ab4e9ae357f9c2f5cf5f2973d01f0a08da8e9f94ae7765e48e87a2ed4ab5",
+      "url": "https://android.googlesource.com/platform/libcore/+/a996d969fdd17c6707b84544e5d1c35e0c25b5cb/api/current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-android.net.ipsec.ike.txt.b64",
+      "sha256": "b3f83107683fcfbdc997692728ab15349f4b5d1ff521aa638ffae1ce92865238",
+      "url": "https://android.googlesource.com/platform/packages/modules/IPsec/+/46aaa93155c50ceac2840703cbf42201e20394d7/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system.txt.b64",
+      "sha256": "98163216c03c072b57779b571021f77df8fcb734bd4d47f8ff9d977ec0e221a9",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/core/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-appsearch.txt.b64",
+      "sha256": "85e96bf01839db4c29915d5054d04431af756b7894edadf4ae9a935e2f382ebc",
+      "url": "https://android.googlesource.com/platform/packages/modules/AppSearch/+/5776d8d321cc3525886ff4b507eb7b448b865951/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-configinfrastructure.txt.b64",
+      "sha256": "24c4569d14b0815b3f5308c3e95f5e62754df5b57a80e063b72c70221f39a626",
+      "url": "https://android.googlesource.com/platform/packages/modules/ConfigInfrastructure/+/fd0d464d645c3419bf692d4b7c34b085b41155ef/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-connectivity.txt.b64",
+      "sha256": "d1a863d2769e9cfc93f9ea752ffc4a3f69f7aa1a3c0b3d45e837540725fb6760",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-connectivity-t.txt.b64",
+      "sha256": "f5ee5a5586f4bed6bc8b3bbf879f1eddc9203b990d513d129bea0552eb43cefd",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/framework-t/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-healthfitness.txt.b64",
+      "sha256": "24d6ccf4d9acc6f371c920d6bba08ae6849c6eabea15fdbd8d3646fe3a1382a9",
+      "url": "https://android.googlesource.com/platform/packages/modules/HealthFitness/+/37f52da6d15b630868ff4338652a9f9e225e2bc6/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-location.txt.b64",
+      "sha256": "d4ec95f726bc6777933ed210975845263efa95fee7703b7c1674f68e531605ca",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/4e43ad12e1b211f15152e9c5b16b0fe88e6b93f3/location/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-media.txt.b64",
+      "sha256": "bcd2570a8300e0028fa074badb6b79d0ebfde7873d4640d21f0805cc32b5c3ff",
+      "url": "https://android.googlesource.com/platform/packages/modules/Media/+/579b22cdf08d463034146603014a1eab2a08274a/apex/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-mediaprovider.txt.b64",
+      "sha256": "48e5c98975e2d851745230ca1d86a74ecb0907e0ebaa07c2ca007925ec7bc69f",
+      "url": "https://android.googlesource.com/platform/packages/providers/MediaProvider/+/8a53c6d378a9c6ff61ef751d260a1281985b93fe/apex/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-ondevicepersonalization.txt.b64",
+      "sha256": "31ec6d469479e44466ff71e0c3a7812dba96fef51512a20ca133f8925edf3aba",
+      "url": "https://android.googlesource.com/platform/packages/modules/OnDevicePersonalization/+/3195f6b6babad2ab7c63bc7b28f9876c58e245ef/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-scheduling.txt.b64",
+      "sha256": "76e15727ae02e1d22746a952be9c7a8855f9fad30b77a7e117d58c3be28d3872",
+      "url": "https://android.googlesource.com/platform/packages/modules/Scheduling/+/82f4ac84261a8f16f048072abc4a9b07567fa4e5/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-tethering.txt.b64",
+      "sha256": "86fd9253a0aaa4480a5c178987fa8c68702ea2ff6bc3b1de16224c549d4b95c4",
+      "url": "https://android.googlesource.com/platform/packages/modules/Connectivity/+/355670c19612b43b73d496fee4b4fc7d4c13bf01/Tethering/common/TetheringLib/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-uwb.txt.b64",
+      "sha256": "8640fcf48b93b99f99d88d5c8ba84131f108dfdd4d1d79869c3441b49b508d58",
+      "url": "https://android.googlesource.com/platform/packages/modules/Uwb/+/ad0ad840e8ecf9eeea28cf5dc8879aaf3eeb7f6e/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-35-system-framework-wifi.txt.b64",
+      "sha256": "4bcbe53ba27253089443835f337e1563f501dce7581c851539890c61c2fa3061",
+      "url": "https://android.googlesource.com/platform/packages/modules/Wifi/+/a88d7fbb026bada1345124fc1afbbaa0a6b5498f/framework/api/system-current.txt?format=TEXT"
+    },
+    {
+      "name": "historical-sdk-NOTICE.b64",
+      "sha256": "5546eab9b1e07d85da8f3d1f98727f4008b89c7fbf25907b62a8060f86066ded",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/57bb140be9e48cf08acba131f7463e461777bb8e/NOTICE?format=TEXT"
+    },
+    {
+      "name": "openssl-3.5.9.tar.gz",
+      "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+    },
+    {
+      "name": "sdk-36.1-test-current.txt.b64",
+      "sha256": "3156b898590f256deb31a493c138492d4841508996c1b39908e99c2edb3470fa",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/45034f0663f960d9ee5fb0a101a4732b71f6e2f4/core/api/test-current.txt?format=TEXT"
+    },
+    {
+      "name": "sdk-37.0-framework-flags.json",
+      "sha256": "1f8f3931d67a100b39734276286caeda943c4c412e07de8eaf2ed7e22375f0bc",
+      "url": "https://raw.githubusercontent.com/aosstudio/sdk-platform/d58daa71e8460248d5ddef2a85420685cb676dea/configs/framework-feature-flags-provenance.json"
+    },
+    {
+      "name": "sdk-37.0-module-lib-current.txt.b64",
+      "sha256": "104adb498622a7375db1b9ebec1ffb4adcff3270e0552ba07cd557163a5dc32d",
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/core/api/module-lib-current.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-public.txt.b64",
+      "sha256": "5dcb8685f75e1abc0e9ed6186d5d16403a7f7a69bffeca12184fe79fd61bb1ac",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/public/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-system.txt.b64",
+      "sha256": "6f7b22b6834783a55380ab7e942e45e20d86c9426411a49d5c66711ddc6f0186",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/system/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-module-lib.txt.b64",
+      "sha256": "d7a6fd6df199f70114e3dd027253acfde60a7e556a4f7adda2402355ad3fdb67",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/sdk_library/module-lib/framework-mediaprovider.txt?format=TEXT"
+    },
+    {
+      "name": "media-22-license.b64",
+      "sha256": "01cd5191f2c0ccdb7085cc8ec6db495c955eaed85546081304c1f9317699a368",
+      "url": "https://android.googlesource.com/platform/prebuilts/module_sdk/MediaProvider/+/3fcb655064f109bbb7285363dddd9e0092ce03d7/22/licenses/build/soong/licenses/LICENSE?format=TEXT"
+    },
+    {
+      "name": "aosstudio-system-stubs-37.0.jar",
+      "sha256": "46ded8857ae21e9e6a909f76a173c27a25a96c6648775fb03b8c4768d6b08f4d",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-system-stubs-37.0.jar"
+    }
+  ],
+  "libxaac": {
+    "commit": "8d9809f480fb56c68ff6b76927aceb382d55045e",
+    "sha256": "d4733560e3f875a76a5d467ad6d62e6a16b04cc51ecd70a92fef6df9ccdd8986",
+    "tree": "c24c5ee4113033384843ee7306cb2a9e7ec2bf13",
+    "url": "https://android.googlesource.com/platform/external/libxaac/+archive/8d9809f480fb56c68ff6b76927aceb382d55045e.tar.gz"
+  },
+  "webview": {
+    "name": "aosstudio-webview-x86_64.tar.zst",
+    "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
+    "archive_sha256": "d59e49b5699ef67c05a4db55757e4d636e6e89dc76cc439e54706cde494d324a",
+    "apk_sha256": "d1f3eb1c0c48973ebc0100da26ffebac09e4f9a835d45c6520f3fe9fe1280f6e"
+  }
+}

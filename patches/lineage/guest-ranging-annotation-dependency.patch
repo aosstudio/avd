@@ -1,0 +1,8 @@
+Ranging service sources import AndroidX annotations directly.
+
+--- a/ranging/service/Android.bp
++++ b/ranging/service/Android.bp
+@@ -49,2 +49,3 @@
+     libs: [
++        "androidx.annotation_annotation",
+         "error_prone_annotations",

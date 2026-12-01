@@ -1,0 +1,5 @@
+prebuilt_build_tool {
+    name: "mogrify",
+    src: "mogrify",
+    visibility: ["//vendor:__subpackages__"],
+}

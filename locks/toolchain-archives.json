@@ -1,0 +1,26 @@
+{
+  "prebuilts/clang/host/linux-x86/clang-r584948/lib/clang/22/include": {
+    "sha256": "4191bd6a2add83606a84453468957b975b71a93304f5c09ec6a8c6769dff8de5",
+    "tree": "dee9fa1731b50f718a3985a8befad9bfac0a0f33"
+  },
+  "prebuilts/clang/host/linux-x86/clang-r584948b": {
+    "sha256": "b36720dd78854b5636573c1b018c85d1da55b66258c39277271ea640d6b1a05d",
+    "tree": "eadc436b808b5f65f063b1adb965f25d657a1781"
+  },
+  "prebuilts/clang/host/linux-x86/clang-r596125": {
+    "sha256": "f3d2fe0b917bafc58d353b6de6aba442f292fd186461b7f56fe6d7f5aeadf52d",
+    "tree": "95fa94380c2c7cc6632328f2bd9c39a8fdad9d31"
+  },
+  "prebuilts/clang/host/linux-x86/soong": {
+    "sha256": "a057707f67803b1a24e2c6d3b0e3436ea3eb0105c979dc8b5a482ccb12413ab9",
+    "tree": "a852ff87eba8b7dd064b7671af175e980466d80e"
+  },
+  "prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8": {
+    "sha256": "515664057236ebeab371f0d0818a38ab4942a0a73bc8136c16327b83ec3e78c5",
+    "tree": "176ecabf6b07ca59930776fec851ae26332f0507"
+  },
+  "prebuilts/rust-toolchain/linux-x86/1.93.1": {
+    "sha256": "c43942d891ff59272b31bc62a379bb381f3b4baf4eea3dbd293990d06ade5dd4",
+    "tree": "80b7350456464f2f9569d73d163ff894460ce949"
+  }
+}

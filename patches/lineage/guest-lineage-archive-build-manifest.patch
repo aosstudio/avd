@@ -1,0 +1,19 @@
+Install the verified upstream manifest from the archive build input.
+
+Upstream manifest generation was restored in:
+https://github.com/LineageOS/android_vendor_lineage/commit/8bf4dfddac2163c5f3ab84f22626c106700b2519
+
+--- a/vendor/lineage/build/tasks/build-manifest_xml.mk
++++ b/vendor/lineage/build/tasks/build-manifest_xml.mk
+@@ -16,9 +16,9 @@
+ MANIFEST_EXCLUDES := |$(MANIFEST_EXCLUDES)
+ endif
+ 
+-$(INSTALLED_BUILD_MANIFEST_XML_TARGET):
++$(INSTALLED_BUILD_MANIFEST_XML_TARGET): $(LINEAGE_BUILD_MANIFEST_XML_INPUT)
+ 	mkdir -p $(dir $@)
+-	REPO_TRACE=0 python3 .repo/repo/repo manifest -o - -r | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
++	cat "$(LINEAGE_BUILD_MANIFEST_XML_INPUT)" | grep -Ev "proprietary_$(MANIFEST_EXCLUDES)" > $@
+ 
+ .PHONY: build-manifest.xml
+ build-manifest.xml: $(INSTALLED_BUILD_MANIFEST_XML_TARGET)

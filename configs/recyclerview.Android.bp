@@ -1,0 +1,35 @@
+package {
+    default_applicable_licenses: ["aosstudio_recyclerview_license"],
+}
+
+license {
+    name: "aosstudio_recyclerview_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+android_library {
+    name: "androidx.recyclerview_recyclerview",
+    srcs: ["src/main/java/**/*.java"],
+    resource_dirs: ["src/main/res"],
+    sdk_version: "37.0",
+    min_sdk_version: "23",
+    apex_available: [
+        "//apex_available:platform",
+        "//apex_available:anyapex",
+    ],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.customview_customview",
+        "androidx.customview_customview-poolingcontainer",
+        "androidx.profileinstaller_profileinstaller",
+        "jspecify",
+        "kotlin-stdlib",
+    ],
+    optimize: {
+        proguard_flags_files: ["src/main/keepRules/rules.keep"],
+        export_proguard_flags_files: true,
+    },
+}

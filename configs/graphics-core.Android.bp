@@ -1,0 +1,24 @@
+package {
+    default_applicable_licenses: ["aosstudio_androidx_graphics_core_license"],
+}
+
+license {
+    name: "aosstudio_androidx_graphics_core_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+cc_library_shared {
+    name: "libgraphics-core",
+    srcs: ["egl_utils.cpp", "graphics-core.cpp", "sc_test_utils.cpp", "sync_fence.cpp"],
+    cpp_std: "c++17",
+    cflags: ["-fvisibility=hidden"],
+    ldflags: ["-Wl,--undefined-version"],
+    version_script: "jni.lds",
+    shared_libs: ["libEGL", "libGLESv2", "libandroid", "libdl", "liblog"],
+    stl: "libc++_static",
+    sdk_version: "31",
+    min_sdk_version: "31",
+    installable: false,
+    visibility: ["//frameworks/base/packages/SystemUI"],
+}

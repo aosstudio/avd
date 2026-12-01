@@ -1,0 +1,26 @@
+package {
+    default_applicable_licenses: ["aosstudio_androidx_viewpager2_license"],
+}
+
+license {
+    name: "aosstudio_androidx_viewpager2_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+android_library {
+    name: "androidx.viewpager2_viewpager2",
+    srcs: ["src/main/java/**/*.java"],
+    resource_dirs: ["src/main/res"],
+    sdk_version: "37.0",
+    min_sdk_version: "21",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.fragment_fragment",
+        "androidx.recyclerview_recyclerview",
+    ],
+}

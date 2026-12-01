@@ -1,0 +1,66 @@
+Subject: Omit Firebase push from IMS entitlement
+
+Keep the boot-independent carrier entitlement query and provisioning UI.
+The AVD uses carrier HTTP queries without Google client libraries.
+
+--- a/Android.bp
++++ b/Android.bp
+@@ -35,18 +34,0 @@
+-        "firebase-encoders-jar",
+-        "firebase-common-aar",
+-        "firebase-components-aar",
+-        "firebase-iid-aar",
+-        "firebase-iid-interop-aar",
+-        "firebase-installations-aar",
+-        "firebase-installations-interop-aar",
+-        "firebase-messaging-aar",
+-        "play-services-basement-aar",
+-        "play-services-cloud-messaging-aar",
+-        "play-services-tasks-aar",
+-        "transport-api-aar",
+-        "firebase-measurement-connector-aar",
+-        "firebase-encoders-json-aar",
+-        "firebase-datatransport-aar",
+-        "play-services-stats-aar",
+-        "transport-runtime-aar",
+-        "transport-backend-cct-aar",
+@@ -60,0 +43 @@
++    exclude_srcs: ["src/com/android/imsserviceentitlement/fcm/*.java"],
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -25 +24,0 @@
+-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+@@ -64,2 +63,2 @@
+-        <!-- START: FCM related components -->
+-        <!-- The FcmReceiver is in GMS client lib; need to declare it here to receive FCM. -->
++        <!-- Firebase Cloud Messaging
++           The FcmReceiver is in GMS client lib; need to declare it here to receive FCM.
+@@ -87 +86 @@
+-        <!-- END: FCM related components -->
++        -->
+--- a/res/values/config.xml
++++ b/res/values/config.xml
+@@ -19,5 +19,2 @@
+-    <!-- Required for Firebase functionality to initialize FirebaseApp instance.
+-         These parameters can be found on this page:
+-         https://firebase.google.com/support/privacy/init-options
+-    -->
+-    <!-- Project ID -->
++    <!-- Firebase Cloud Messaging
++
+@@ -25 +22 @@
+-    <!-- App ID -->
++
+@@ -27 +24 @@
+-    <!-- API Key (client)-->
++
+@@ -28,0 +26 @@
++    -->
+--- a/src/com/android/imsserviceentitlement/ImsEntitlementApi.java
++++ b/src/com/android/imsserviceentitlement/ImsEntitlementApi.java
+@@ -33,2 +32,0 @@
+-import com.android.imsserviceentitlement.fcm.FcmTokenStore;
+-import com.android.imsserviceentitlement.fcm.FcmUtils;
+@@ -114,2 +111,0 @@
+-        FcmUtils.fetchFcmToken(mContext, mSubId);
+-        requestBuilder.setNotificationToken(FcmTokenStore.getToken(mContext, mSubId));

@@ -1,0 +1,57 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_sdk_baselines_license"],
+}
+
+license {
+    name: "aosstudio_avd_sdk_baselines_license",
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-GPL-2.0-with-classpath-exception",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-OpenSSL",
+        "SPDX-license-identifier-Unicode-DFS",
+        "SPDX-license-identifier-W3C",
+    ],
+    license_text: [
+        "historical-sdk-NOTICE",
+        "NOTICE.art-module-sdk",
+        "NOTICE.appsearch-module-sdk",
+        "NOTICE.frameworks-av-module-sdk",
+        "LICENSE.aosp-module-snapshots",
+        "LICENSE.libcore",
+        "NOTICE.libcore",
+        "NOTICE.libcore-ojluni",
+        "LICENSE.icu-runtime-history",
+        "LICENSE.conscrypt-module-sdk",
+        "NOTICE.conscrypt-module-sdk",
+        "LICENSE.harmony.conscrypt-module-sdk",
+        "LICENSE.netty.conscrypt-module-sdk",
+    ],
+}
+
+prebuilt_apis {
+    name: "sdk",
+    api_dirs: ["29", "30", "31", "33", "34", "35", "37.0", "current"],
+    next_api_dir: "37.0",
+    imports_sdk_version: "none",
+    imports_compile_dex: true,
+}
+
+filegroup {
+    name: "current_android_jar",
+    srcs: ["current/public/android.jar"],
+    visibility: [
+        "//external/cronet:__subpackages__",
+        "//frameworks/base/tools/aapt2/integration-tests/FlaggedResourcesTest",
+        "//system/apex/apexer",
+        "//system/apex/tests/testdata/sharedlibs/build:__subpackages__",
+        "//system/apex/tools",
+    ],
+}
+
+filegroup {
+    name: "finalized-api-flags",
+    srcs: ["*/finalized-flags.txt"],
+    visibility: ["//build/make/tools/aconfig:__subpackages__"],
+}

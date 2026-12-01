@@ -1,0 +1,278 @@
+Subject: Run Soong KSP actions with the public KSP CLI
+
+Keep the normal generated-source, resource, and classes outputs.
+The Java argument file retains namespaced processor options.
+
+Original KSP integration: https://issuetracker.google.com/issues/442809933
+--- a/build/soong/java/base.go
++++ b/build/soong/java/base.go
+@@ -1590,15 +1590,8 @@
+ 				kspResJar := android.PathForModuleOut(ctx, "ksp", "ksp-res.jar")
+ 				kspClassJar := android.PathForModuleOut(ctx, "ksp", "ksp-classes.jar")
+ 
+-				kspStub := android.PathForModuleOut(ctx, "ksp", jarName)
+-				kspCompileData := KotlinCompileData{
+-					diffFile:         kspStub.ReplaceExtension(ctx, "source_diff"),
+-					pcStateFileNew:   kspStub.ReplaceExtension(ctx, "pc_state.new"),
+-					pcStateFilePrior: kspStub.ReplaceExtension(ctx, "pc_state"),
+-				}
+-
+ 				j.kotlinKsp(ctx, kspJavaSrcJar, kspKotlinSrcJar, kspResJar, kspClassJar, j.properties.Annotation_processor_flags,
+-					uniqueSrcFiles, kotlinCommonSrcFiles, srcJars, kspCompileData, flags)
++					uniqueSrcFiles, kotlinCommonSrcFiles, srcJars, flags)
+ 				srcJars = append(srcJars, kspJavaSrcJar)
+ 				kotlinSrcJars = append(srcJars, kspKotlinSrcJar)
+ 				localImplementationJars = append(localImplementationJars, kspResJar, kspClassJar)
+--- a/build/soong/java/kotlin.go
++++ b/build/soong/java/kotlin.go
+@@ -19,6 +19,7 @@
+ 	"encoding/base64"
+ 	"encoding/binary"
+ 	"path/filepath"
++	"strconv"
+ 	"strings"
+ 
+ 	"android/soong/android"
+@@ -463,69 +464,23 @@
+ 	return associateJars
+ }
+ 
+-var kspIncrementalClean = pctx.AndroidStaticRule("ksp-partialcompileclean",
+-	blueprint.RuleParams{
+-		Command2: blueprint.NewCommand(android.Rm, ` -rf "$kspDir/out/caches"`),
+-	},
+-	"kspDir")
++const kspOutputJars = `${config.SoongZipCmd} -jar -write_if_changed -o $out -C $kspDir/out/java -D $kspDir/out/java && ` +
++	`${config.SoongZipCmd} -jar -write_if_changed -o $kotlinSrcJarOutputFile -C $kspDir/out/kotlin -D $kspDir/out/kotlin && ` +
++	`${config.SoongZipCmd} -jar -write_if_changed -o $resJarOutputFile -C $kspDir/out/resources -D $kspDir/out/resources && ` +
++	`${config.SoongZipCmd} -jar -write_if_changed -o $classJarOutputFile -C $kspDir/out/classes -D $kspDir/out/classes`
+ 
+ var kspProcessingRule = pctx.AndroidRemoteStaticRule("ksp", android.RemoteRuleSupports{},
+ 	blueprint.RuleParams{
+-		Command: `mkdir -p "$kspDir/out/java" "$kspDir/out/caches" "$kspDir/out/classes" "$kspDir/out/kotlin" "$kspDir/out/resources" && ` +
+-			` . ${config.UsePartialCompileFile} && ` +
+-			inputDeltaCmd + ` && ` +
++		Command: `rm -rf "$kspDir/out" "$srcJarDir" && ` +
++			`mkdir -p "$kspDir/out/java" "$kspDir/out/kotlin" "$kspDir/out/resources" "$kspDir/out/classes" "$kspDir/out/caches" && ` +
+ 			kotlinZipSyncCmd + ` && ` +
+-			`${config.KotlinKspClientBinary} ` +
+-			` -jvm-target=$kotlinJvmTarget ` +
+-			` -project-base-dir=. ` +
+-			` -module-name=$name ` +
+-			` -source-roots=@$out.rsp:@$srcJarDir/list ` +
+-			` -src-jars-dir=$srcJarDir` +
+-			` -libraries=@$classpath ` +
+-			` -friends=$friendArg ` +
+-			` -common-src-roots=$commonSrcRootArg ` +
+-			` -output-base-dir=$kspDir/out ` +
+-			` -java-output-dir=$kspDir/out/java ` +
+-			` -caches-dir=$kspDir/out/caches ` +
+-			` -class-output-dir=$kspDir/out/classes ` +
+-			` -kotlin-output-dir=$kspDir/out/kotlin ` +
+-			` -resource-output-dir=$kspDir/out/resources ` +
+-			` -source-delta-file=$sourceDeltaFile ` +
+-			` -incremental=$$([ "$$SOONG_USE_PARTIAL_COMPILE" = "true" ] && echo "true" || echo "false") ` +
+-			` -language-version=2.2 ` +
+-			` -api-version=2.2 ` +
+-			` -processor-options=$processorOptions ` +
+-			` $kspProcessorPath ` +
+-			`&& ` +
+-			`${config.SoongZipCmd} -jar -write_if_changed -o $out -C $kspDir/out/java -D $kspDir/out/java && ` +
+-			`${config.SoongZipCmd} -jar -write_if_changed -o $kotlinSrcJarOutputFile -C $kspDir/out/kotlin -D $kspDir/out/kotlin && ` +
+-			`${config.SoongZipCmd} -jar -write_if_changed -o $resJarOutputFile -C $kspDir/out/resources -D $kspDir/out/resources && ` +
+-			`${config.SoongZipCmd} -jar -write_if_changed -o $classJarOutputFile -C $kspDir/out/classes -D $kspDir/out/classes && ` +
+-			`if [ "$$SOONG_USE_PARTIAL_COMPILE" != "true" ]; then ` +
+-			`  rm -rf "$kspDir/out/*"; ` +
+-			`fi  && ` +
+-			moveDeltaStateFile,
+-		CommandDeps: []string{
+-			"${config.FindInputDeltaCmd}",
+-			"${config.GenKotlinBuildFileCmd}",
+-			"${config.JavaCmd}",
+-			"${config.KotlincCmd}",
+-			"${config.KotlinCompilerJar}",
+-			"${config.KotlinKspClientBinary}",
+-			"${config.SoongZipCmd}",
+-			"${config.UsePartialCompileFile}",
+-			"${config.ZipSyncCmd}",
+-		},
+-		Rspfile:         "$out.rsp",
+-		RspfileContent:  `$in`,
+-		Restat:          true,
+-		SandboxDisabled: true,
++			`${config.JavaCmd} @"$kspArgs" && ` +
++			kspOutputJars,
++		CommandDeps: []string{"${config.JavaCmd}", "${config.ZipSyncCmd}", "${config.SoongZipCmd}"},
++		Restat:      true,
+ 	},
+-	"kotlincFlags", "kspProcessorPath", "kotlinJvmTarget",
+-	"classpath", "fcp", "srcJars", "commonSrcFilesArg", "srcJarDir", "kspDir",
+-	"kotlinBuildFile", "name", "friendPathsArg", "friendArg", "processorOptions",
+-	"commonSrcRootArg", "kotlinSrcJarOutputFile", "resJarOutputFile", "classJarOutputFile",
+-	"newStateFile", "priorStateFile", "sourceDeltaFile")
++	"kspArgs", "kspDir", "srcJarDir", "srcJars", "kotlinSrcJarOutputFile",
++	"resJarOutputFile", "classJarOutputFile")
+ 
+ var kaptStubs = pctx.AndroidRemoteStaticRule("kaptStubs", android.RemoteRuleSupports{},
+ 	blueprint.RuleParams{
+@@ -572,7 +527,7 @@
+ 
+ func (j *Module) kotlinKsp(ctx android.ModuleContext, javaSrcJarOutputFile, kotlinSrcJarOutputFile,
+ 	resJarOutputFile, classJarOutputFile android.WritablePath, processorFlags []string,
+-	srcFiles, commonSrcFiles, srcJars android.Paths, compileData KotlinCompileData,
++	srcFiles, commonSrcFiles, srcJars android.Paths,
+ 	flags javaBuilderFlags) {
+ 
+ 	srcFiles = append(android.Paths(nil), srcFiles...)
+@@ -584,71 +539,100 @@
+ 	deps = append(deps, flags.processorPath...)
+ 	deps = append(deps, commonSrcFiles...)
+ 
+-	commonSrcsList := kotlinCommonSrcsList(ctx, commonSrcFiles)
+-	commonSrcFilesArg := ""
+-	commonSrcRootArg := ""
+-	if commonSrcsList.Valid() {
+-		deps = append(deps, commonSrcsList.Path())
+-		commonSrcFilesArg = "--common_srcs " + commonSrcsList.String()
+-		commonSrcRootArg = strings.Join(commonSrcFiles.Strings(), ":")
++	cliJars := android.PathsForSource(ctx, []string{
++		"external/ksp/aosstudio-cli/symbol-processing-aa-embeddable-2.2.20-2.0.2.jar",
++		"external/ksp/aosstudio-cli/symbol-processing-common-deps-2.2.20-2.0.2.jar",
++		"prebuilts/tools/common/m2/aosstudio-foundation/jars/symbol-processing-api-2.2.20-2.0.2.jar",
++		"external/ksp/aosstudio-cli/kotlin-stdlib-2.2.20.jar",
++		"external/ksp/aosstudio-cli/kotlinx-coroutines-core-jvm-1.6.4.jar",
++	})
++	name := filepath.Join(ctx.ModuleDir(), ctx.ModuleSubDir(), ctx.ModuleName(), "ksp")
++	kspDir := android.PathForModuleOut(ctx, "ksp")
++	srcJarDir := kspDir.Join(ctx, "srcJars")
++	projectDir := ctx.Config().Getenv("TOP")
++	if !filepath.IsAbs(projectDir) {
++		ctx.ModuleErrorf("KSP requires TOP to identify the absolute source directory")
++		return
++	}
++	outputDir := kspDir.Join(ctx, "out").String()
++	if !filepath.IsAbs(outputDir) {
++		outputDir = filepath.Join(projectDir, outputDir)
++	}
++	var kotlinRoots, javaRoots []string
++	for _, source := range srcFiles {
++		switch filepath.Ext(source.String()) {
++		case ".kt":
++			kotlinRoots = append(kotlinRoots, source.String())
++		case ".java":
++			javaRoots = append(javaRoots, source.String())
++		}
+ 	}
+-
+-	kspName := filepath.Join(ctx.ModuleDir(), ctx.ModuleSubDir(), ctx.ModuleName(), "ksp")
+-	kspName = strings.ReplaceAll(kspName, "/", "__")
+-
+-	classpathRspFile := android.PathForModuleOut(ctx, "ksp", "classpath.rsp")
+-	android.WriteFileRule(ctx, classpathRspFile, strings.Join(flags.kotlincClasspath.Strings(), "\n"))
+-	deps = append(deps, classpathRspFile)
+-	associateJars := getAssociateJars(ctx, j.properties.Associates)
+-	friendArg := ""
+-	if len(associateJars) > 0 {
+-		friendArg = strings.Join(associateJars.Strings(), ":")
++	if len(srcJars) > 0 {
++		kotlinRoots = append(kotlinRoots, srcJarDir.String())
++		javaRoots = append(javaRoots, srcJarDir.String())
++	}
++	adapter := android.PathForSource(ctx, "external/ksp/aosstudio-cli/KspWithOptions.java")
++	deps = append(deps, adapter)
++	// The Java launcher reads these arguments from a file because the combined
++	// SystemUI source and dependency lists can exceed the exec argument limit.
++	heap := "-Xmx2g"
++	if ctx.ModuleDir() == "frameworks/base/packages/SystemUI" {
++		heap = "-Xmx8g"
++	}
++	args := []string{
++		heap,
++		"-cp", strings.Join(cliJars.Strings(), ":"),
++		adapter.String(),
++		"-jvm-target=" + flags.javaVersion.StringForKotlinc(),
++		"-project-base-dir=" + projectDir,
++		"-module-name=" + strings.ReplaceAll(name, "/", "__"),
++		"-source-roots=" + strings.Join(kotlinRoots, ":"),
++		"-libraries=" + flags.kotlincClasspath.FormJavaClassPath(""),
++		"-output-base-dir=" + outputDir,
++		"-java-output-dir=" + filepath.Join(outputDir, "java"),
++		"-caches-dir=" + filepath.Join(outputDir, "caches"),
++		"-class-output-dir=" + filepath.Join(outputDir, "classes"),
++		"-kotlin-output-dir=" + filepath.Join(outputDir, "kotlin"),
++		"-resource-output-dir=" + filepath.Join(outputDir, "resources"),
++		"-incremental=false",
++		"-language-version=2.2",
++		"-api-version=2.2",
+ 	}
+-
+-	kspDir := android.PathForModuleOut(ctx, "ksp")
++	if len(javaRoots) > 0 {
++		args = append(args, "-java-source-roots="+strings.Join(javaRoots, ":"))
++	}
++	if len(commonSrcFiles) > 0 {
++		args = append(args, "-common-source-roots="+strings.Join(commonSrcFiles.Strings(), ":"))
++	}
++	if associates := getAssociateJars(ctx, j.properties.Associates); len(associates) > 0 {
++		args = append(args, "-friends="+strings.Join(associates.Strings(), ":"))
++	}
++	for _, flag := range processorFlags {
++		args = append(args, "--processor-option="+strings.ReplaceAll(flag, `\\:`, ":"))
++	}
++	args = append(args, strings.Join(flags.processorPath.Strings(), ":"))
++	for index, arg := range args {
++		args[index] = strconv.Quote(arg)
++	}
++	argsFile := kspDir.Join(ctx, "cli.args")
++	android.WriteFileRule(ctx, argsFile, strings.Join(args, "\n"))
+ 	ctx.Build(pctx, android.BuildParams{
+ 		Rule:            kspProcessingRule,
+-		Description:     "ksp annotation processing",
++		Description:     "KSP CLI annotation processing",
+ 		Output:          javaSrcJarOutputFile,
+ 		ImplicitOutputs: android.WritablePaths{kotlinSrcJarOutputFile, resJarOutputFile, classJarOutputFile},
+ 		Inputs:          append(srcFiles, srcJars...),
+-		Implicits:       deps,
++		Implicits:       append(append(deps, cliJars...), argsFile),
+ 		Args: map[string]string{
+-			"classpath":              classpathRspFile.String(),
+-			"fcp":                    flags.kotlincClasspath.FormJavaClassPath(""),
+-			"friendPathsArg":         flags.kotlincFriendPathsArg,
+-			"friendArg":              friendArg,
+-			"kotlincFlags":           flags.kotlincFlags,
+-			"kotlinJvmTarget":        flags.javaVersion.StringForKotlinc(),
+-			"commonSrcFilesArg":      commonSrcFilesArg,
+-			"commonSrcRootArg":       commonSrcRootArg,
+-			"srcJars":                strings.Join(srcJars.Strings(), " "),
+-			"srcJarDir":              kspDir.Join(ctx, "srcJars").String(),
+-			"processorOptions":       strings.Join(processorFlags, ":"),
+-			"kspProcessorPath":       strings.Join(flags.processorPath.Strings(), " "),
++			"kspArgs":                argsFile.String(),
+ 			"kspDir":                 kspDir.String(),
+-			"name":                   kspName,
++			"srcJarDir":              srcJarDir.String(),
++			"srcJars":                strings.Join(srcJars.Strings(), " "),
+ 			"kotlinSrcJarOutputFile": kotlinSrcJarOutputFile.String(),
+ 			"resJarOutputFile":       resJarOutputFile.String(),
+ 			"classJarOutputFile":     classJarOutputFile.String(),
+-			"newStateFile":           compileData.pcStateFileNew.String(),
+-			"priorStateFile":         compileData.pcStateFilePrior.String(),
+-			"sourceDeltaFile":        compileData.diffFile.String(),
+-		},
+-	})
+-
+-	cleanPhonyPath := android.PathForModuleOut(ctx, "partialcompileclean", kspName)
+-	ctx.Build(pctx, android.BuildParams{
+-		Rule:        kspIncrementalClean,
+-		Description: "ksp-partialcompileclean",
+-		Output:      cleanPhonyPath,
+-		Inputs:      android.Paths{},
+-		Args: map[string]string{
+-			"kspDir": kspDir.String(),
+ 		},
+-		PhonyOutput: true,
+ 	})
+-	ctx.Phony("partialcompileclean", cleanPhonyPath)
+ }
+ 
+ // kotlinKapt performs Kotlin-compatible annotation processing.  It takes .kt and .java sources and srcjars, and runs

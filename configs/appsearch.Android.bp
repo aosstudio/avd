@@ -1,0 +1,56 @@
+package {
+    default_applicable_licenses: ["aosstudio_androidx_appsearch_license"],
+}
+
+license {
+    name: "aosstudio_androidx_appsearch_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE.txt"],
+}
+
+java_import_host {
+    name: "androidx.appsearch_appsearch-compiler",
+    jars: ["appsearch-compiler-1.2.0-alpha01.jar"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.room_room-compiler-processing",
+        "aosstudio_room_host_dependencies",
+        "auto_service_annotations",
+        "auto_value_annotations",
+        "guava",
+        "javapoet",
+        "javax_annotation-api_1.3.2",
+        "jspecify",
+        "kotlin-stdlib",
+        "libauto_service_plugin",
+        "libauto_value_plugin",
+    ],
+}
+
+java_plugin {
+    name: "androidx.appsearch_appsearch-compiler-plugin",
+    static_libs: ["androidx.appsearch_appsearch-compiler"],
+    processor_class: "androidx.appsearch.compiler.AppSearchCompiler",
+}
+
+android_library {
+    name: "androidx.appsearch_appsearch",
+    srcs: ["src/main/java/**/*.java"],
+    resource_dirs: [],
+    sdk_version: "37.0",
+    min_sdk_version: "23",
+    java_version: "17",
+    apex_available: ["//apex_available:platform", "//apex_available:anyapex"],
+    plugins: ["androidx.appsearch_appsearch-compiler-plugin", "auto_service_plugin"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.collection_collection",
+        "androidx.concurrent_concurrent-futures",
+        "androidx.core_core",
+        "auto_service_annotations",
+        "guava",
+        "guava-listenablefuture-prebuilt-jar",
+        "jspecify",
+        "kotlin-stdlib",
+    ],
+}

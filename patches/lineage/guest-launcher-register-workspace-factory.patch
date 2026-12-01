@@ -1,0 +1,22 @@
+Subject: Register the existing Launcher3 Workspace AppFunctions factory
+
+The AVD builds and indexes the Workspace AppFunctions independently of
+Condo Planner. With its UI flag off, indexing still exposes the functions
+and execution falls back to an unavailable zero-argument constructor.
+Always register the existing Dagger-backed Workspace factory.
+
+Related flag issue: https://issuetracker.google.com/issues/450695990
+
+--- a/packages/apps/Launcher3/src/com/android/launcher3/LauncherApplication.java
++++ b/packages/apps/Launcher3/src/com/android/launcher3/LauncherApplication.java
+@@ -76,10 +76,8 @@
+     public AppFunctionConfiguration getAppFunctionConfiguration() {
+         Log.d("LauncherApp", "getAppFunctionConfiguration");
+         AppFunctionConfiguration.Builder builder = new AppFunctionConfiguration.Builder();
+-        if (Flags.condoPlanner()) {
+             builder.addEnclosingClassFactory(WorkspaceAppFunctions.class,
+                     () -> getAppComponent().getWorkspaceAppFunctions());
+-        }
+         return builder.build();
+     }
+ }

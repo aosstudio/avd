@@ -1,0 +1,1066 @@
+Use libxaac for the LineageOS AVD audio codecs
+
+Build the existing AOSP Codec2 XAAC decoder under the public AAC codec name.
+Use the locked libxaac AAC-LC encoder for mono and stereo. Stop registering
+the FDK xHE-AAC encoder and the in-process Rust decoder. Keep IAMF with
+the upstream option that disables only its AAC backend. Suppress Bluetooth
+A2DP AAC endpoint negotiation while leaving the remaining A2DP codecs.
+
+The default Android codec selection depends on the software component name
+and ranking. https://github.com/androidx/media/issues/3553
+The upstream libxaac input and format are pinned in locks/inputs.json.
+
+--- a/external/iamf_tools/Android.bp
++++ b/external/iamf_tools/Android.bp
+@@ -17,12 +17,12 @@
+ 
+ cc_library_static {
+     name: "iamf_tools",
++    cflags: ["-DIAMF_TOOLS_DISABLE_AAC_DECODER"],
+     export_include_dirs: [
+         "iamf/include/",
+     ],
+     shared_libs: [
+         "libFLAC",
+-        "libFraunhoferAAC",
+         "liblog",
+         "libopus",
+     ],
+@@ -44,7 +44,6 @@
+     // (rather than using include folders inside dependencies), so we add the roots
+     // of these dependencies here.
+     include_dirs: [
+-        "external/aac/cpp",
+         "external/abseil-cpp",
+         "external/flac",
+         "external/libopus",
+@@ -57,7 +56,6 @@
+         "iamf/cli/audio_frame_decoder.cc",
+         "iamf/cli/channel_label.cc",
+         "iamf/cli/cli_util.cc",
+-        "iamf/cli/codec/aac_decoder.cc",
+         "iamf/cli/codec/flac_decoder.cc",
+         "iamf/cli/codec/flac_decoder_stream_callbacks.cc",
+         "iamf/cli/codec/lpcm_decoder.cc",
+--- a/external/libxaac/Android.bp
++++ b/external/libxaac/Android.bp
+@@ -23,6 +23,8 @@
+ 
+ cc_library_static {
+     name: "libxaacdec",
++    min_sdk_version: "apex_inherit",
++    apex_available: ["//apex_available:platform", "com.android.media.swcodec"],
+ 
+     vendor_available: true,
+     host_supported: true,
+@@ -350,6 +352,8 @@
+ 
+ cc_library_static {
+     name: "libxaacenc",
++    min_sdk_version: "apex_inherit",
++    apex_available: ["//apex_available:platform", "com.android.media.swcodec"],
+ 
+     vendor_available: true,
+     host_supported: true,
+--- a/frameworks/av/media/codec2/components/aac/Android.bp
++++ b/frameworks/av/media/codec2/components/aac/Android.bp
+@@ -17,6 +17,7 @@
+     ],
+ }
+ 
++/*
+ cc_library {
+     name: "libcodec2_soft_aacdec",
+     defaults: [
+@@ -34,16 +35,19 @@
+     ],
+ }
+ 
++*/
++
+ cc_library {
+     name: "libcodec2_soft_aacenc",
+     defaults: [
+         "libcodec2_soft-defaults",
+         "libcodec2_soft_sanitize_all-defaults",
++        "libcodec2_soft_sanitize_cfi-defaults",
+     ],
+ 
+     srcs: ["C2SoftAacEnc.cpp"],
+ 
+-    shared_libs: [
+-        "libFraunhoferAAC",
++    static_libs: [
++        "libxaacenc",
+     ],
+ }
+--- a/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.cpp
++++ b/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.cpp
+@@ -14,7 +14,7 @@
+  * limitations under the License.
+  */
+ 
+-//#define LOG_NDEBUG 0
++// #define LOG_NDEBUG 0
+ #define LOG_TAG "C2SoftAacEnc"
+ #include <utils/Log.h>
+ 
+@@ -24,9 +24,13 @@
+ #include <SimpleC2Interface.h>
+ #include <media/stagefright/foundation/MediaDefs.h>
+ #include <media/stagefright/foundation/hexdump.h>
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
+ 
+ #include "C2SoftAacEnc.h"
+ 
++#if 0  // Original FDK encoder.
+ namespace android {
+ 
+ namespace {
+@@ -698,3 +702,412 @@
+     ALOGV("in %s", __func__);
+     delete factory;
+ }
++#endif
++
++namespace android {
++
++namespace {
++
++constexpr char COMPONENT_NAME[] = "c2.android.aac.encoder";
++
++// Tolerance (5us) during comparison to desensitize for rounding errors
++constexpr int64_t kTimestampToleranceUs = 5;
++
++}  // namespace
++
++class C2SoftAacEnc::IntfImpl : public SimpleInterface<void>::BaseParams {
++  public:
++    explicit IntfImpl(const std::shared_ptr<C2ReflectorHelper>& helper)
++        : SimpleInterface<void>::BaseParams(helper, COMPONENT_NAME, C2Component::KIND_ENCODER,
++                                            C2Component::DOMAIN_AUDIO, MEDIA_MIMETYPE_AUDIO_AAC) {
++        noPrivateBuffers();
++        noInputReferences();
++        noOutputReferences();
++        noInputLatency();
++        noTimeStretch();
++        setDerivedInstance(this);
++
++        addParameter(DefineParam(mAttrib, C2_PARAMKEY_COMPONENT_ATTRIBUTES)
++                             .withConstValue(new C2ComponentAttributesSetting(
++                                     C2Component::ATTRIB_IS_TEMPORAL))
++                             .build());
++
++        addParameter(DefineParam(mSampleRate, C2_PARAMKEY_SAMPLE_RATE)
++                             .withDefault(new C2StreamSampleRateInfo::input(0u, 44100))
++                             .withFields({C2F(mSampleRate, value)
++                                                  .oneOf({8000, 11025, 12000, 16000, 22050, 24000,
++                                                          32000, 44100, 48000})})
++                             .withSetter((Setter<decltype(*mSampleRate)>::StrictValueWithNoDeps))
++                             .build());
++
++        addParameter(DefineParam(mChannelCount, C2_PARAMKEY_CHANNEL_COUNT)
++                             .withDefault(new C2StreamChannelCountInfo::input(0u, 1))
++                             .withFields({C2F(mChannelCount, value).inRange(1, kMaxChannelCount)})
++                             .withSetter(Setter<decltype(*mChannelCount)>::StrictValueWithNoDeps)
++                             .build());
++
++        addParameter(DefineParam(mBitrate, C2_PARAMKEY_BITRATE)
++                             .withDefault(new C2StreamBitrateInfo::output(0u, 64000))
++                             .withFields({C2F(mBitrate, value).inRange(8000, 320000)})
++                             .withSetter(Setter<decltype(*mBitrate)>::NonStrictValueWithNoDeps)
++                             .build());
++
++        addParameter(DefineParam(mInputMaxBufSize, C2_PARAMKEY_INPUT_MAX_BUFFER_SIZE)
++                             .withDefault(new C2StreamMaxBufferSizeInfo::input(0u, 8192))
++                             .calculatedAs(MaxBufSizeCalculator, mChannelCount)
++                             .build());
++
++        addParameter(DefineParam(mProfileLevel, C2_PARAMKEY_PROFILE_LEVEL)
++                             .withConstValue(new C2StreamProfileLevelInfo::output(
++                                     0u, C2Config::PROFILE_AAC_LC, C2Config::LEVEL_UNUSED))
++                             .build());
++    }
++
++    uint32_t getSampleRate() const { return mSampleRate->value; }
++    uint32_t getChannelCount() const { return mChannelCount->value; }
++    uint32_t getBitrate() const { return mBitrate->value; }
++    static C2R MaxBufSizeCalculator(bool mayBlock, C2P<C2StreamMaxBufferSizeInfo::input>& me,
++                                    const C2P<C2StreamChannelCountInfo::input>& channelCount) {
++        (void)mayBlock;
++        me.set().value = 1024 * sizeof(short) * channelCount.v.value;
++        return C2R::Ok();
++    }
++
++  private:
++    std::shared_ptr<C2StreamSampleRateInfo::input> mSampleRate;
++    std::shared_ptr<C2StreamChannelCountInfo::input> mChannelCount;
++    std::shared_ptr<C2StreamBitrateInfo::output> mBitrate;
++    std::shared_ptr<C2StreamMaxBufferSizeInfo::input> mInputMaxBufSize;
++    std::shared_ptr<C2StreamProfileLevelInfo::output> mProfileLevel;
++};
++
++C2SoftAacEnc::C2SoftAacEnc(const char* name, c2_node_id_t id,
++                           const std::shared_ptr<IntfImpl>& intfImpl)
++    : SimpleC2Component(std::make_shared<SimpleInterface<IntfImpl>>(name, id, intfImpl)),
++      mIntf(intfImpl),
++      mSentCodecSpecificData(false),
++      mIsFirstFrame(true),
++      mAnchorTimeStampUs(0),
++      mProcessedSamplesSinceAnchorReset(0u),
++      mSignalledError(false),
++      mOutIndex(0u) {}
++
++C2SoftAacEnc::C2SoftAacEnc(const char* name, c2_node_id_t id,
++                           const std::shared_ptr<C2ReflectorHelper>& helper)
++    : C2SoftAacEnc(name, id, std::make_shared<IntfImpl>(helper)) {}
++
++C2SoftAacEnc::~C2SoftAacEnc() {
++    onReset();
++}
++
++c2_status_t C2SoftAacEnc::onInit() {
++    return C2_OK;
++}
++
++c2_status_t C2SoftAacEnc::initEncoder() {
++    mEncoderInput = {};
++    mEncoderInput.aot = AOT_AAC_LC;
++    mEncoderInput.i_channels = mIntf->getChannelCount();
++    mEncoderInput.i_samp_freq = mIntf->getSampleRate();
++    mEncoderInput.i_bitrate = mIntf->getBitrate();
++    mEncoderInput.frame_length = 1024;
++    mEncoderInput.ui_pcm_wd_sz = 16;
++    mEncoderInput.i_use_es = 1;
++    mEncoderInput.aac_config.bitreservoir_size = 768;
++
++    mEncoderOutput.malloc_xheaace = [](UWORD32 size, UWORD32 alignment) -> void* {
++        void* buffer = nullptr;
++        return posix_memalign(&buffer, std::max<size_t>(alignment, sizeof(void*)), size) == 0
++                       ? buffer
++                       : nullptr;
++    };
++    mEncoderOutput.free_xheaace = std::free;
++    const auto err = ixheaace_create(&mEncoderInput, &mEncoderOutput);
++    if ((err & IA_FATAL_ERROR) || mEncoderOutput.input_size <= 0 ||
++        !mEncoderOutput.mem_info_table[IA_MEMTYPE_INPUT].mem_ptr ||
++        !mEncoderOutput.mem_info_table[IA_MEMTYPE_OUTPUT].mem_ptr) {
++        ALOGE("Could not initialize libxaac encoder: %d", err);
++        return C2_CORRUPTED;
++    }
++    mPcm.resize(mEncoderOutput.input_size);
++    return C2_OK;
++}
++
++c2_status_t C2SoftAacEnc::onStop() {
++    ixheaace_delete(&mEncoderOutput);
++    mEncoderOutput = {};
++    mSentCodecSpecificData = false;
++    mIsFirstFrame = true;
++    mAnchorTimeStampUs = 0;
++    mProcessedSamplesSinceAnchorReset = 0;
++    mLastFrameEndTimestampUs.reset();
++    mSignalledError = false;
++    mPcmSize = 0;
++    return C2_OK;
++}
++
++void C2SoftAacEnc::onReset() {
++    (void)onStop();
++}
++
++void C2SoftAacEnc::onRelease() {
++    (void)onStop();
++}
++
++c2_status_t C2SoftAacEnc::onFlush_sm() {
++    return onStop();
++}
++
++static void MaybeLogTimestampWarning(long long lastFrameEndTimestampUs,
++                                     long long inputTimestampUs) {
++    using Clock = std::chrono::steady_clock;
++    thread_local Clock::time_point sLastLogTimestamp{};
++    thread_local int32_t sOverlapCount = -1;
++    if (Clock::now() - sLastLogTimestamp > std::chrono::minutes(1) || sOverlapCount < 0) {
++        AString countMessage = "";
++        if (sOverlapCount > 0) {
++            countMessage = AStringPrintf("(%d overlapping timestamp detected since last log)",
++                                         sOverlapCount);
++        }
++        ALOGI("Correcting overlapping timestamp: last frame ended at %lldus but "
++              "current frame is starting at %lldus. Using the last frame's end timestamp %s",
++              lastFrameEndTimestampUs, inputTimestampUs, countMessage.c_str());
++        sLastLogTimestamp = Clock::now();
++        sOverlapCount = 0;
++    } else {
++        ALOGV("Correcting overlapping timestamp: last frame ended at %lldus but "
++              "current frame is starting at %lldus. Using the last frame's end timestamp",
++              lastFrameEndTimestampUs, inputTimestampUs);
++        ++sOverlapCount;
++    }
++}
++
++void C2SoftAacEnc::process(const std::unique_ptr<C2Work>& work,
++                           const std::shared_ptr<C2BlockPool>& pool) {
++    // Initialize output work
++    work->result = C2_OK;
++    work->workletsProcessed = 1u;
++    work->worklets.front()->output.flags = work->input.flags;
++
++    if (mSignalledError) {
++        return;
++    }
++    bool eos = (work->input.flags & C2FrameData::FLAG_END_OF_STREAM) != 0;
++
++    uint32_t sampleRate = mIntf->getSampleRate();
++    uint32_t channelCount = mIntf->getChannelCount();
++
++    if (!mSentCodecSpecificData) {
++        work->result = initEncoder();
++        const auto& output = mEncoderOutput.mem_info_table[IA_MEMTYPE_OUTPUT];
++        const auto configSize = mEncoderOutput.i_out_bytes;
++        if (work->result != C2_OK || configSize <= 0 ||
++            static_cast<uint32_t>(configSize) > output.ui_size) {
++            mSignalledError = true;
++            work->result = C2_CORRUPTED;
++            return;
++        }
++        auto csd = C2StreamInitDataInfo::output::AllocUnique(configSize, 0u);
++        if (!csd) {
++            mSignalledError = true;
++            work->result = C2_NO_MEMORY;
++            return;
++        }
++        std::memcpy(csd->m.value, output.mem_ptr, configSize);
++        work->worklets.front()->output.configUpdate.push_back(std::move(csd));
++        mSentCodecSpecificData = true;
++    }
++
++    uint8_t temp[1];
++    C2ReadView view = mDummyReadView;
++    const uint8_t* data = temp;
++    size_t capacity = 0u;
++    if (!work->input.buffers.empty()) {
++        view = work->input.buffers[0]->data().linearBlocks().front().map().get();
++        data = view.data();
++        capacity = view.capacity();
++    }
++    c2_cntr64_t inputTimestampUs = work->input.ordinal.timestamp;
++    if (inputTimestampUs < mLastFrameEndTimestampUs.value_or(inputTimestampUs)) {
++        MaybeLogTimestampWarning(mLastFrameEndTimestampUs->peekll(), inputTimestampUs.peekll());
++        inputTimestampUs = *mLastFrameEndTimestampUs;
++    }
++    if (capacity > 0 || eos) {
++        // at the start of encoding or at a point where no audio frames were sent for encoding for
++        // brief period of time and restarted again with a new pts, reset the anchor timestamp. Use
++        // tolerance (5us) during comparison to desensitize for rounding errors
++        if (mIsFirstFrame ||
++            (inputTimestampUs - mLastFrameEndTimestampUs.value_or(inputTimestampUs)) >
++                    kTimestampToleranceUs) {
++            mProcessedSamplesSinceAnchorReset = 0;
++            mAnchorTimeStampUs = inputTimestampUs.peekll();
++            mIsFirstFrame = false;
++        }
++        mLastFrameEndTimestampUs = inputTimestampUs + (capacity / sizeof(int16_t) * 1000000ll /
++                                                       channelCount / sampleRate);
++    }
++
++    uint64_t inputIndex = work->input.ordinal.frameIndex.peeku();
++
++    class FillWork {
++      public:
++        FillWork(uint32_t flags, C2WorkOrdinalStruct ordinal,
++                 const std::shared_ptr<C2Buffer>& buffer)
++            : mFlags(flags), mOrdinal(ordinal), mBuffer(buffer) {}
++        ~FillWork() = default;
++
++        void operator()(const std::unique_ptr<C2Work>& work) {
++            work->worklets.front()->output.flags = (C2FrameData::flags_t)mFlags;
++            work->worklets.front()->output.buffers.clear();
++            work->worklets.front()->output.ordinal = mOrdinal;
++            work->workletsProcessed = 1u;
++            work->result = C2_OK;
++            if (mBuffer) {
++                work->worklets.front()->output.buffers.push_back(mBuffer);
++            }
++            ALOGV("timestamp = %lld, index = %lld, w/%s buffer", mOrdinal.timestamp.peekll(),
++                  mOrdinal.frameIndex.peekll(), mBuffer ? "" : "o");
++        }
++
++      private:
++        const uint32_t mFlags;
++        const C2WorkOrdinalStruct mOrdinal;
++        const std::shared_ptr<C2Buffer> mBuffer;
++    };
++
++    struct OutputBuffer {
++        std::shared_ptr<C2Buffer> buffer;
++        c2_cntr64_t timestampUs;
++    };
++    std::list<OutputBuffer> outputBuffers;
++
++    size_t offset = 0;
++    while (offset < capacity || (eos && mPcmSize > 0)) {
++        const auto copied = std::min(capacity - offset, mPcm.size() - mPcmSize);
++        std::memcpy(mPcm.data() + mPcmSize, data + offset, copied);
++        offset += copied;
++        mPcmSize += copied;
++        if (mPcmSize < mPcm.size() && (!eos || offset < capacity)) {
++            continue;
++        }
++        std::fill(mPcm.begin() + mPcmSize, mPcm.end(), 0);
++        std::memcpy(mEncoderOutput.mem_info_table[IA_MEMTYPE_INPUT].mem_ptr, mPcm.data(),
++                    mPcm.size());
++        mPcmSize = 0;
++        const auto err = ixheaace_process(mEncoderOutput.pv_ia_process_api_obj, &mEncoderInput,
++                                          &mEncoderOutput);
++        const auto& output = mEncoderOutput.mem_info_table[IA_MEMTYPE_OUTPUT];
++        const auto encodedSize = mEncoderOutput.i_out_bytes;
++        if ((err & IA_FATAL_ERROR) || encodedSize < 0 ||
++            static_cast<uint32_t>(encodedSize) > output.ui_size) {
++            mSignalledError = true;
++            work->result = C2_CORRUPTED;
++            return;
++        }
++        if (encodedSize == 0) {
++            continue;
++        }
++        std::shared_ptr<C2LinearBlock> block;
++        work->result = pool->fetchLinearBlock(
++                encodedSize, {C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE}, &block);
++        if (work->result != C2_OK) {
++            mSignalledError = true;
++            return;
++        }
++        auto view = block->map().get();
++        if (view.error() != C2_OK || view.size() < static_cast<uint32_t>(encodedSize)) {
++            mSignalledError = true;
++            work->result = C2_CORRUPTED;
++            return;
++        }
++        std::memcpy(view.data(), output.mem_ptr, encodedSize);
++        const auto timestamp =
++                mAnchorTimeStampUs + mProcessedSamplesSinceAnchorReset * 1000000LL / sampleRate;
++        mProcessedSamplesSinceAnchorReset += mPcm.size() / (channelCount * sizeof(int16_t));
++        outputBuffers.push_back({createLinearBuffer(block, 0, encodedSize), timestamp});
++    }
++
++    while (outputBuffers.size() > 1) {
++        const OutputBuffer& front = outputBuffers.front();
++        C2WorkOrdinalStruct ordinal = work->input.ordinal;
++        ordinal.frameIndex = mOutIndex++;
++        ordinal.timestamp = front.timestampUs;
++        cloneAndSend(inputIndex, work,
++                     FillWork(C2FrameData::FLAG_INCOMPLETE, ordinal, front.buffer));
++        outputBuffers.pop_front();
++    }
++    std::shared_ptr<C2Buffer> buffer;
++    C2WorkOrdinalStruct ordinal = work->input.ordinal;
++    ordinal.frameIndex = mOutIndex++;
++    if (!outputBuffers.empty()) {
++        ordinal.timestamp = outputBuffers.front().timestampUs;
++        buffer = outputBuffers.front().buffer;
++    }
++    // Mark the end of frame
++    FillWork((C2FrameData::flags_t)(eos ? C2FrameData::FLAG_END_OF_STREAM : 0), ordinal,
++             buffer)(work);
++}
++
++c2_status_t C2SoftAacEnc::drain(uint32_t drainMode, const std::shared_ptr<C2BlockPool>& pool) {
++    switch (drainMode) {
++        case DRAIN_COMPONENT_NO_EOS:
++            [[fallthrough]];
++        case NO_DRAIN:
++            // no-op
++            return C2_OK;
++        case DRAIN_CHAIN:
++            return C2_OMITTED;
++        case DRAIN_COMPONENT_WITH_EOS:
++            break;
++        default:
++            return C2_BAD_VALUE;
++    }
++
++    (void)pool;
++    return onStop();
++}
++
++class C2SoftAacEncFactory : public C2ComponentFactory {
++  public:
++    C2SoftAacEncFactory()
++        : mHelper(std::static_pointer_cast<C2ReflectorHelper>(
++                  GetCodec2PlatformComponentStore()->getParamReflector())) {}
++
++    virtual c2_status_t createComponent(c2_node_id_t id,
++                                        std::shared_ptr<C2Component>* const component,
++                                        std::function<void(C2Component*)> deleter) override {
++        *component = std::shared_ptr<C2Component>(
++                new C2SoftAacEnc(COMPONENT_NAME, id,
++                                 std::make_shared<C2SoftAacEnc::IntfImpl>(mHelper)),
++                deleter);
++        return C2_OK;
++    }
++
++    virtual c2_status_t createInterface(
++            c2_node_id_t id, std::shared_ptr<C2ComponentInterface>* const interface,
++            std::function<void(C2ComponentInterface*)> deleter) override {
++        *interface = std::shared_ptr<C2ComponentInterface>(
++                new SimpleInterface<C2SoftAacEnc::IntfImpl>(
++                        COMPONENT_NAME, id, std::make_shared<C2SoftAacEnc::IntfImpl>(mHelper)),
++                deleter);
++        return C2_OK;
++    }
++
++    virtual ~C2SoftAacEncFactory() override = default;
++
++  private:
++    std::shared_ptr<C2ReflectorHelper> mHelper;
++};
++
++}  // namespace android
++
++__attribute__((cfi_canonical_jump_table)) extern "C" ::C2ComponentFactory* CreateCodec2Factory() {
++    ALOGV("in %s", __func__);
++    return new ::android::C2SoftAacEncFactory();
++}
++
++__attribute__((cfi_canonical_jump_table)) extern "C" void DestroyCodec2Factory(
++        ::C2ComponentFactory* factory) {
++    ALOGV("in %s", __func__);
++    delete factory;
++}
+--- a/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.h
++++ b/frameworks/av/media/codec2/components/aac/C2SoftAacEnc.h
+@@ -19,21 +19,26 @@
+ 
+ #include <atomic>
+ #include <optional>
++#include <vector>
+ 
+ #include <SimpleC2Component.h>
+ #include <util/C2InterfaceHelper.h>
+ 
+-#include "aacenc_lib.h"
++extern "C" {
++#include "ixheaac_error_standards.h"
++#include "ixheaac_type_def.h"
++#include "ixheaace_api.h"
++}
+ 
+ namespace android {
+ 
+ class C2SoftAacEnc : public SimpleC2Component {
+-public:
++  public:
+     class IntfImpl;
+ 
+-    C2SoftAacEnc(const char *name, c2_node_id_t id, const std::shared_ptr<IntfImpl> &intfImpl);
+-    C2SoftAacEnc(const char *name, c2_node_id_t id,
+-                 const std::shared_ptr<C2ReflectorHelper> &helper);
++    C2SoftAacEnc(const char* name, c2_node_id_t id, const std::shared_ptr<IntfImpl>& intfImpl);
++    C2SoftAacEnc(const char* name, c2_node_id_t id,
++                 const std::shared_ptr<C2ReflectorHelper>& helper);
+     virtual ~C2SoftAacEnc();
+ 
+     // From SimpleC2Component
+@@ -42,23 +47,19 @@
+     void onReset() override;
+     void onRelease() override;
+     c2_status_t onFlush_sm() override;
+-    void process(
+-            const std::unique_ptr<C2Work> &work,
+-            const std::shared_ptr<C2BlockPool> &pool) override;
+-    c2_status_t drain(
+-            uint32_t drainMode,
+-            const std::shared_ptr<C2BlockPool> &pool) override;
++    void process(const std::unique_ptr<C2Work>& work,
++                 const std::shared_ptr<C2BlockPool>& pool) override;
++    c2_status_t drain(uint32_t drainMode, const std::shared_ptr<C2BlockPool>& pool) override;
+ 
+-private:
+-    static constexpr size_t kMaxChannelCount = 6;
+-    static constexpr size_t kRemainderBufSize = kMaxChannelCount * sizeof(int16_t);
++  private:
++    static constexpr size_t kMaxChannelCount = 2;
+ 
+     std::shared_ptr<IntfImpl> mIntf;
+ 
+-    HANDLE_AACENCODER mAACEncoder;
+-
+-    UINT mNumBytesPerInputFrame;
+-    UINT mOutBufferSize;
++    ixheaace_input_config mEncoderInput{};
++    ixheaace_output_config mEncoderOutput{};
++    std::vector<uint8_t> mPcm;
++    size_t mPcmSize = 0;
+ 
+     bool mSentCodecSpecificData;
+     bool mIsFirstFrame;
+@@ -72,13 +73,7 @@
+     bool mSignalledError;
+     std::atomic_uint64_t mOutIndex;
+ 
+-    // We support max 6 channels
+-    uint8_t mRemainder[kRemainderBufSize];
+-    size_t mRemainderLen;
+-
+-    status_t initEncoder();
+-
+-    status_t setAudioParams();
++    c2_status_t initEncoder();
+ 
+     C2_DO_NOT_COPY(C2SoftAacEnc);
+ };
+--- a/frameworks/av/media/codec2/components/iamf/Android.bp
++++ b/frameworks/av/media/codec2/components/iamf/Android.bp
+@@ -18,7 +18,6 @@
+     ],
+     shared_libs: [
+         "libFLAC",
+-        "libFraunhoferAAC",
+         "liblog",
+         "libopus",
+     ],
+--- a/frameworks/av/media/codec2/components/xaac/Android.bp
++++ b/frameworks/av/media/codec2/components/xaac/Android.bp
+@@ -8,7 +8,7 @@
+ }
+ 
+ cc_library {
+-    name: "libcodec2_soft_xaacdec",
++    name: "libcodec2_soft_aacdec",
+     defaults: [
+         "libcodec2_soft-defaults",
+         "libcodec2_soft_sanitize_all-defaults",
+--- a/frameworks/av/media/codec2/components/xaac/C2SoftXaacDec.cpp
++++ b/frameworks/av/media/codec2/components/xaac/C2SoftXaacDec.cpp
+@@ -58,7 +58,7 @@
+ 
+ namespace {
+ 
+-constexpr char COMPONENT_NAME[] = "c2.android.xaac.decoder";
++constexpr char COMPONENT_NAME[] = "c2.android.aac.decoder";
+ 
+ }  // namespace
+ 
+--- a/frameworks/av/media/codec2/components/xhe_aac/Android.bp
++++ b/frameworks/av/media/codec2/components/xhe_aac/Android.bp
+@@ -9,6 +9,7 @@
+ 
+ cc_library {
+     name: "libcodec2_soft_xheaacenc",
++    enabled: false,
+     defaults: [
+         "libcodec2_soft-defaults",
+         "libcodec2_soft_sanitize_all-defaults",
+@@ -20,6 +21,5 @@
+ 
+     static_libs: [
+         "android.media.swcodec.flags-aconfig-cc",
+-        "libFraunhoferXHEAACEnc",
+     ],
+ }
+--- a/frameworks/av/media/codec2/fuzzer/Android.bp
++++ b/frameworks/av/media/codec2/fuzzer/Android.bp
+@@ -226,7 +226,6 @@
+     ],
+ 
+     static_libs: [
+-        "libFraunhoferAAC",
+         "libcodec2_soft_aacdec",
+     ],
+ }
+@@ -332,7 +331,6 @@
+         "iamf_tools",
+         "libcodec2_soft_iamfdec",
+         "libFLAC",
+-        "libFraunhoferAAC",
+         "libopus",
+     ],
+ }
+@@ -400,11 +398,11 @@
+     ],
+ 
+     cflags: [
+-        "-DC2COMPONENTNAME=\"c2.android.xaac.decoder\"",
++        "-DC2COMPONENTNAME=\"c2.android.aac.decoder\"",
+     ],
+ 
+     static_libs: [
+         "libxaacdec",
+-        "libcodec2_soft_xaacdec",
++        "libcodec2_soft_aacdec",
+     ],
+ }
+--- a/frameworks/av/media/codec2/vndk/C2Store.cpp
++++ b/frameworks/av/media/codec2/vndk/C2Store.cpp
+@@ -1274,7 +1274,6 @@
+     // TODO: move this also into a .so so it can be updated
+     emplace("libcodec2_soft_aacdec.so");
+     emplace("libcodec2_soft_aacenc.so");
+-    emplace("libcodec2_soft_xheaacenc.so");
+     emplace("libcodec2_soft_amrnbdec.so");
+     emplace("libcodec2_soft_amrnbenc.so");
+     emplace("libcodec2_soft_amrwbdec.so");
+--- a/frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml
++++ b/frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml
+@@ -92,18 +92,10 @@
+     <Encoders>
+         <MediaCodec name="c2.android.aac.encoder" type="audio/mp4a-latm">
+             <Alias name="OMX.google.aac.encoder" />
+-            <Limit name="channel-count" max="6" />
+-            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+-            <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="bitrate" range="8000-960000" />
+-        </MediaCodec>
+-        <MediaCodec name="c2.android.xheaac.encoder" type="audio/mp4a-latm" rank="255">
+             <Limit name="channel-count" max="2" />
+-            <Limit name="sample-rate" ranges="16000,22050,24000,32000,44100,48000" />
++            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+             <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="bitrate" range="12000-320000" />
+-            <Limit name="quality" range="0-6"  default="3" />
+-            <Feature name="bitrate-modes" value="CBR,VBR" />
++            <Limit name="bitrate" range="8000-320000" />
+         </MediaCodec>
+         <MediaCodec name="c2.android.amrnb.encoder" type="audio/3gpp">
+             <Alias name="OMX.google.amrnb.encoder" />
+--- a/frameworks/av/media/libstagefright/data/media_codecs_sw.xml
++++ b/frameworks/av/media/libstagefright/data/media_codecs_sw.xml
+@@ -43,12 +43,6 @@
+             <Limit name="bitrate" range="6600-23850" />
+             <Attribute name="software-codec" />
+         </MediaCodec>
+-        <MediaCodec name="c2.android.inproc.aac.decoder" type="audio/mp4a-latm" rank="255">
+-            <Limit name="channel-count" max="8" />
+-            <Limit name="sample-rate" ranges="7350,8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+-            <Limit name="bitrate" range="8000-960000" />
+-            <Attribute name="software-codec" />
+-        </MediaCodec>
+         <MediaCodec name="c2.android.aac.decoder" type="audio/mp4a-latm">
+             <Alias name="OMX.google.aac.decoder" />
+             <Limit name="channel-count" max="8" />
+@@ -299,19 +293,10 @@
+     <Encoders>
+         <MediaCodec name="c2.android.aac.encoder" type="audio/mp4a-latm">
+             <Alias name="OMX.google.aac.encoder" />
+-            <Limit name="channel-count" max="6" />
+-            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+-            <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="bitrate" range="8000-960000" />
+-            <Attribute name="software-codec" />
+-        </MediaCodec>
+-        <MediaCodec name="c2.android.xheaac.encoder" type="audio/mp4a-latm" rank="255">
+             <Limit name="channel-count" max="2" />
+-            <Limit name="sample-rate" ranges="16000,22050,24000,32000,44100,48000" />
++            <Limit name="sample-rate" ranges="8000,11025,12000,16000,22050,24000,32000,44100,48000" />
+             <!-- also may support 64000, 88200  and 96000 Hz -->
+-            <Limit name="bitrate" range="12000-320000" />
+-            <Limit name="quality" range="0-6"  default="3" />
+-            <Feature name="bitrate-modes" value="CBR,VBR" />
++            <Limit name="bitrate" range="8000-320000" />
+             <Attribute name="software-codec" />
+         </MediaCodec>
+         <MediaCodec name="c2.android.amrnb.encoder" type="audio/3gpp">
+--- a/frameworks/av/media/module/codecserviceregistrant/Android.bp
++++ b/frameworks/av/media/module/codecserviceregistrant/Android.bp
+@@ -12,7 +12,6 @@
+     runtime_libs: [
+         "libcodec2_soft_aacdec",
+         "libcodec2_soft_aacenc",
+-        "libcodec2_soft_xheaacenc",
+         "libcodec2_soft_amrnbdec",
+         "libcodec2_soft_amrnbenc",
+         "libcodec2_soft_amrwbdec",
+--- a/frameworks/av/media/module/libapexcodecs/Android.bp
++++ b/frameworks/av/media/module/libapexcodecs/Android.bp
+@@ -77,13 +77,7 @@
+ 
+     srcs: [
+         "ApexCodecsStoreImpl.cpp",
+-    ] + select(release_flag("RELEASE_APEX_CODECS"), {
+-        true: [
+-            "C2ApexAacDec.cpp",
+-            "DrcPresModeWrapRustAac.cpp",
+-        ],
+-        default: [],
+-    }),
++    ],
+ 
+     shared_libs: select(release_flag("RELEASE_APEX_CODECS"), {
+         true: [
+@@ -107,13 +101,7 @@
+ 
+     static_libs: [
+         "android.media.codec-aconfig-cc",
+-    ] + select(release_flag("RELEASE_APEX_CODECS"), {
+-        true: [
+-            "libaac",
+-            "libaac_ffi",
+-        ],
+-        default: [],
+-    }),
++    ],
+ 
+     arch: {
+         arm64: {
+--- a/frameworks/av/media/module/libapexcodecs/ApexCodecsStoreImpl.cpp
++++ b/frameworks/av/media/module/libapexcodecs/ApexCodecsStoreImpl.cpp
+@@ -30,7 +30,6 @@
+ #ifdef ENABLE_APEX_CODECS
+ #include <android/api-level.h>
+ #include <util/C2InterfaceHelper.h>
+-#include "C2ApexAacDec.h"
+ 
+ #ifdef __aarch64__
+ #include "C2ApexOpusDec.h"
+@@ -117,11 +116,6 @@
+             }
+         }
+ #endif
+-        if (android::media::swcodec::flags::rust_aac_software_decoder()) {
+-            if (GetApiLevel() >= 37) {
+-                AddCodec<C2ApexAacDec>(&codecs);
+-            }
+-        }
+         std::erase_if(codecs, [](const auto &pair) {
+             return pair.second.traits == nullptr;
+         });
+--- a/packages/modules/Bluetooth/android/app/Android.bp
++++ b/packages/modules/Bluetooth/android/app/Android.bp
+@@ -79,7 +79,6 @@
+         "bluetooth_flags_c_lib",
+         "lib-bt-packets-avrcp",
+         "lib-bt-packets-base",
+-        "libFraunhoferAAC",
+         "libaconfig_storage_read_api_cc",
+         "libbase",
+         "libbluetooth_crypto_toolbox",
+--- a/packages/modules/Bluetooth/system/audio_hal_interface/Android.bp
++++ b/packages/modules/Bluetooth/system/audio_hal_interface/Android.bp
+@@ -192,7 +192,6 @@
+         "android.hardware.bluetooth@1.1",
+         "android.hardware.common-V2-ndk",
+         "android.hardware.common.fmq-V1-ndk",
+-        "libFraunhoferAAC",
+         "libPlatformProperties",
+         "libbase",
+         "libbluetooth_crypto_toolbox",
+--- a/packages/modules/Bluetooth/system/audio_hal_interface/fuzzer/Android.bp
++++ b/packages/modules/Bluetooth/system/audio_hal_interface/fuzzer/Android.bp
+@@ -56,7 +56,6 @@
+         "android.system.suspend-V1-ndk",
+         "android.system.suspend.control-V1-ndk",
+         "bluetooth_flags_c_lib_for_test",
+-        "libFraunhoferAAC",
+         "libPlatformProperties",
+         "libbase",
+         "libbluetooth_crypto_toolbox",
+--- a/packages/modules/Bluetooth/system/btif/Android.bp
++++ b/packages/modules/Bluetooth/system/btif/Android.bp
+@@ -191,7 +191,6 @@
+         "android.hardware.bluetooth.audio@2.1",
+         "bluetooth_constants-cpp",
+         "bluetooth_flags_c_lib_for_test",
+-        "libFraunhoferAAC",
+         "libbase",
+         "libbluetooth_crypto_toolbox",
+         "libbluetooth_gd",
+--- a/packages/modules/Bluetooth/system/stack/Android.bp
++++ b/packages/modules/Bluetooth/system/stack/Android.bp
+@@ -55,9 +55,6 @@
+         "libbluetooth_headers",
+     ],
+     include_dirs: [
+-        "external/aac/cpp/libAACdec/include",
+-        "external/aac/cpp/libAACenc/include",
+-        "external/aac/cpp/libSYS/include",
+         "external/libldac/abr/inc",
+         "external/libldac/inc",
+         "external/libopus/include",
+@@ -67,8 +64,6 @@
+     srcs: [
+         ":LegacyStackSdp",
+         "a2dp/a2dp_aac.cc",
+-        "a2dp/a2dp_aac_decoder.cc",
+-        "a2dp/a2dp_aac_encoder.cc",
+         "a2dp/a2dp_api.cc",
+         "a2dp/a2dp_codec_config.cc",
+         "a2dp/a2dp_ext.cc",
+@@ -731,7 +726,6 @@
+         "bluetooth_flags_c_lib_for_test",
+         "lib-bt-packets-avrcp",
+         "lib-bt-packets-base",
+-        "libFraunhoferAAC",
+         "libPlatformProperties",
+         "libbluetooth_crypto_toolbox",
+         "libbluetooth_gd",
+@@ -1224,9 +1218,6 @@
+         unit_test: true,
+     },
+     include_dirs: [
+-        "external/aac/cpp/libAACdec/include",
+-        "external/aac/cpp/libAACenc/include",
+-        "external/aac/cpp/libSYS/include",
+         "external/libldac/abr/inc",
+         "external/libldac/inc",
+         "external/libopus/include",
+@@ -1250,8 +1241,6 @@
+         ":TestMockAudioHalInterface",
+         ":TestMockBtif",
+         "a2dp/a2dp_aac.cc",
+-        "a2dp/a2dp_aac_decoder.cc",
+-        "a2dp/a2dp_aac_encoder.cc",
+         "a2dp/a2dp_codec_config.cc",
+         "a2dp/a2dp_ext.cc",
+         "a2dp/a2dp_sbc.cc",
+@@ -1289,7 +1278,6 @@
+     static_libs: [
+         "bluetooth_constants-cpp",
+         "bluetooth_flags_c_lib_for_test",
+-        "libFraunhoferAAC",
+         "libaconfig_storage_read_api_cc",
+         "libbase",
+         "libbluetooth_crypto_toolbox",
+--- a/packages/modules/Bluetooth/system/stack/a2dp/a2dp_aac.cc
++++ b/packages/modules/Bluetooth/system/stack/a2dp/a2dp_aac.cc
+@@ -40,7 +40,6 @@
+ #include "internal_include/bt_trace.h"
+ #include "osi/include/properties.h"
+ #include "stack/include/a2dp_aac_constants.h"
+-#include "stack/include/a2dp_aac_decoder.h"
+ #include "stack/include/a2dp_aac_encoder.h"
+ #include "stack/include/a2dp_api.h"
+ #include "stack/include/a2dp_codec_api.h"
+@@ -64,7 +63,6 @@
+   btav_a2dp_codec_bits_per_sample_t bits_per_sample;
+ } tA2DP_AAC_CIE;
+ 
+-static bool aac_source_caps_configured = false;
+ static tA2DP_AAC_CIE a2dp_aac_source_caps = {};
+ 
+ /* AAC Source codec capabilities */
+@@ -124,6 +122,7 @@
+         BTAV_A2DP_CODEC_BITS_PER_SAMPLE_16    // bits_per_sample
+ };
+ 
++#if 0
+ static const tA2DP_ENCODER_INTERFACE a2dp_encoder_interface_aac = {
+         a2dp_aac_encoder_init,
+         a2dp_aac_encoder_cleanup,
+@@ -144,6 +143,8 @@
+         nullptr,  // decoder_configure
+ };
+ 
++#endif
++
+ static tA2DP_STATUS A2DP_CodecInfoMatchesCapabilityAac(const tA2DP_AAC_CIE* p_cap,
+                                                        const uint8_t* p_codec_info,
+                                                        bool is_capability);
+@@ -644,6 +645,7 @@
+   return res.str();
+ }
+ 
++#if 0
+ const tA2DP_ENCODER_INTERFACE* A2DP_GetEncoderInterfaceAac(const uint8_t* p_codec_info) {
+   if (!A2DP_IsCodecValidAac(p_codec_info)) {
+     return NULL;
+@@ -660,6 +662,12 @@
+   return &a2dp_decoder_interface_aac;
+ }
+ 
++#endif
++
++const tA2DP_ENCODER_INTERFACE* A2DP_GetEncoderInterfaceAac(const uint8_t*) { return nullptr; }
++
++const tA2DP_DECODER_INTERFACE* A2DP_GetDecoderInterfaceAac(const uint8_t*) { return nullptr; }
++
+ bool A2DP_AdjustCodecAac(uint8_t* p_codec_info) {
+   tA2DP_AAC_CIE cfg_cie;
+ 
+@@ -671,6 +679,8 @@
+   return true;
+ }
+ 
++static bool aac_source_caps_configured = false;
++
+ static void aac_source_caps_initialize() {
+   if (aac_source_caps_configured) {
+     return;
+@@ -688,14 +698,9 @@
+   aac_source_caps_configured = true;
+ }
+ 
+-bool A2DP_InitCodecConfigAac(AvdtpSepConfig* p_cfg) {
+-  aac_source_caps_initialize();
+-  return A2DP_BuildInfoAac(AVDT_MEDIA_TYPE_AUDIO, &a2dp_aac_source_caps, p_cfg->codec_info);
+-}
++bool A2DP_InitCodecConfigAac(AvdtpSepConfig*) { return false; }
+ 
+-bool A2DP_InitCodecConfigAacSink(AvdtpSepConfig* p_cfg) {
+-  return A2DP_BuildInfoAac(AVDT_MEDIA_TYPE_AUDIO, &a2dp_aac_sink_caps, p_cfg->codec_info);
+-}
++bool A2DP_InitCodecConfigAacSink(AvdtpSepConfig*) { return false; }
+ 
+ A2dpCodecConfigAacSource::A2dpCodecConfigAacSource(btav_a2dp_codec_priority_t codec_priority)
+     : A2dpCodecConfigAacBase(BTAV_A2DP_CODEC_INDEX_SOURCE_AAC, "AAC", codec_priority, true) {
+@@ -724,15 +729,11 @@
+ 
+ A2dpCodecConfigAacSource::~A2dpCodecConfigAacSource() {}
+ 
+-bool A2dpCodecConfigAacSource::init() {
+-  // Load the encoder
+-  if (!A2DP_LoadEncoderAac()) {
+-    log::error("cannot load the encoder");
+-    return false;
+-  }
++bool A2dpCodecConfigAacSource::init() { return false; }
+ 
+-  return true;
+-}
++#ifdef __ANDROID__
++void A2dpCodecConfigAacSource::debug_codec_dump(int fd) { A2dpCodecConfig::debug_codec_dump(fd); }
++#endif
+ 
+ bool A2dpCodecConfigAacSource::useRtpHeaderMarkerBit() const { return true; }
+ 
+@@ -1367,15 +1368,7 @@
+ 
+ A2dpCodecConfigAacSink::~A2dpCodecConfigAacSink() {}
+ 
+-bool A2dpCodecConfigAacSink::init() {
+-  // Load the decoder
+-  if (!A2DP_LoadDecoderAac()) {
+-    log::error("cannot load the decoder");
+-    return false;
+-  }
+-
+-  return true;
+-}
++bool A2dpCodecConfigAacSink::init() { return false; }
+ 
+ bool A2dpCodecConfigAacSink::useRtpHeaderMarkerBit() const {
+   // TODO: This method applies only to Source codecs
+--- a/packages/modules/Bluetooth/system/stack/test/fuzzers/Android.bp
++++ b/packages/modules/Bluetooth/system/stack/test/fuzzers/Android.bp
+@@ -36,7 +36,6 @@
+         "android.system.suspend-V1-ndk",
+         "android.system.suspend.control-V1-ndk",
+         "bluetooth_flags_c_lib_for_test",
+-        "libFraunhoferAAC",
+         "libPlatformProperties",
+         "libbluetooth_crypto_toolbox",
+         "libbluetooth_gd",
+--- a/packages/modules/Bluetooth/system/test/suite/Android.bp
++++ b/packages/modules/Bluetooth/system/test/suite/Android.bp
+@@ -59,7 +59,6 @@
+         "lib-bt-packets",
+         "lib-bt-packets-avrcp",
+         "lib-bt-packets-base",
+-        "libFraunhoferAAC",
+         "libPlatformProperties",
+         "libbluetooth_log",
+         "libbluetooth_metrics_mock",

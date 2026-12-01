@@ -1,0 +1,27 @@
+AndroidX BuildCompat references SdkExtensions. Resolve it against the platform
+API while optimizing these APKs.
+
+--- a/packages/modules/Wifi/WifiDialog/Android.bp
++++ b/packages/modules/Wifi/WifiDialog/Android.bp
+@@ -26,2 +26,3 @@
+         "framework-bluetooth.stubs.module_lib",
++        "framework-sdkextensions.stubs.module_lib",
+         "framework-telecom.stubs.module_lib",
+--- a/packages/modules/Connectivity/service/ServiceConnectivityResources/Android.bp
++++ b/packages/modules/Connectivity/service/ServiceConnectivityResources/Android.bp
+@@ -38,2 +38,3 @@
+         "framework-location.stubs.module_lib",
++        "framework-sdkextensions.stubs.module_lib",
+     ],
+--- a/packages/modules/Nfc/NfcNci/Android.bp
++++ b/packages/modules/Nfc/NfcNci/Android.bp
+@@ -126,2 +126,3 @@
+         "framework-permission.stubs.module_lib",
++        "framework-sdkextensions.stubs.module_lib",
+         "framework-statsd.stubs.module_lib",
+--- a/packages/modules/AppSearch/apk/Android.bp
++++ b/packages/modules/AppSearch/apk/Android.bp
+@@ -70,2 +70,3 @@
+     ],
++    libs: ["framework-sdkextensions.stubs.module_lib"],
+     compile_multilib: "first",

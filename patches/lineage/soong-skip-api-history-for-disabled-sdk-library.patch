@@ -1,0 +1,21 @@
+Subject: Skip historical API edges for disabled java_sdk_library modules
+
+The cp2a release leaves the modular on-device intelligence library disabled.
+The API 37 release carries its enabled platform counterpart's API history.
+The early component mutator still requests the disabled library's history,
+while the regular dependency mutator already skips disabled modules.
+Preserve other component edges and enabled libraries' compatibility checks.
+
+--- a/java/sdk_library.go
++++ b/java/sdk_library.go
+@@ -1470,6 +1470,10 @@
+ 		// Add a dependency on the stubs source in order to access both stubs source and api information.
+ 		ctx.AddVariationDependencies(nil, apiScope.stubsSourceAndApiTag, module.droidstubsModuleName(apiScope))
+ 
++		if !module.Enabled(ctx) {
++			continue
++		}
++
+ 		// Add dependencies on the latest finalized version of the API .txt file.
+ 		latestApiModuleName := module.latestApiModuleName(apiScope)
+ 		ctx.AddDependency(module, apiScope.latestApiModuleTag, latestApiModuleName)

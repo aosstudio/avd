@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["aosstudio_pocketfft_license"],
+}
+
+license {
+    name: "aosstudio_pocketfft_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD-3-Clause",
+    ],
+    license_text: [
+        "LICENSE-APACHE-2.0",
+        "LICENSE.md",
+        "POCKETFFT-NOTICE",
+    ],
+}
+
+cc_library_static {
+    name: "libaosstudio_pocketfft",
+    host_supported: true,
+    vendor_available: true,
+    sdk_version: "current",
+    min_sdk_version: "30",
+    stl: "libc++_static",
+    srcs: ["guest_fft.cc"],
+    cppflags: ["-fexceptions"],
+    export_include_dirs: ["."],
+    sanitize: {
+        integer_overflow: true,
+    },
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.adservices",
+        "com.android.extservices",
+        "com.android.ondevicepersonalization",
+    ],
+}

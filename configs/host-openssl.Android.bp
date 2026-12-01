@@ -1,0 +1,42 @@
+package {
+    default_applicable_licenses: ["aosstudio_avd_host_openssl_license"],
+}
+
+license {
+    name: "aosstudio_avd_host_openssl_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["openssl-3.5.9/LICENSE.txt"],
+}
+
+cc_prebuilt_library_static {
+    name: "libopenssl_ssl",
+    visibility: ["//external/python/cpython3:__pkg__"],
+    host_supported: true,
+    device_supported: false,
+    enabled: false,
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+            srcs: ["openssl-3.5.9/libssl.a"],
+        },
+    },
+    export_include_dirs: ["openssl-3.5.9/include"],
+    static_libs: ["libopenssl_crypto"],
+    strip: { none: true },
+}
+
+cc_prebuilt_library_static {
+    name: "libopenssl_crypto",
+    visibility: [":__pkg__", "//external/python/cpython3:__pkg__"],
+    host_supported: true,
+    device_supported: false,
+    enabled: false,
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+            srcs: ["openssl-3.5.9/libcrypto.a"],
+        },
+    },
+    export_include_dirs: ["openssl-3.5.9/include"],
+    strip: { none: true },
+}
