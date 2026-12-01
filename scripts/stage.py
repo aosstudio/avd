@@ -26,8 +26,6 @@ from release_cache import ReleaseCache
 from source_inputs import (
     ARCHIVE_LOCKS,
     SDK_PLATFORM_FILES,
-    Project,
-    checkout,
     files,
     generated_api_files,
     historical_platform_files,
@@ -69,14 +67,6 @@ SDK_HISTORY_FILES = [
     ),
     *(f"baselines/{path}" for path in generated_api_files()),
 ]
-SOURCE_CACHE_SAMPLES = {
-    "build/blueprint",
-    "external/go-cmp",
-    "external/rust/android-crates-io/crates/android_log-sys",
-    "prebuilts/clang/host/linux-x86/soong",
-    "external/emboss",
-}
-HOST_BOOTSTRAP_PROJECTS = {"build/make", "external/one-true-awk"}
 
 
 def output(name: str, value: str) -> None:
@@ -171,49 +161,6 @@ def source_archives(*, seed: bool) -> Path:
         else:
             cache.restore(inputs, inputs, directory)
     return directory
-
-
-def check_source_cache() -> None:
-    cache = registry_input_cache()
-    directory = OUT / "source-archives"
-    bootstrap: list[Project] = []
-    for lock in ARCHIVE_LOCKS:
-        selection = projects(lock)
-        samples = [
-            project.archive
-            for project in selection
-            if str(project.path) in SOURCE_CACHE_SAMPLES
-        ]
-        if len(samples) != 1:
-            raise ValueError(f"Expected one source cache sample for {lock}")
-        for project in selection:
-            if str(project.path) in HOST_BOOTSTRAP_PROJECTS:
-                bootstrap.append(project)
-                samples.append(project.archive)
-        cache.restore([project.archive for project in selection], samples, directory)
-    source_files = files()
-    api = source_files[PurePosixPath("prebuilts/sdk/37.0/public/api/android.txt")]
-    cache.restore(list(source_files.values()), [api], directory)
-
-    source = STATE / "source"
-    host_tools = STATE / "host-tools"
-    checkout(
-        sorted(bootstrap, key=lambda project: project.path.parts), directory, source
-    )
-    build_host_tools(source, host_tools, STATE / "host-path")
-
-    acp_source = source / "build/make/tools/acp/acp.c"
-    acp_copy = STATE / "acp-copy.c"
-    subprocess.run([host_tools / "acp", acp_source, acp_copy], check=True)
-    if acp_source.read_bytes() != acp_copy.read_bytes():
-        raise ValueError("The rebuilt acp did not copy the source sample")
-    result = subprocess.check_output(
-        [host_tools / "one-true-awk", "{ total += $1 } END { print total }"],
-        input=b"3\n5\n",
-    )
-    if result != b"8\n":
-        raise ValueError("The rebuilt awk did not sum the sample")
-    print("Built and verified acp and One True Awk from cached sources offline.")
 
 
 def build_host_tools(source: Path, host_tools: Path, host_path: Path) -> None:
@@ -715,9 +662,6 @@ def main() -> None:
         return
     ensure_disk()
     if args.command == "inputs":
-        if args.stage == "cache-check":
-            check_source_cache()
-            return
         if args.stage != "plan":
             parser.error("Only plan populates the input cache")
         restore_releases("seed")

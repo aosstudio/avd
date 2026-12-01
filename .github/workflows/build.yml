@@ -2,11 +2,6 @@ name: Build LineageOS AVD
 
 on:
   workflow_dispatch:
-    inputs:
-      cache_only:
-        description: Fill the upstream input cache without building the image
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -24,22 +19,9 @@ jobs:
     uses: ./.github/workflows/build-stage.yml
     with:
       stage: plan
-      cache_only: ${{ inputs.cache_only }}
-
-  cache-check:
-    needs: plan
-    if: inputs.cache_only
-    permissions:
-      contents: read
-      packages: read
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: cache-check
-      cache_only: true
 
   prepare:
     needs: plan
-    if: '!inputs.cache_only'
     permissions:
       contents: write
       packages: read

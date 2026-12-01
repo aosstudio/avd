@@ -15,19 +15,16 @@ cp -a -- "$source/external/one-true-awk"/. "$work/"
 make --directory "$work" --jobs=1 a.out
 install -m 0755 -- "$work/a.out" "$tools/one-true-awk"
 
-# The cache check extracts only the inputs for its bootstrap sample.
 yasm=$source/prebuilts/misc/linux-x86/yasm
-if [[ -f $yasm/yasm-1.2.0.tar.gz ]]; then
-    mkdir -- "$work/yasm"
-    tar -xzf "$yasm/yasm-1.2.0.tar.gz" --strip-components=1 -C "$work/yasm"
-    (
-        cd -- "$work/yasm"
-        CFLAGS='-O2 -std=gnu17' ./configure
-        make --jobs=4 yasm
-    )
-    install -m 0755 -- "$work/yasm/yasm" "$tools/yasm"
-    ln -s -- ../../../build-tools/linux-x86/bin/yasm "$yasm/yasm"
-fi
+mkdir -- "$work/yasm"
+tar -xzf "$yasm/yasm-1.2.0.tar.gz" --strip-components=1 -C "$work/yasm"
+(
+    cd -- "$work/yasm"
+    CFLAGS='-O2 -std=gnu17' ./configure
+    make --jobs=4 yasm
+)
+install -m 0755 -- "$work/yasm/yasm" "$tools/yasm"
+ln -s -- ../../../build-tools/linux-x86/bin/yasm "$yasm/yasm"
 
 parser=$source/prebuilts/build-tools/aosstudio-parser-tools
 bison_data=$source/prebuilts/build-tools/common/bison

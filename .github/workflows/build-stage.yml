@@ -6,9 +6,6 @@ on:
       stage:
         required: true
         type: string
-      cache_only:
-        type: boolean
-        default: false
     outputs:
       matrices:
         value: ${{ jobs.stage.outputs.matrices }}
@@ -34,18 +31,18 @@ jobs:
 
       - name: Check the branch draft
         id: cache
-        if: inputs.stage != 'verify' && !inputs.cache_only
+        if: inputs.stage != 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py lookup "$STAGE"
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-        if: inputs.stage == 'plan' || inputs.stage == 'cache-check' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
+        if: inputs.stage == 'plan' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
         with:
           version: '1.4.0'
 
       - name: Authenticate to the private input registry
-        if: inputs.stage == 'plan' || inputs.stage == 'cache-check' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
+        if: inputs.stage == 'plan' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
         env:
           GHCR_TOKEN: ${{ github.token }}
         run: |
@@ -61,18 +58,8 @@ jobs:
           python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
             --report out/split/input-disk.jsonl -- python scripts/stage.py inputs plan
 
-      - name: Install cache check prerequisites
-        if: inputs.stage == 'cache-check'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends bison bubblewrap build-essential flex m4
-
-      - name: Restore cached inputs and compile host tools offline
-        if: inputs.stage == 'cache-check'
-        run: python scripts/stage.py inputs cache-check
-
       - name: Install build prerequisites
-        if: steps.cache.outputs.needs_inputs == 'true' && !inputs.cache_only
+        if: steps.cache.outputs.needs_inputs == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
@@ -80,14 +67,14 @@ jobs:
             libxml2-utils lz4 perl rsync unzip xxd zip zlib1g-dev zstd
 
       - name: Download this run's build plan
-        if: inputs.stage != 'plan' && steps.cache.outputs.hit == 'false' && !inputs.cache_only
+        if: inputs.stage != 'plan' && steps.cache.outputs.hit == 'false'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: avd-plan
+          name: plan.tar.zst
           path: out/split
 
       - name: Build and save the stage output
-        if: steps.cache.outputs.hit == 'false' && !inputs.cache_only
+        if: steps.cache.outputs.hit == 'false'
         env:
           AVD_GRAPH_MISS: ${{ steps.cache.outputs.graph_miss }}
           GH_TOKEN: ${{ github.token }}
@@ -103,12 +90,12 @@ jobs:
             --report out/split/disk.jsonl -- python scripts/stage.py build "$STAGE"
 
       - name: Upload this run's build plan
-        if: inputs.stage == 'plan' && !inputs.cache_only
+        if: inputs.stage == 'plan'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: avd-plan
+          name: plan.tar.zst
           path: out/split/plan.tar.zst
-          compression-level: 0
+          archive: false
           if-no-files-found: error
           overwrite: true
 
@@ -123,7 +110,7 @@ jobs:
 
       - name: Set job matrices
         id: matrices
-        if: inputs.stage == 'plan' && !inputs.cache_only
+        if: inputs.stage == 'plan'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py matrices "$STAGE"
@@ -161,7 +148,7 @@ jobs:
           fi
 
       - name: Publish nightly release
-        if: inputs.stage == 'verify' && github.ref == 'refs/heads/main' && vars.AVD_NIGHTLY_RELEASE_ENABLED == 'true'
+        if: inputs.stage == 'verify' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

@@ -45,8 +45,6 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04 and uses the private `ghcr.io/aosstudio/avd-build-inputs` cache. Grant the repository's Actions workflows access to the package.
 
-Select **cache_only** to populate the upstream source and Release caches for the selected branch. A separate job with read-only registry access restores samples from the source groups and uses the regular host bootstrap script to build and check `acp` and One True Awk with networking disabled.
-
 The `plan` job checks the OCI cache on every run and fills missing entries from the upstream archive and AOSStudio Release locks, including when the cached build graph is current. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
@@ -91,6 +89,4 @@ The Plan job restores `plan-graph.tar.zst` and `plan-support.tar.zst` independen
 
 ### Publish a nightly build
 
-Before enabling public Nightlies, satisfy the FFmpeg corresponding-source and relink obligations for WebView and qualify release signing. Set the repository Actions variable `AVD_NIGHTLY_RELEASE_ENABLED` to `true` once those prerequisites are complete. [Android release signing](https://source.android.com/docs/core/ota/sign_builds)
-
-Run **Build LineageOS AVD** on `main` with `cache_only` disabled. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow uploads that ZIP to the `latest` tag as the `Nightly build` prerelease, including when the image job reused the ZIP.
+Run **Build LineageOS AVD** on `main`. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow uploads that ZIP to the `latest` tag as the `Nightly build` prerelease, including when the image job reused the ZIP.
