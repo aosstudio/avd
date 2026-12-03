@@ -667,7 +667,7 @@
   "webview": {
     "name": "aosstudio-webview-x86_64.tar.zst",
     "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
-    "archive_sha256": "d59e49b5699ef67c05a4db55757e4d636e6e89dc76cc439e54706cde494d324a",
-    "apk_sha256": "d1f3eb1c0c48973ebc0100da26ffebac09e4f9a835d45c6520f3fe9fe1280f6e"
+    "archive_sha256": "0e8e6b0597f7638d38fba7f3cb5444a0b6afe6fe5307da6b99b1967e68949294",
+    "apk_sha256": "5234f2c3897add44c454024095b9b4d954380c9bd2f989fb7f5ed46167178cec"
   }
 }
