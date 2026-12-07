@@ -8,11 +8,11 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-from typing import Literal, cast
+from typing import cast
 from zipfile import ZipFile
 
 from build_common.release_cache import ReleaseCache
-from input_cache import Download, InputCache, fetch_group
+from input_cache import Download, fetch_group
 from plan import (
     BUILD,
     PRODUCT,
@@ -53,7 +53,6 @@ MINIDEBUG = [
 ]
 SUPPORT_ARCHIVES = ["minidebug.tar.zst", "sdk-history.tar.zst", "host-openssl.tar.zst"]
 HOST_FRAMEWORK = ["host-framework/jarjar.jar", "host-framework/turbine.jar"]
-InputMode = Literal["seed", "restore", "download"]
 SDK_HISTORY_FILES = [
     "Android.bp",
     "NOTICE.txt",
@@ -86,11 +85,6 @@ def ensure_disk() -> None:
         raise ValueError(f"Use a disk-backed build directory: {STATE}")
     if shutil.disk_usage(STATE).free < 8 * 1024**3:
         raise ValueError("The AVD build needs at least 8 GiB of free space in reserve")
-
-
-def registry_input_cache() -> InputCache:
-    repository = os.environ["GITHUB_REPOSITORY"].lower()
-    return InputCache(f"ghcr.io/{repository}-build-inputs")
 
 
 def fetch_releases(stage: str) -> None:
@@ -138,33 +132,20 @@ def fetch_releases(stage: str) -> None:
         list(workers.map(download, roles))
 
 
-def materialize_inputs(
-    inputs: list[Download], directory: Path, mode: InputMode
-) -> None:
-    if mode == "download":
-        fetch_group(inputs, directory)
-        return
-    cache = registry_input_cache()
-    if mode == "seed":
-        cache.seed(inputs, directory)
-    else:
-        cache.restore(inputs, inputs, directory)
-
-
-def plan_inputs(mode: InputMode) -> Path:
+def plan_inputs() -> Path:
     lock = json.loads((ROOT / "locks/inputs.json").read_text())
     inputs = [Download(**entry) for entry in lock["plan_inputs"]]
     directory = OUT / "plan-archives"
-    materialize_inputs(inputs, directory, mode)
+    fetch_group(inputs, directory)
     return directory
 
 
-def source_archives(mode: InputMode) -> Path:
+def source_archives() -> Path:
     directory = OUT / "source-archives"
     groups = [[project.archive for project in projects(lock)] for lock in ARCHIVE_LOCKS]
     groups.append(list(files().values()))
     for inputs in groups:
-        materialize_inputs(inputs, directory, mode)
+        fetch_group(inputs, directory)
     return directory
 
 
@@ -270,7 +251,6 @@ def build_environment(
     *,
     graph_miss: bool = False,
     support_hit: bool = False,
-    source_mode: InputMode = "restore",
 ) -> dict[str, str]:
     source = STATE / "source"
     host_tools = STATE / "host-tools"
@@ -295,7 +275,7 @@ def build_environment(
         ["bash", "scripts/inputs.sh", stage, "--offline"], env=env, check=True
     )
     env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
-    prepare(source_archives(source_mode), source)
+    prepare(source_archives(), source)
     stage_kotlin(source)
     stage_lint_api(source)
     stage_r8(source)
@@ -315,14 +295,12 @@ def build_environment(
             restore_support(SUPPORT)
         else:
             SUPPORT.mkdir()
-            build_plan_support(env, source, openssl, source_mode)
+            build_plan_support(env, source, openssl)
     return env
 
 
-def build_plan_support(
-    env: dict[str, str], source: Path, openssl: Path, source_mode: InputMode
-) -> None:
-    inputs = plan_inputs(source_mode)
+def build_plan_support(env: dict[str, str], source: Path, openssl: Path) -> None:
+    inputs = plan_inputs()
     commands = (
         (
             "Prepare the host OpenSSL files",
@@ -702,14 +680,14 @@ def main() -> None:
                 stdout=report,
                 check=True,
             )
-        env = build_environment("plan", graph_miss=True, source_mode="download")
+        env = build_environment("plan", graph_miss=True)
         subprocess.run(["bash", "scripts/build.sh", args.stage], env=env, check=True)
         return
     if args.command == "inputs":
         if args.stage != "plan":
             parser.error("Only plan populates the input cache")
-        plan_inputs("seed")
-        source_archives("seed")
+        plan_inputs()
+        source_archives()
         return
     cache = ReleaseCache(
         os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"], project="AVD"

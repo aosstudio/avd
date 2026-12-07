@@ -42,7 +42,7 @@ jobs:
       - uses: ./build-common/actions/setup-oras
         if: inputs.stage == 'plan' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
 
-      - name: Cache locked upstream inputs
+      - name: Fetch locked upstream inputs
         if: inputs.stage == 'plan'
         run: |
           mkdir -p out/split

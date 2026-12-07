@@ -1,22 +1,18 @@
-"""Populate the workflow's OCI cache from locked upstream downloads."""
+"""Download and verify the locked upstream inputs."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from hashlib import sha1, sha256
-import json
+from hashlib import sha1
 import os
 from pathlib import Path, PurePosixPath
 import re
-import subprocess
 import tarfile
-from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic, sleep
 
 from build_common.fetch import fetch_verified, sha256_file
 
 
-ARTIFACT_TYPE = "application/vnd.aosstudio.avd.inputs.v1"
 GITILES_TEXT_LOCK = Lock()
 next_gitiles_text_request = 0.0
 
@@ -126,15 +122,23 @@ class Download:
         )
 
     def fetch(self, path: Path) -> None:
-        if self.url.startswith(
-            "https://android.googlesource.com/"
-        ) and self.url.endswith("?format=TEXT"):
-            pace_gitiles_text()
+        pace = (
+            pace_gitiles_text
+            if self.url.startswith("https://android.googlesource.com/")
+            and self.url.endswith("?format=TEXT")
+            else None
+        )
         if self.tree is not None:
-            fetch_verified(path, self.url, self.tree, checksum=self._tree_checksum)
+            fetch_verified(
+                path,
+                self.url,
+                self.tree,
+                checksum=self._tree_checksum,
+                before_download=pace,
+            )
         else:
             assert self.sha256 is not None
-            fetch_verified(path, self.url, self.sha256)
+            fetch_verified(path, self.url, self.sha256, before_download=pace)
 
 
 def fetch_group(inputs: list[Download], directory: Path) -> None:
@@ -148,115 +152,3 @@ def fetch_group(inputs: list[Download], directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=4) as workers:
         list(workers.map(fetch, inputs))
-
-
-class InputCache:
-    def __init__(self, repository: str) -> None:
-        self.repository = repository
-
-    def manifest(self, reference: str) -> dict[str, str] | None:
-        result = subprocess.run(
-            ["oras", "manifest", "fetch", reference],
-            text=True,
-            capture_output=True,
-        )
-        if result.returncode:
-            failure = result.stderr.strip()
-            if failure.endswith(": not found") or "MANIFEST_UNKNOWN" in failure:
-                return None
-            raise RuntimeError(f"Cannot look up {reference}: {failure}")
-        manifest = json.loads(result.stdout)
-        if manifest.get("artifactType") != ARTIFACT_TYPE:
-            raise ValueError(f"Unexpected artifact type at {reference}")
-        layers = {
-            layer["annotations"]["org.opencontainers.image.title"]: layer["digest"]
-            for layer in manifest["layers"]
-        }
-        if len(layers) != len(manifest["layers"]):
-            raise ValueError(f"Duplicate layer names at {reference}")
-        return layers
-
-    def lookup(self, inputs: list[Download]) -> tuple[str, dict[str, str] | None]:
-        digest = sha256(
-            json.dumps(
-                sorted((item.name, item.tree or item.sha256) for item in inputs),
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
-        reference = f"{self.repository}:{digest}"
-        cached = self.manifest(reference)
-        if cached is not None and (
-            cached.keys() != {item.name for item in inputs}
-            or any(
-                not re.fullmatch(r"sha256:[0-9a-f]{64}", cached[item.name])
-                or (item.tree is None and cached[item.name] != f"sha256:{item.sha256}")
-                for item in inputs
-            )
-        ):
-            raise ValueError(
-                f"Input cache content does not match the lock at {reference}"
-            )
-        return reference, cached
-
-    def seed(self, inputs: list[Download], directory: Path) -> None:
-        reference, layers = self.lookup(inputs)
-        if layers is not None:
-            print(f"Reuse {reference}", flush=True)
-            return
-
-        fetch_group(inputs, directory)
-        print(f"Publish {reference}", flush=True)
-        subprocess.run(
-            [
-                "oras",
-                "push",
-                "--artifact-type",
-                ARTIFACT_TYPE,
-                "--annotation",
-                f"org.opencontainers.image.source=https://github.com/{os.environ['GITHUB_REPOSITORY']}",
-                reference,
-                *(f"{item.name}:application/octet-stream" for item in inputs),
-            ],
-            cwd=directory,
-            check=True,
-        )
-        # GHCR can acknowledge a push before the new tag becomes readable.
-        for delay in (0, 1, 2, 4, 8):
-            sleep(delay)
-            if self.lookup(inputs)[1] is not None:
-                return
-        raise RuntimeError(f"Input cache is missing after publish at {reference}")
-
-    def restore(
-        self, inputs: list[Download], selected: list[Download], directory: Path
-    ) -> None:
-        reference, layers = self.lookup(inputs)
-        if layers is None:
-            raise ValueError(f"Run the plan job to populate {reference}")
-        digests = layers
-
-        def restore_one(item: Download) -> None:
-            output = directory / item.name
-            if output.exists():
-                item.check(output)
-                return
-            with TemporaryDirectory(dir=directory) as scratch:
-                temporary = Path(scratch) / item.name
-                subprocess.run(
-                    [
-                        "oras",
-                        "blob",
-                        "fetch",
-                        "--output",
-                        temporary,
-                        f"{self.repository}@{digests[item.name]}",
-                    ],
-                    check=True,
-                )
-                item.check(temporary)
-                temporary.replace(output)
-
-        print(f"Restore {len(selected)} inputs from {reference}", flush=True)
-        directory.mkdir(parents=True, exist_ok=True)
-        with ThreadPoolExecutor(max_workers=4) as workers:
-            list(workers.map(restore_one, selected))
