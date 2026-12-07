@@ -659,7 +659,7 @@
     },
     {
       "name": "aosstudio-system-stubs-37.0.jar",
-      "sha256": "46ded8857ae21e9e6a909f76a173c27a25a96c6648775fb03b8c4768d6b08f4d",
+      "sha256": "d20ed1513bd483768476624502b0c13ef298afedb72bf672ea8ae5c01385cbf6",
       "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-system-stubs-37.0.jar"
     }
   ],
