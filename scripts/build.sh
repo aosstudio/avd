@@ -64,7 +64,7 @@ if not output.exists() or output.read_text(encoding="utf-8") != document:
     output.write_text(document, encoding="utf-8")
 PY
 
-history_files=$(PYTHONPATH="$root/scripts" "${PYTHON:-python3}" - "$history" "$work" <<'PY'
+history_files=$(PYTHONPATH="$root/build-common/python:$root/scripts" "${PYTHON:-python3}" - "$history" "$work" <<'PY'
 from pathlib import Path
 import sys
 from source_inputs import sdk_history_mounts, sdk_resource_jars
@@ -178,5 +178,4 @@ fi
 "${sandbox[@]}" /bin/cp -- "$artifact" "/mnt/artifacts/${archive##*/}.new"
 unzip -p "$archive.new" x86_64/kernel-ranchu | cmp - "$kernel/kernel-6.12"
 mv -T -- "$archive.new" "$archive"
-cp -- "$lock" "$out/local/build-inputs.json"
 printf '%s\n' "$archive"

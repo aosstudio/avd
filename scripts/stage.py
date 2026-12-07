@@ -1,15 +1,18 @@
 """Build one AVD stage and exchange its declared outputs."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
-from typing import cast
+from tempfile import TemporaryDirectory
+from typing import Literal, cast
 from zipfile import ZipFile
 
-from input_cache import Download, InputCache
+from build_common.release_cache import ReleaseCache
+from input_cache import Download, InputCache, fetch_group
 from plan import (
     BUILD,
     PRODUCT,
@@ -22,7 +25,6 @@ from plan import (
     safe_output,
     write_plan,
 )
-from release_cache import ReleaseCache
 from source_inputs import (
     ARCHIVE_LOCKS,
     SDK_PLATFORM_FILES,
@@ -51,6 +53,7 @@ MINIDEBUG = [
 ]
 SUPPORT_ARCHIVES = ["minidebug.tar.zst", "sdk-history.tar.zst", "host-openssl.tar.zst"]
 HOST_FRAMEWORK = ["host-framework/jarjar.jar", "host-framework/turbine.jar"]
+InputMode = Literal["seed", "restore", "download"]
 SDK_HISTORY_FILES = [
     "Android.bp",
     "NOTICE.txt",
@@ -87,13 +90,10 @@ def ensure_disk() -> None:
 
 def registry_input_cache() -> InputCache:
     repository = os.environ["GITHUB_REPOSITORY"].lower()
-    return InputCache(
-        f"ghcr.io/{repository}-build-inputs",
-        ["--registry-config", os.environ["AVD_GHCR_CONFIG"]],
-    )
+    return InputCache(f"ghcr.io/{repository}-build-inputs")
 
 
-def restore_releases(stage: str) -> None:
+def fetch_releases(stage: str) -> None:
     lock = json.loads((ROOT / "locks/inputs.json").read_text())
     entries = {
         role: Download(entry["name"], entry["url"], entry["sha256"])
@@ -103,63 +103,68 @@ def restore_releases(stage: str) -> None:
     entries["webview"] = Download(
         webview["name"], webview["url"], webview["archive_sha256"]
     )
-    cache = registry_input_cache()
-    inputs = list(entries.values())
-    archive_dir = OUT / "archives"
-    if stage == "seed":
-        cache.seed(inputs, archive_dir)
+    roles = ["jdk", "guest-kernel", "webview"]
+    if stage == "verify":
+        roles.extend(
+            [
+                "emulator",
+                "platform-tools",
+                "cmdline-tools",
+                "sdk-platform",
+                "build-tools",
+                "kotlin-compiler",
+                "sdk-examples",
+            ]
+        )
     else:
-        roles = ["jdk", "guest-kernel", "webview"]
-        if stage == "verify":
-            roles.extend(
-                [
-                    "emulator",
-                    "platform-tools",
-                    "cmdline-tools",
-                    "sdk-platform",
-                    "build-tools",
-                    "kotlin-compiler",
-                    "sdk-examples",
-                ]
-            )
-        else:
-            roles.extend(
-                [
-                    "aosp-host-tools",
-                    "aosp-host-tools-java",
-                    "build-tools",
-                    "cmdline-tools",
-                    "go",
-                    "kotlin-compiler",
-                ]
-            )
-            if stage == "plan":
-                roles.append("sdk-platform")
-        cache.restore(inputs, [entries[role] for role in roles], archive_dir)
+        roles.extend(
+            [
+                "aosp-host-tools",
+                "aosp-host-tools-java",
+                "build-tools",
+                "cmdline-tools",
+                "go",
+                "kotlin-compiler",
+            ]
+        )
+        if stage == "plan":
+            roles.append("sdk-platform")
+
+    def download(role: str) -> None:
+        item = entries[role]
+        item.fetch(OUT / "archives" / item.name)
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        list(workers.map(download, roles))
 
 
-def plan_inputs(*, seed: bool) -> Path:
-    lock = json.loads((ROOT / "locks/inputs.json").read_text())
-    inputs = [Download(**entry) for entry in lock["plan_inputs"]]
-    directory = OUT / "plan-archives"
+def materialize_inputs(
+    inputs: list[Download], directory: Path, mode: InputMode
+) -> None:
+    if mode == "download":
+        fetch_group(inputs, directory)
+        return
     cache = registry_input_cache()
-    if seed:
+    if mode == "seed":
         cache.seed(inputs, directory)
     else:
         cache.restore(inputs, inputs, directory)
+
+
+def plan_inputs(mode: InputMode) -> Path:
+    lock = json.loads((ROOT / "locks/inputs.json").read_text())
+    inputs = [Download(**entry) for entry in lock["plan_inputs"]]
+    directory = OUT / "plan-archives"
+    materialize_inputs(inputs, directory, mode)
     return directory
 
 
-def source_archives(*, seed: bool) -> Path:
+def source_archives(mode: InputMode) -> Path:
     directory = OUT / "source-archives"
-    cache = registry_input_cache()
     groups = [[project.archive for project in projects(lock)] for lock in ARCHIVE_LOCKS]
     groups.append(list(files().values()))
     for inputs in groups:
-        if seed:
-            cache.seed(inputs, directory)
-        else:
-            cache.restore(inputs, inputs, directory)
+        materialize_inputs(inputs, directory, mode)
     return directory
 
 
@@ -261,7 +266,11 @@ def stage_r8(source: Path) -> None:
 
 
 def build_environment(
-    stage: str, *, graph_miss: bool = False, support_hit: bool = False
+    stage: str,
+    *,
+    graph_miss: bool = False,
+    support_hit: bool = False,
+    source_mode: InputMode = "restore",
 ) -> dict[str, str]:
     source = STATE / "source"
     host_tools = STATE / "host-tools"
@@ -281,12 +290,12 @@ def build_environment(
         "GH_TOKEN",
     ):
         env.pop(variable, None)
-    restore_releases(stage)
+    fetch_releases(stage)
     subprocess.run(
         ["bash", "scripts/inputs.sh", stage, "--offline"], env=env, check=True
     )
     env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
-    prepare(source_archives(seed=False), source)
+    prepare(source_archives(source_mode), source)
     stage_kotlin(source)
     stage_lint_api(source)
     stage_r8(source)
@@ -306,12 +315,14 @@ def build_environment(
             restore_support(SUPPORT)
         else:
             SUPPORT.mkdir()
-            build_plan_support(env, source, openssl)
+            build_plan_support(env, source, openssl, source_mode)
     return env
 
 
-def build_plan_support(env: dict[str, str], source: Path, openssl: Path) -> None:
-    inputs = plan_inputs(seed=False)
+def build_plan_support(
+    env: dict[str, str], source: Path, openssl: Path, source_mode: InputMode
+) -> None:
+    inputs = plan_inputs(source_mode)
     commands = (
         (
             "Prepare the host OpenSSL files",
@@ -619,36 +630,53 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
         tar_paths(tree, destination, info["exports"])
 
 
+def verify_image(archive: Path) -> None:
+    if not archive.is_file():
+        raise FileNotFoundError(archive)
+    fetch_releases("verify")
+    with TemporaryDirectory(prefix="samples.", dir=STATE) as directory:
+        samples = Path(directory) / "built"
+        env = {
+            **os.environ,
+            "AVD_ARCHIVE": str(archive),
+            "AVD_VERIFY_GUI": "1",
+            "AVD_JAVA_APK": str(samples / "java-app-debug.apk"),
+            "AVD_KOTLIN_APK": str(samples / "kotlin-app-debug.apk"),
+            "AVD_AAC_PROBE": str(samples / "aac-codec-probe.jar"),
+        }
+        env.pop("GH_TOKEN", None)
+        subprocess.run(
+            ["bash", "scripts/inputs.sh", "verify", "--offline"], env=env, check=True
+        )
+        subprocess.run(
+            ["bash", "scripts/build-samples.sh", samples], env=env, check=True
+        )
+        subprocess.run(["bash", "scripts/verify.sh"], env=env, check=True)
+
+
 def verify(cache: ReleaseCache, release: int) -> None:
     receipt = cache.lookup(release, IMAGE)
     if receipt is None:
         raise ValueError("The branch has no AVD image to verify")
     archive = STATE / IMAGE
     cache.fetch(receipt, archive)
-    samples = STATE / "samples"
-    env = {
-        **os.environ,
-        "AVD_ARCHIVE": str(archive),
-        "AVD_VERIFY_GUI": "1",
-        "AVD_JAVA_APK": str(samples / "java-app-debug.apk"),
-        "AVD_KOTLIN_APK": str(samples / "kotlin-app-debug.apk"),
-        "AVD_AAC_PROBE": str(samples / "aac-codec-probe.jar"),
-    }
-    env.pop("GH_TOKEN", None)
-    restore_releases("verify")
-    subprocess.run(
-        ["bash", "scripts/inputs.sh", "verify", "--offline"], env=env, check=True
-    )
-    subprocess.run(["bash", "scripts/build-samples.sh", samples], env=env, check=True)
-    subprocess.run(["bash", "scripts/verify.sh"], env=env, check=True)
-    output("image", str(archive))
+    verify_image(archive)
+    output("image", str(archive.relative_to(ROOT)))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
-        choices=("lookup", "build", "matrices", "verify", "workspace", "inputs"),
+        choices=(
+            "lookup",
+            "build",
+            "matrices",
+            "verify",
+            "workspace",
+            "inputs",
+            "local",
+        ),
     )
     parser.add_argument("stage")
     parser.add_argument("--directory", type=Path)
@@ -661,14 +689,31 @@ def main() -> None:
         stage_workspace(args.directory, args.stage, args.work)
         return
     ensure_disk()
+    if args.command == "local":
+        os.environ.pop("GITHUB_REPOSITORY", None)
+        if args.stage == "verify":
+            verify_image(OUT / "local" / IMAGE)
+            return
+        if args.stage not in {"build", "preflight"}:
+            parser.error("The local stage must be build, preflight, or verify")
+        with (OUT / "debian-packages.tsv").open("w") as report:
+            subprocess.run(
+                ["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\n"],
+                stdout=report,
+                check=True,
+            )
+        env = build_environment("plan", graph_miss=True, source_mode="download")
+        subprocess.run(["bash", "scripts/build.sh", args.stage], env=env, check=True)
+        return
     if args.command == "inputs":
         if args.stage != "plan":
             parser.error("Only plan populates the input cache")
-        restore_releases("seed")
-        plan_inputs(seed=True)
-        source_archives(seed=True)
+        plan_inputs("seed")
+        source_archives("seed")
         return
-    cache = ReleaseCache(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"])
+    cache = ReleaseCache(
+        os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"], project="AVD"
+    )
     if args.command == "lookup":
         release = cache.find()
         assets = cache.assets(release) if release is not None else {}

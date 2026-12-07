@@ -1,6 +1,22 @@
 # Build the LineageOS system image
 
-Build on a Linux x86-64 host with Bubblewrap, ImageMagick and disk-backed storage. Use the target `lineage_sdk_phone_x86_64-cp2a-eng` from the pinned LineageOS manifest. The build script executes the upstream `emu_img_zip` target offline. Start with eight compile jobs and reserve 250–300 GiB for sources, intermediate files and verification. KVM is required for the current boot check.
+Build on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. Use the target `lineage_sdk_phone_x86_64-cp2a-eng` from the pinned LineageOS manifest. The build script executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve. KVM is required for the boot check.
+
+## Independent cold builds
+
+Use a fresh checkout and output directory for each build. Local preparation downloads the same locked source archives, SDK history inputs and Release assets that the hosted build uses. You can copy verified `out/source-archives` and `out/plan-archives` directories between clean build workspaces to avoid repeating source downloads.
+
+```sh
+BUILD_JOBS=8 bash ci/run-debian.sh build python3 scripts/stage.py local build
+```
+
+Verify a cold build with the same SDK installation, sample builds and first-boot checks used in CI.
+
+```sh
+bash ci/run-debian.sh verify python3 scripts/stage.py local verify
+```
+
+Compare `out/debian-packages.tsv` and the SHA-256 of `out/local/aosstudio-lineageos-24.0-api-37-x86_64.zip` from two independent runs. The ZIP comes from the upstream packaging target. The image build epoch comes from the pinned LineageOS source date, and the upstream ZIP writer sets its own fixed entry timestamps. If the ZIPs differ, compare the uncompressed members to identify which image or metadata changed.
 
 ## Prepare the inputs
 
@@ -43,9 +59,11 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 ## Run the split build
 
-Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04 and uses the private `ghcr.io/aosstudio/avd-build-inputs` cache. Grant the repository's Actions workflows access to the package.
+Select **Build LineageOS AVD** in GitHub Actions and choose a branch. Ubuntu 26.04 hosts the fixed Debian 13 build and verification containers. The `plan` job enables extra disk swap on the host before starting a cold Soong graph build. The workflow uses `ghcr.io/aosstudio/avd-build-inputs` for grouped inputs and `ghcr.io/aosstudio/avd-downloads` for eligible individual third-party downloads.
 
-The `plan` job checks the OCI cache on every run and fills missing entries from the upstream archive and AOSStudio Release locks, including when the cached build graph is current. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
+The `plan` job checks the OCI cache on every run and fills missing groups from the source and SDK history locks. When a group needs to be republished, the shared downloader reuses cached third-party downloads by their locked digest. Jobs that build or verify fetch the required rolling Release assets directly and check their digests. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `PYTHONPATH=build-common/python python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
+
+Qualify the Debian migration on a fresh branch. Retire the first-round's stage outputs from the existing `main` draft before dispatching the first Debian build on `main`, so it builds every stage with the new dependencies.
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 

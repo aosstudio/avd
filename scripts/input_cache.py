@@ -2,7 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from hashlib import file_digest, sha1, sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -12,6 +12,8 @@ import tarfile
 from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic, sleep
+
+from build_common.fetch import fetch_verified, sha256_file
 
 
 ARTIFACT_TYPE = "application/vnd.aosstudio.avd.inputs.v1"
@@ -109,57 +111,52 @@ class Download:
             raise ValueError(f"Invalid input lock for {self.name}")
 
     def check(self, path: Path) -> None:
-        if self.sha256 is not None:
-            with path.open("rb") as stream:
-                if file_digest(stream, "sha256").hexdigest() == self.sha256:
-                    return
-        github = self.url.startswith("https://codeload.github.com/")
         if self.tree is None:
-            raise ValueError(f"SHA-256 mismatch for {self.name}")
-        if git_tree(path, strip_prefix=github) != self.tree:
+            if sha256_file(path) != self.sha256:
+                raise ValueError(f"SHA-256 mismatch for {self.name}")
+        elif self._tree_checksum(path) != self.tree:
             raise ValueError(f"Git tree mismatch for {self.name}")
+
+    def _tree_checksum(self, path: Path) -> str:
+        if self.sha256 is not None and sha256_file(path) == self.sha256:
+            assert self.tree is not None
+            return self.tree
+        return git_tree(
+            path, strip_prefix=self.url.startswith("https://codeload.github.com/")
+        )
 
     def fetch(self, path: Path) -> None:
         if self.url.startswith(
             "https://android.googlesource.com/"
         ) and self.url.endswith("?format=TEXT"):
             pace_gitiles_text()
-        print(f"Fetch {self.name} from {self.url}", flush=True)
-        subprocess.run(
-            [
-                "curl",
-                "--disable",
-                "--fail",
-                "--silent",
-                "--show-error",
-                "--location",
-                "--retry",
-                "4",
-                "--retry-max-time",
-                "300",
-                "--connect-timeout",
-                "30",
-                "--proto",
-                "=https",
-                "--proto-redir",
-                "=https",
-                "--output",
-                path,
-                "--",
-                self.url,
-            ],
-            check=True,
-        )
+        if self.tree is not None:
+            fetch_verified(path, self.url, self.tree, checksum=self._tree_checksum)
+        else:
+            assert self.sha256 is not None
+            fetch_verified(path, self.url, self.sha256)
+
+
+def fetch_group(inputs: list[Download], directory: Path) -> None:
+    def fetch(item: Download) -> None:
+        output = directory / item.name
+        if output.exists():
+            item.check(output)
+        else:
+            item.fetch(output)
+
+    directory.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        list(workers.map(fetch, inputs))
 
 
 class InputCache:
-    def __init__(self, repository: str, auth: list[str]) -> None:
+    def __init__(self, repository: str) -> None:
         self.repository = repository
-        self.auth = auth
 
     def manifest(self, reference: str) -> dict[str, str] | None:
         result = subprocess.run(
-            ["oras", "manifest", "fetch", *self.auth, reference],
+            ["oras", "manifest", "fetch", reference],
             text=True,
             capture_output=True,
         )
@@ -207,26 +204,12 @@ class InputCache:
             print(f"Reuse {reference}", flush=True)
             return
 
-        def fetch(item: Download) -> None:
-            output = directory / item.name
-            with TemporaryDirectory(dir=directory) as scratch:
-                temporary = Path(scratch) / item.name
-                if not output.exists():
-                    item.fetch(temporary)
-                    item.check(temporary)
-                    temporary.replace(output)
-                else:
-                    item.check(output)
-
-        directory.mkdir(parents=True, exist_ok=True)
-        with ThreadPoolExecutor(max_workers=4) as workers:
-            list(workers.map(fetch, inputs))
+        fetch_group(inputs, directory)
         print(f"Publish {reference}", flush=True)
         subprocess.run(
             [
                 "oras",
                 "push",
-                *self.auth,
                 "--artifact-type",
                 ARTIFACT_TYPE,
                 "--annotation",
@@ -264,7 +247,6 @@ class InputCache:
                         "oras",
                         "blob",
                         "fetch",
-                        *self.auth,
                         "--output",
                         temporary,
                         f"{self.repository}@{digests[item.name]}",
