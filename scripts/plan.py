@@ -33,6 +33,10 @@ EDGE = re.compile(r'^"(0x[0-9a-f]+)" -> "(0x[0-9a-f]+)"(?: \[(.*)\])?$')
 NINJA_SEPARATOR = re.compile(r"\$[ $:]|:")
 NINJA_PATH = re.compile(r"(?:\$[ $:]|[^ :|\t\n])+")
 NINJA_VALIDATIONS = re.compile(r"(?<!\$)[ \t]+\|@[ \t]+")
+ART_BOOT_IMAGE = re.compile(
+    re.escape(BUILD) + r"(soong/dexpreopt_[^/]+/)(dex_bootjars|dex_mainlinejars)"
+    r"(/android/system/framework/[^/]+/)boot(?:-[^/]+)?\.(?:art|oat|vdex)"
+)
 
 
 @dataclass
@@ -245,10 +249,24 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         node: frozenset().union(*(leaves(p) for p in graph.inputs[node]))
         for node in real
     }
+    base_images: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for path in graph.producer:
+        if (boot := ART_BOOT_IMAGE.fullmatch(path)) and boot[2] == "dex_bootjars":
+            base_images[boot[1], boot[3]].add(path)
     notice_tools = {HOST + "bin/htmlnotice", HOST + "bin/textnotice"}
     for node, files in paths.items():
         tools = (path for path in files if path.startswith(HOST + "bin/"))
         paths[node] = files.union(*(runtime_files(path) for path in tools))
+        # Dex2oat opens the base boot image and its components when using
+        # the mainline extension, even when Soong declares only the extension.
+        paths[node] = paths[node].union(
+            *(
+                base_images[boot[1], boot[3]]
+                for path in files
+                if (boot := ART_BOOT_IMAGE.fullmatch(path))
+                and boot[2] == "dex_mainlinejars"
+            )
+        )
         if files.intersection(notice_tools):
             # Notice generators read the dependency graph encoded in metadata.
             paths[node] = paths[node].union(
