@@ -4,7 +4,7 @@
     "commit": "913c6baa35ffa32be9ae33368cac69dbec6ead4b",
     "manifest_sha256": "cd2c4cc846dd4c10fad592576738ad425734c4bcc98fa2c435b38a47e05c6dcb",
     "source_date": "2026-11-21",
-    "lunch": "lineage_sdk_phone_x86_64-cp2a-eng"
+    "lunch": "lineage_sdk_phone_x86_64-cp2a-user"
   },
   "releases": {
     "jdk": {

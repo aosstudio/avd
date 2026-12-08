@@ -113,6 +113,13 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r') == 37 ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r') == 37.0 ]]
 [[ $("${device[@]}" shell getprop ro.boot.veritymode | tr -d '\r') == enforcing ]]
+[[ $("${device[@]}" shell getprop ro.build.type | tr -d '\r') == user ]]
+[[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
+"${device[@]}" shell 'test ! -e /apex/com.android.art/lib64/libartd.so &&
+    test ! -e /system/apex/com.android.art.debug.apex &&
+    test ! -e /system/apex/com.android.art.testing.apex &&
+    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.odex &&
+    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.vdex'
 "${device[@]}" shell cat /proc/mounts >"$work/mounts.log"
 grep -Eq '^[^ ]+ / ext4 ro,' "$work/mounts.log"
 grep -Eq '^[^ ]+ /data ext4 rw,' "$work/mounts.log"
@@ -123,6 +130,7 @@ if grep -Ex 'package:(com.android.vending|com.google.android.gms|org.microg.gms|
 
 check_boot_defaults() {
     local boot_name=$1
+    local validated_wifi='^[[:space:]]*NetworkAgentInfo\{.* nc\{\[ Transports: WIFI Capabilities: ([^&[:space:]]+&)*VALIDATED(&|[[:space:]]|\])'
     for _ in {1..60}; do
         "${device[@]}" shell dumpsys activity activities >"$work/$boot_name-launcher.log"
         if grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/$boot_name-launcher.log"; then break; fi
@@ -139,14 +147,22 @@ check_boot_defaults() {
     grep -Fq qwerty2 "$work/$boot_name-input.log"
     for _ in {1..45}; do
         "${device[@]}" shell cmd wifi status >"$work/$boot_name-wifi.log"
-        if grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"; then break; fi
+        # cmd wifi status only reports capabilities to root.
+        "${device[@]}" shell dumpsys connectivity >"$work/$boot_name-connectivity.log"
+        if grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/$boot_name-wifi.log" &&
+            grep -Eq "$validated_wifi" "$work/$boot_name-connectivity.log"; then break; fi
         sleep 2
     done
     grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/$boot_name-wifi.log"
-    grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"
+    grep -Eq "$validated_wifi" "$work/$boot_name-connectivity.log"
     "${device[@]}" shell ip -4 route show table all >"$work/$boot_name-routes.log"
     grep -Eq '^default via .* dev wlan0([[:space:]]|$)' "$work/$boot_name-routes.log"
     "${device[@]}" exec-out screencap -p >"$work/$boot_name-launcher.png"
+    "${device[@]}" logcat -b events -d -s am_anr >"$work/$boot_name-anr.log"
+    if grep -F ',com.android.systemui,' "$work/$boot_name-anr.log"; then
+        printf 'SystemUI reported an ANR during %s.\n' "$boot_name" >&2
+        return 1
+    fi
 }
 
 check_boot_defaults first-boot

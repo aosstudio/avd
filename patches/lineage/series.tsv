@@ -37,3 +37,4 @@ packages/modules/Uwb	guest-ranging-annotation-dependency.patch
 .	guest-colorpicker-source-sdk.patch
 .	guest-apps-released-sdk.patch
 build/soong	guest-library-manifest-floor.patch
+art	guest-release-art-only.patch

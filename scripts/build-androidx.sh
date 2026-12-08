@@ -55,5 +55,6 @@ cd -- "$source/prebuilts/sdk/current/androidx"
         -e '/^    name: "androidx.datastore_datastore-preferences-external-protobuf",$/a\    licenses: ["aosstudio_androidx_protobuf_license"],' \
         -e '/^    name: "androidx.datastore_datastore-preferences-proto",$/a\    static_libs: ["androidx.datastore_datastore-preferences-external-protobuf"],' \
         -e '/^    name: "androidx.room_room-external-antlr",$/a\    licenses: ["aosstudio_androidx_antlr_license"],' \
+        -e '/^    name: "androidx\.wear\.compose_compose-foundation",$/a\    manifest: "wear-compose-foundation.AndroidManifest.xml",' \
         >"$work/Android.bp"
 install -m 0644 -- "$work/Android.bp" Android.bp

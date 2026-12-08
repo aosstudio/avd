@@ -312,6 +312,96 @@
     "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/keystore2.afdo?format=TEXT"
   },
   {
+    "name": "pgo-bionic_libc_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/bionic_libc_arm64.afdo",
+    "sha256": "0d5cf536a6bd9a3e1f087961c5a50ddb05d22564379513b3e95cbf804e98ddc6",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/bionic_libc_arm64.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libbinder.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libbinder.afdo",
+    "sha256": "65f05e8b44e123a6203bfeed119a42a27d860cc33b3ba04dc3cd3d0079f5c1db",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libbinder.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libbinder_ndk.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libbinder_ndk.afdo",
+    "sha256": "f8eb2599a3a461613d7129ec002ef506b1b5aac7c28b94a92a06a00648066337",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libbinder_ndk.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libcrypto.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libcrypto.afdo",
+    "sha256": "c8b97255de18f40b0198a5b403c2cd4cea7f1ed364b736cc3be853674a041fac",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libcrypto.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libgui.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libgui.afdo",
+    "sha256": "d7d6732e1487d13ba71a936dc1b9600dda84ca0ae8a2f80fe764d7c90dcd845c",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libgui.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libhidlbase.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libhidlbase.afdo",
+    "sha256": "a00c633d8f16156f8320b45b9e16488e3e2a4fa72500358affe95b86f1b34921",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libhidlbase.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-liblog.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/liblog.afdo",
+    "sha256": "22bdcf1f436fc3be2ff80ad63190bc4ff16b52981155a2ec309502da38f6cdd9",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/liblog.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libsensorservice.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libsensorservice.afdo",
+    "sha256": "671cb747d537f52a5067b186e0494b2f00499521ca67f31d0ce8079b68d0e94c",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libsensorservice.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libsqlite.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libsqlite.afdo",
+    "sha256": "8d2e7906b67fd72e17f616c459b6c21d7dc1549233a8a2bbdd217d0427f0209a",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libsqlite.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libui.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libui.afdo",
+    "sha256": "51ce0676b67eb63d77e9770dbd8d494e3370d409e35d3badea3ccb8448522cb8",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libui.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libutils.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libutils.afdo",
+    "sha256": "6b7874a42c5c70c6ee69029b8a19c3efde08a57f6e54a920e0e1eb42c5e4b5b3",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libutils.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-lmkd.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/lmkd.afdo",
+    "sha256": "3088ba1c7b59d8035b1e565caed34be2d49188a0395b9716f67dd83fa2b3bd22",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/lmkd.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-server_configurable_flags.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/server_configurable_flags.afdo",
+    "sha256": "ebdd55534bd61ac477fb80ca95cff381c69eb31971e802aecd4b418e105c3098",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/server_configurable_flags.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-surfaceflinger.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/surfaceflinger.afdo",
+    "sha256": "de5a0d88e80d16c5bafb700c44d7d7b221816d229924e3f48017052906bbea87",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/surfaceflinger.afdo?format=TEXT"
+  },
+  {
+    "name": "pgo-libandroid_runtime.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/libandroid_runtime.afdo",
+    "sha256": "690fa3371bfcce2e3adeca4dcd5f2cd96609c97c7eff12b50adf6c5ce718b7cf",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/libandroid_runtime.afdo?format=TEXT"
+  },
+  {
     "name": "sdk-35-finalized-flags.b64",
     "path": "prebuilts/sdk/35/finalized-flags.txt",
     "sha256": "ec4f359c7e3839c3d5707cae96bd2bdefef2f5d325e1417df25b0e0ce0be2759",

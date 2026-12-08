@@ -100,6 +100,7 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --setenv LINEAGE_BUILD_MANIFEST_XML_INPUT /mnt/work/avd-public-baseline-manifest.xml
     --setenv ALLOW_MISSING_DEPENDENCIES true --setenv FORCE_BUILD_LLVM_COMPONENTS true
     --setenv SOONG_NINJA ninja --setenv SOONG_PARTIAL_COMPILE false --setenv NINJA_STATUS '[%f/%t] '
+    --setenv USE_DEX2OAT_DEBUG false
     --setenv PATH "$jdk/bin:/usr/bin:/bin" --setenv LC_ALL C.UTF-8 --setenv TZ UTC
     --setenv JAVA_HOME "$jdk" --setenv OVERRIDE_ANDROID_JAVA_HOME prebuilts/jdk/jdk21/linux-x86
     --setenv GOPROXY off --setenv GOSUMDB off --setenv GOTOOLCHAIN local
@@ -137,8 +138,14 @@ if [[ $mode != minidebug ]]; then
     "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
      /external\/chromium-webview\/prebuilt\/x86_64\/webview\.apk/ { webview++ }
      /external\/aac\/|libFraunhofer(AAC|XHEAACEnc)|libaac_ffi/ { fdk++ }
+     /\/bin\/dex2oatd([[:space:]]|$)|\/apex\/com\.android\.art\.(debug|testing)\/(bin|lib64)\// {
+         if (debug_art++ < 4) print "Debug ART target: " substr($0, 1, 350)
+     }
+     /\/bin\/r8[[:space:]]/ && /\/SystemUI\/android_common\// { systemui_r8++ }
+     /\/priv-app\/SystemUI\/oat\/x86_64\/SystemUI\.odex/ { systemui_preopt++ }
      END { printf "AVD graph: %d commands, %d blocked, %d WebView, %d FDK AAC references\n", NR, blocked, webview, fdk
-           exit !NR || blocked || !webview || fdk }' | tee "$out/graph.log" >&2
+           printf "Release checks: %d debug ART, %d SystemUI R8, %d SystemUI preopt commands\n", debug_art, systemui_r8, systemui_preopt
+           exit !NR || blocked || !webview || fdk || debug_art || !systemui_r8 || !systemui_preopt }' | tee "$out/graph.log" >&2
 fi
 intermediate="$build/soong/.intermediates"
 minidebug="$intermediate/art/tools/create_minidebuginfo/create_minidebuginfo/linux_glibc_x86_64/create_minidebuginfo"

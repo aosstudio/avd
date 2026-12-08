@@ -14,7 +14,7 @@ case "$1" in
     verify)
         packages+=(
             bubblewrap iproute2 libasound2t64 libegl1 libgl1 libnss3 libpulse0
-            libx11-xcb1 libxcb-cursor0 libxkbcommon-x11-0 x11-utils xauth xdotool xvfb
+            libx11-xcb1 libxcb-cursor0 libxkbcommon-x11-0 shared-mime-info x11-utils xauth xdotool xvfb
         )
         ;;
     *) printf 'Unknown Debian dependency group %s\n' "$1" >&2; exit 2 ;;
