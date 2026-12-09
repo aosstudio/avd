@@ -1,6 +1,22 @@
 # Build the LineageOS system image
 
-Build on a Linux x86-64 host with Bubblewrap, ImageMagick and disk-backed storage. Use the target `lineage_sdk_phone_x86_64-cp2a-eng` from the pinned LineageOS manifest. The build script executes the upstream `emu_img_zip` target offline. Start with eight compile jobs and reserve 250–300 GiB for sources, intermediate files and verification. KVM is required for the current boot check.
+Build on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. The pinned LineageOS target is `lineage_sdk_phone_x86_64-cp2a-user`. This selects release ART for the guest, enables SystemUI's R8 optimization and precompiles system app DEX. The build uses release `dex2oat` on the host. The build script executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve. KVM is required for the boot check.
+
+## Independent cold builds
+
+Use a fresh checkout and output directory for each build. Local preparation downloads the same locked source archives, SDK history inputs and Release assets that the hosted build uses. You can copy verified `out/source-archives` and `out/plan-archives` directories between clean build workspaces to avoid repeating source downloads.
+
+```sh
+BUILD_JOBS=8 bash ci/run-debian.sh build python3 scripts/stage.py local build
+```
+
+Verify a cold build with the same SDK installation, sample builds and first-boot checks used in CI.
+
+```sh
+bash ci/run-debian.sh verify python3 scripts/stage.py local verify
+```
+
+Compare `out/debian-packages.tsv` and the SHA-256 of `out/local/aosstudio-lineageos-24.0-api-37-x86_64.zip` from two independent runs. The ZIP comes from the upstream packaging target. The image build epoch comes from the pinned LineageOS source date, and the upstream ZIP writer sets its own fixed entry timestamps. If the ZIPs differ, compare the uncompressed members to identify which image or metadata changed.
 
 ## Prepare the inputs
 
@@ -35,7 +51,7 @@ AVD_KOTLIN_APK=/path/to/kotlin-app-debug.apk \
 make verify
 ```
 
-The ZIP and input record are written under `out/local/`. The image uses Goldfish `SdkSetup` for noninteractive first boot. It completes Android setup, joins AndroidWifi and enables the soft keyboard alongside the hardware keyboard. Verification installs the ZIP and released emulator into a clean SDK root using SDK Manager and creates a fresh AVD. It checks the packaged kernel against the released bytes. On first boot and after a cold restart it checks that Launcher3 opens, both keyboards are enabled and AndroidWifi validates. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
+The ZIP and input record are written under `out/local/`. The image uses Goldfish `SdkSetup` for noninteractive first boot. It completes Android setup, joins AndroidWifi and enables the soft keyboard alongside the hardware keyboard. Verification installs the ZIP and released emulator into a clean SDK root using SDK Manager and creates a fresh AVD. It checks the packaged kernel against the released bytes and checks the guest build variant, ART and SystemUI precompiled files. On first boot and after a cold restart it checks Launcher3, both keyboards, AndroidWifi and the SystemUI ANR log. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
 
 Set `AVD_VERIFY_GUI=1` and provide Xvfb and xdotool on `PATH` to exercise both keyboards on first boot. Verification attaches a host keyboard through the AVD hardware profile. The GUI check focuses a Jelly text field, waits for the on-screen keyboard and types into the emulator's X11 window with host key events.
 
@@ -43,9 +59,11 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 
 ## Run the split build
 
-Select **Build LineageOS AVD** in GitHub Actions and choose a branch. The workflow runs on Ubuntu 26.04 and uses the private `ghcr.io/aosstudio/avd-build-inputs` cache. Grant the repository's Actions workflows access to the package.
+Select **Build LineageOS AVD** in GitHub Actions and choose a branch. Ubuntu 26.04 hosts the fixed Debian 13 build and verification containers. The `plan` job enables extra disk swap on the host before starting a cold Soong graph build.
 
-The `plan` job checks the OCI cache on every run and fills missing entries from the upstream archive and AOSStudio Release locks, including when the cached build graph is current. OCI blobs retain the upstream bytes. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs restore the verified upstream archives from GHCR and replay the source patches before compiling. To reproduce the checkout from materialized cached files locally, run `python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
+The `plan` job fetches the locked source and SDK history inputs through the shared downloader and fills `ghcr.io/aosstudio/avd-downloads` with verified third-party files eligible for caching. The shared cache is available to subsequent jobs. GitHub releases, source archives and raw files are fetched directly and checked against the locks. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs replay the source patches before compiling. To reproduce the checkout from materialized input files locally, run `PYTHONPATH=build-common/python python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
+
+Qualify the Debian migration and the `user` variant on a fresh branch. Before rebuilding on a branch with an existing draft, retire the graph, stage and image assets from the previous environment or variant. Reuse the host support archive when its inputs are unchanged.
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
 
@@ -54,6 +72,10 @@ Entries with a `snapshot` pin identify individual Apache-2.0 AndroidX or Android
 Soong runs the published Apache-2.0 Kotlin Symbol Processing CLI for annotation processing. The AndroidX AppFunctions compiler is a host input at the same pinned AOSP revision, with its embedded license carried into the source tree.
 
 The build uses Metalava from the locked AOSStudio host tools release. The release builds Metalava from the same AOSP commit selected by the LineageOS manifest.
+
+The `user` variant uses the Apache-2.0 native AFDO profiles from the pinned AOSP `toolchain/pgo-profiles` project. The ART patch excludes the debug and testing APEXes from the release build graph, and preflight checks the graph for SystemUI R8 and dexpreopt commands. [Pinned AFDO package](https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/Android.bp)
+
+The build enables Soong's fixed filesystem timestamps so partition images do not record when staging files were created. The empty EROFS mount probe uses root ownership regardless of the build account. IntentResolver keeps a coroutine helper and its compiler-generated bridge signatures stable across R8 worklist orders so its DEX, mapping and precompiled files can be reproduced. The emulator system and vendor disks use stable UUIDv5 identifiers for their primary and backup GUID partition tables.
 
 Soong builds its D8 and R8 wrappers against the released AOSStudio Build Tools R8. The source lock supplies the AndroidX Jetifier CLI and its publisher dependencies, Manifest Merger 31.9.0-alpha03 for Soong manifests with `uses-sdk`, the Bazel 0.31.0 resource processor and Yasm 1.2.0 source.
 

@@ -508,6 +508,11 @@ def prepare(archives: Path, source: Path) -> None:
             ):
                 file.write(contents.read(artifact.notice))
 
+    wear_manifest = "wear-compose-foundation.AndroidManifest.xml"
+    shutil.copyfile(
+        LOCKS.parent / "configs" / wear_manifest,
+        source / ANDROIDX_MAVEN.parent / wear_manifest,
+    )
     sdk = source / "prebuilts/sdk"
     car_ui = sdk / "current/aaos-libs"
     shutil.copyfile(LOCKS.parent / "configs/car-ui.Android.bp", car_ui / "Android.bp")

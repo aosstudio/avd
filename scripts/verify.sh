@@ -40,8 +40,11 @@ name=aosstudio_avd_check
 printf 'no\n' | "${offline[@]}" "$manager/avdmanager" create avd --name "$name" --package "$package" --device medium_phone >"$work/create.log" 2>&1 || { cat "$work/create.log" >&2; exit 1; }
 # Exercise the guest with a hardware keyboard attached. The CLI profile lacks one.
 config=$ANDROID_AVD_HOME/$name.avd/config.ini
-sed -i '/^hw\.keyboard\(\.lid\)\?=/d' "$config"
+sed -i -e '/^hw\.keyboard\(\.lid\)\?=/d' -e '/^hw\.lcd\.\(width\|height\|density\)=/d' "$config"
 printf 'hw.keyboard=yes\nhw.keyboard.lid=no\n' >>"$config"
+# Keep Medium Phone's logical dimensions while reducing software rendering work.
+printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=280\n' >>"$config"
+printf 'Host logical CPUs available to Verify: %s\n' "$(nproc)"
 
 adb_port=${AVD_ADB_PORT:-5039}
 emu_port=${AVD_EMULATOR_PORT:-5570}
@@ -113,6 +116,13 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r') == 37 ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r') == 37.0 ]]
 [[ $("${device[@]}" shell getprop ro.boot.veritymode | tr -d '\r') == enforcing ]]
+[[ $("${device[@]}" shell getprop ro.build.type | tr -d '\r') == user ]]
+[[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
+"${device[@]}" shell 'test ! -e /apex/com.android.art/lib64/libartd.so &&
+    test ! -e /system/apex/com.android.art.debug.apex &&
+    test ! -e /system/apex/com.android.art.testing.apex &&
+    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.odex &&
+    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.vdex'
 "${device[@]}" shell cat /proc/mounts >"$work/mounts.log"
 grep -Eq '^[^ ]+ / ext4 ro,' "$work/mounts.log"
 grep -Eq '^[^ ]+ /data ext4 rw,' "$work/mounts.log"
@@ -123,6 +133,8 @@ if grep -Ex 'package:(com.android.vending|com.google.android.gms|org.microg.gms|
 
 check_boot_defaults() {
     local boot_name=$1
+    local validated_wifi='^[[:space:]]*NetworkAgentInfo\{.* nc\{\[ Transports: WIFI Capabilities: ([^&[:space:]]+&)*VALIDATED(&|[[:space:]]|\])'
+    "${device[@]}" shell 'printf "Guest CPUs: "; cat /sys/devices/system/cpu/online; wm size; wm density' >"$work/$boot_name-hardware.log"
     for _ in {1..60}; do
         "${device[@]}" shell dumpsys activity activities >"$work/$boot_name-launcher.log"
         if grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/$boot_name-launcher.log"; then break; fi
@@ -139,14 +151,25 @@ check_boot_defaults() {
     grep -Fq qwerty2 "$work/$boot_name-input.log"
     for _ in {1..45}; do
         "${device[@]}" shell cmd wifi status >"$work/$boot_name-wifi.log"
-        if grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"; then break; fi
+        # cmd wifi status only reports capabilities to root.
+        "${device[@]}" shell dumpsys connectivity >"$work/$boot_name-connectivity.log"
+        if grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/$boot_name-wifi.log" &&
+            grep -Eq "$validated_wifi" "$work/$boot_name-connectivity.log"; then break; fi
         sleep 2
     done
     grep -Fq 'Wifi is connected to "AndroidWifi"' "$work/$boot_name-wifi.log"
-    grep -Fq '&VALIDATED&' "$work/$boot_name-wifi.log"
+    grep -Eq "$validated_wifi" "$work/$boot_name-connectivity.log"
     "${device[@]}" shell ip -4 route show table all >"$work/$boot_name-routes.log"
     grep -Eq '^default via .* dev wlan0([[:space:]]|$)' "$work/$boot_name-routes.log"
     "${device[@]}" exec-out screencap -p >"$work/$boot_name-launcher.png"
+    "${device[@]}" logcat -b events -d -s am_anr >"$work/$boot_name-anr.log"
+    if grep -F ',com.android.systemui,' "$work/$boot_name-anr.log"; then
+        timeout 15s "${device[@]}" logcat -b all -d >"$work/$boot_name-logcat.log" 2>&1 || true
+        timeout 15s "${device[@]}" shell dumpsys dropbox --print system_app_anr \
+            >"$work/$boot_name-dropbox.log" 2>&1 || true
+        printf 'SystemUI reported an ANR during %s.\n' "$boot_name" >&2
+        return 1
+    fi
 }
 
 check_boot_defaults first-boot

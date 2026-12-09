@@ -153,11 +153,14 @@ def addons_xml() -> bytes:
 
 
 def emulator_index(archive: Path, destination: Path) -> None:
-    match = re.fullmatch(
-        r"aosstudio-emulator-(\d+)\.(\d+)\.(\d+)-linux-x86_64.zip", archive.name
-    )
+    with ZipFile(archive) as bundle:
+        info = bundle.getinfo("emulator/source.properties")
+        if info.file_size > 65_536:
+            raise ValueError("Oversized emulator source.properties")
+        properties = bundle.read(info).decode("utf-8")
+    match = re.search(r"^Pkg\.Revision=(\d+)\.(\d+)\.(\d+)$", properties, re.MULTILINE)
     if match is None:
-        raise ValueError(f"Unexpected emulator archive name: {archive.name}")
+        raise ValueError(f"Invalid emulator revision in {archive.name}")
     ET.register_namespace("sdk", REPOSITORY)
     ET.register_namespace("xsi", XSI)
     repository = ET.Element(f"{{{REPOSITORY}}}sdk-repository", {"xmlns:g": GENERIC})
@@ -226,7 +229,14 @@ def main() -> int:
                 emulator_index(args.emulator, stage / "repository2-4.xml")
             stage.rename(output)
         print(output / "manifest.json")
-    except (BadZipFile, NotImplementedError, OSError, TypeError, ValueError) as error:
+    except (
+        BadZipFile,
+        KeyError,
+        NotImplementedError,
+        OSError,
+        TypeError,
+        ValueError,
+    ) as error:
         print(f"system-image-package: {error}", file=sys.stderr)
         return 1
     return 0

@@ -1,0 +1,24 @@
+Disable the debug and testing ART APEXes in the release image build.
+
+Their shared service-art dexpreopt install outputs otherwise bring their
+payloads into emu_img_zip even when com.android.art is the selected APEX.
+Related upstream ART variant selection: https://issuetracker.google.com/issues/234351700
+
+--- a/build/apex/Android.bp
++++ b/build/apex/Android.bp
+@@ -265,6 +265,7 @@
+ // debug variants, as well as additional tools), included in eng builds.
+ apex {
+     name: "com.android.art.debug",
++    enabled: false,
+     defaults: ["com.android.art-devel-defaults"],
+     // Use a different manifest for this APEX (which has no prebuilts and is
+     // thus always built from sources), with a high version number that ensures
+@@ -324,6 +325,7 @@
+ // purposes only.
+ apex_test {
+     name: "com.android.art.testing",
++    enabled: false,
+     defaults: ["com.android.art-devel-defaults"],
+     file_contexts: ":com.android.art.debug-file_contexts",
+     tests: art_gtests,

@@ -83,7 +83,7 @@ fi
 check_sha "$archive_sha" "$webview_archive"
 destination="out/inputs/webview-$apk_sha"
 if [[ ! -d $destination ]]; then
-    tar --zstd -xf "$webview_archive" -C "$stage" apks/SystemWebView64.apk apks/NOTICE apks/SystemWebView64.spdx.json apks/build-inputs.json
+    tar --zstd -xf "$webview_archive" -C "$stage" apks/SystemWebView64.apk apks/NOTICE apks/SystemWebView64.spdx.json
     check_sha "$apk_sha" "$stage/apks/SystemWebView64.apk"
     touch -- "$stage/apks/SystemWebView64.apk"
     mv -T -- "$stage/apks" "$destination"
