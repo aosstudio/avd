@@ -1,0 +1,28 @@
+Use stable UUIDv5 identifiers for the emulator system and vendor GPTs.
+
+Goldfish's image tools let sgdisk assign fresh identifiers. Set a distinct
+identifier for each disk and each partition using the AOSStudio AVD GPT
+namespace and the disk/partition role. Apply them after image assembly so
+both clean and incremental builds normalize the primary and backup GPTs.
+
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -7848,6 +7848,9 @@
+ 	@echo Create system-qemu.img now
+ 	(export SGDISK=$(SGDISK) SIMG2IMG=$(SIMG2IMG); \
+      $(MK_COMBINE_QEMU_IMAGE) -i $(INSTALLED_SYSTEM_QEMU_CONFIG) -o $@)
++	$(hide) $(SGDISK) --disk-guid=d04c545e-daa8-55a5-8334-8116710ce9f6 \
++		--partition-guid=1:9d83c2c8-6937-54d8-928a-15fefef9e2d9 \
++		--partition-guid=2:98f07ac6-e575-5209-87f8-5ee9498c9f51 $@
+ 
+ systemimage: $(INSTALLED_QEMU_SYSTEMIMAGE)
+ droidcore-unbundled: $(INSTALLED_QEMU_SYSTEMIMAGE)
+@@ -7857,6 +7860,8 @@
+ $(INSTALLED_QEMU_VENDORIMAGE): $(INSTALLED_VENDORIMAGE_TARGET) $(MK_QEMU_IMAGE_SH) $(SGDISK) $(SIMG2IMG)
+ 	@echo Create vendor-qemu.img
+ 	(export SGDISK=$(SGDISK) SIMG2IMG=$(SIMG2IMG); $(MK_QEMU_IMAGE_SH) $(INSTALLED_VENDORIMAGE_TARGET))
++	$(hide) $(SGDISK) --disk-guid=e3e52097-16ce-515a-b19a-16e86fd024db \
++		--partition-guid=1:71d07735-7ead-57d2-999d-bef13c86037c $@
+ 
+ vendorimage: $(INSTALLED_QEMU_VENDORIMAGE)
+ droidcore-unbundled: $(INSTALLED_QEMU_VENDORIMAGE)

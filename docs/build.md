@@ -75,7 +75,7 @@ The build uses Metalava from the locked AOSStudio host tools release. The releas
 
 The `user` variant uses the Apache-2.0 native AFDO profiles from the pinned AOSP `toolchain/pgo-profiles` project. The ART patch excludes the debug and testing APEXes from the release build graph, and preflight checks the graph for SystemUI R8 and dexpreopt commands. [Pinned AFDO package](https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/Android.bp)
 
-The build enables Soong's fixed filesystem timestamps so partition images do not record when staging files were created. The empty EROFS mount probe uses root ownership regardless of the build account. IntentResolver keeps a coroutine helper and its compiler-generated bridge signatures stable across R8 worklist orders so its DEX, mapping and precompiled files can be reproduced.
+The build enables Soong's fixed filesystem timestamps so partition images do not record when staging files were created. The empty EROFS mount probe uses root ownership regardless of the build account. IntentResolver keeps a coroutine helper and its compiler-generated bridge signatures stable across R8 worklist orders so its DEX, mapping and precompiled files can be reproduced. The emulator system and vendor disks use stable UUIDv5 identifiers for their primary and backup GUID partition tables.
 
 Soong builds its D8 and R8 wrappers against the released AOSStudio Build Tools R8. The source lock supplies the AndroidX Jetifier CLI and its publisher dependencies, Manifest Merger 31.9.0-alpha03 for Soong manifests with `uses-sdk`, the Bazel 0.31.0 resource processor and Yasm 1.2.0 source.
 
