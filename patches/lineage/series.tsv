@@ -38,3 +38,5 @@ packages/modules/Uwb	guest-ranging-annotation-dependency.patch
 .	guest-apps-released-sdk.patch
 build/soong	guest-library-manifest-floor.patch
 art	guest-release-art-only.patch
+system/apex	guest-apexd-empty-erofs-root.patch
+packages/modules/IntentResolver	guest-intentresolver-r8-determinism.patch

@@ -100,7 +100,7 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --setenv LINEAGE_BUILD_MANIFEST_XML_INPUT /mnt/work/avd-public-baseline-manifest.xml
     --setenv ALLOW_MISSING_DEPENDENCIES true --setenv FORCE_BUILD_LLVM_COMPONENTS true
     --setenv SOONG_NINJA ninja --setenv SOONG_PARTIAL_COMPILE false --setenv NINJA_STATUS '[%f/%t] '
-    --setenv USE_DEX2OAT_DEBUG false
+    --setenv USE_DEX2OAT_DEBUG false --setenv USE_FIXED_TIMESTAMP_IMG_FILES true
     --setenv PATH "$jdk/bin:/usr/bin:/bin" --setenv LC_ALL C.UTF-8 --setenv TZ UTC
     --setenv JAVA_HOME "$jdk" --setenv OVERRIDE_ANDROID_JAVA_HOME prebuilts/jdk/jdk21/linux-x86
     --setenv GOPROXY off --setenv GOSUMDB off --setenv GOTOOLCHAIN local

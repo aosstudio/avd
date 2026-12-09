@@ -1,0 +1,10 @@
+The empty mount probe otherwise records the build user's UID and GID.
+
+diff --git a/apexd/Android.bp b/apexd/Android.bp
+--- a/apexd/Android.bp
++++ b/apexd/Android.bp
+@@ -735,3 +735,3 @@ genrule {
+     cmd: "mkdir -p $(genDir)/dummy_root && " +
+-        "$(location mkfs.erofs) -T 0 -U 00000000-0000-0000-0000-000000000000 $(out) $(genDir)/dummy_root",
++        "$(location mkfs.erofs) --all-root -T 0 -U 00000000-0000-0000-0000-000000000000 $(out) $(genDir)/dummy_root",
+ }

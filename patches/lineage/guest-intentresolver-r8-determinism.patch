@@ -1,0 +1,17 @@
+R8 selects two parameter types for the coroutine helper or its Kotlin bridge
+and emits different DEX signatures and mapping IDs for identical inputs.
+Related R8 determinism report: https://issuetracker.google.com/issues/554586985
+
+diff --git a/proguard.flags b/proguard.flags
+--- a/proguard.flags
++++ b/proguard.flags
+@@ -3,3 +3,9 @@
+ -keep class com.android.intentresolver.SimpleIconFactory$FixedScaleDrawable {
+     void <init>();
+ }
++
++# Preserve the coroutine helper and bridge signatures across R8 worklist orders.
++-keepclassmembers,allowshrinking class kotlinx.coroutines.flow.FlowKt__LimitKt {
++    static java.lang.Object *emitAbort$FlowKt__LimitKt(kotlinx.coroutines.flow.FlowCollector,
++        java.lang.Object, java.lang.Object, kotlin.coroutines.Continuation);
++}
