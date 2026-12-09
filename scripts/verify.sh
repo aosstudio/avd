@@ -40,8 +40,11 @@ name=aosstudio_avd_check
 printf 'no\n' | "${offline[@]}" "$manager/avdmanager" create avd --name "$name" --package "$package" --device medium_phone >"$work/create.log" 2>&1 || { cat "$work/create.log" >&2; exit 1; }
 # Exercise the guest with a hardware keyboard attached. The CLI profile lacks one.
 config=$ANDROID_AVD_HOME/$name.avd/config.ini
-sed -i '/^hw\.keyboard\(\.lid\)\?=/d' "$config"
+sed -i -e '/^hw\.keyboard\(\.lid\)\?=/d' -e '/^hw\.lcd\.\(width\|height\|density\)=/d' "$config"
 printf 'hw.keyboard=yes\nhw.keyboard.lid=no\n' >>"$config"
+# Keep Medium Phone's logical dimensions while reducing software rendering work.
+printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=280\n' >>"$config"
+printf 'Host logical CPUs available to Verify: %s\n' "$(nproc)"
 
 adb_port=${AVD_ADB_PORT:-5039}
 emu_port=${AVD_EMULATOR_PORT:-5570}
@@ -131,6 +134,7 @@ if grep -Ex 'package:(com.android.vending|com.google.android.gms|org.microg.gms|
 check_boot_defaults() {
     local boot_name=$1
     local validated_wifi='^[[:space:]]*NetworkAgentInfo\{.* nc\{\[ Transports: WIFI Capabilities: ([^&[:space:]]+&)*VALIDATED(&|[[:space:]]|\])'
+    "${device[@]}" shell 'printf "Guest CPUs: "; cat /sys/devices/system/cpu/online; wm size; wm density' >"$work/$boot_name-hardware.log"
     for _ in {1..60}; do
         "${device[@]}" shell dumpsys activity activities >"$work/$boot_name-launcher.log"
         if grep -Eq 'topResumedActivity=.*com\.android\.launcher3/' "$work/$boot_name-launcher.log"; then break; fi
