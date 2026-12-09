@@ -160,6 +160,9 @@ check_boot_defaults() {
     "${device[@]}" exec-out screencap -p >"$work/$boot_name-launcher.png"
     "${device[@]}" logcat -b events -d -s am_anr >"$work/$boot_name-anr.log"
     if grep -F ',com.android.systemui,' "$work/$boot_name-anr.log"; then
+        timeout 15s "${device[@]}" logcat -b all -d >"$work/$boot_name-logcat.log" 2>&1 || true
+        timeout 15s "${device[@]}" shell dumpsys dropbox --print system_app_anr \
+            >"$work/$boot_name-dropbox.log" 2>&1 || true
         printf 'SystemUI reported an ANR during %s.\n' "$boot_name" >&2
         return 1
     fi

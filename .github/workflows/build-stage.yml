@@ -115,6 +115,13 @@ jobs:
             --stage verify --disk out --min-free-gib 8 --report out/split/verify-disk.jsonl \
             -- python3 scripts/stage.py verify verify
 
+      - name: Upload failed boot logs
+        if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/*-anr.log') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: avd-verify-logs
+          path: out/verify.*/*.log
+
       - name: Report verification disk measurements
         if: always() && inputs.stage == 'verify'
         run: |
