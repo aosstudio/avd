@@ -117,9 +117,9 @@ boot_seconds=360
 if [[ $abi == arm64-v8a ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]; then
     # The emulator's ARM64 release uses this TCG configuration for its boot test.
     export ANDROID_I_WANT_MY_TCG=yes
-    accel_args=(-accel off -qemu -cpu max)
-    boot_seconds=900
-    printf 'ARM64 Verify is using TCG software emulation.\n'
+    accel_args=(-show-kernel -accel off -qemu -cpu max)
+    boot_seconds=$((30 * 60))
+    printf 'ARM64 Verify is using TCG software emulation with %s seconds per boot.\n' "$boot_seconds"
 fi
 start_emulator() {
     "$ANDROID_HOME/emulator/emulator" -avd "$name" -port "$emu_port" "${display_args[@]}" \
@@ -141,7 +141,7 @@ boot() {
         sleep 2
     done
     timeout 10s "${device[@]}" logcat -d >"$work/boot-timeout-logcat.log" 2>&1 || true
-    printf 'Timed out waiting for LineageOS. See %s/emulator.log\n' "$work" >&2
+    printf 'Timed out waiting for LineageOS after %s seconds. See %s/emulator.log\n' "$boot_seconds" "$work" >&2
     return 1
 }
 first_boot=$(boot)

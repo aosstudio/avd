@@ -2,7 +2,7 @@
 
 Build either guest on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. The pinned LineageOS targets are `lineage_sdk_phone_x86_64-cp2a-user` and `lineage_sdk_phone_arm64-cp2a-user`. Both select release ART, enable SystemUI's R8 optimization and precompile system app DEX. The build uses release `dex2oat` on the host and executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve.
 
-Check **x86_64**, **arm64-v8a**, or both in **Build LineageOS AVD**. Only **x86_64** is checked by default. For local commands, set `AVD_ABI` for the guest to build. Verification runs on a Linux host with the matching CPU architecture. The x86-64 verifier uses KVM. On `ubuntu-26.04-arm`, Verify uses KVM when available and uses the emulator's TCG software emulation otherwise.
+Check **x86_64**, **arm64-v8a**, or both in **Build LineageOS AVD**. Only **x86_64** is checked by default. For local commands, set `AVD_ABI` for the guest to build. Verification runs on a Linux host with the matching CPU architecture. The x86-64 verifier uses KVM. On `ubuntu-26.04-arm`, Verify uses KVM when available and allows 30 minutes per boot when using TCG software emulation. Failed boot and runtime checks upload diagnostic logs.
 
 ## Independent cold builds
 

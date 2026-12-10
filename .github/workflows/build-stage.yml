@@ -121,8 +121,8 @@ jobs:
             --stage verify --disk "$SPLIT_DIR" --min-free-gib 8 --report "$SPLIT_DIR/verify-disk.jsonl" \
             -- python3 scripts/stage.py verify verify
 
-      - name: Upload failed boot logs
-        if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/*-anr.log') != ''
+      - name: Upload failed verification logs
+        if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/emulator*.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: avd-verify-${{ inputs.abi }}-logs
