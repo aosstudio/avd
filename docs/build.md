@@ -22,7 +22,7 @@ Compare `out/split/<abi>/debian-packages.tsv` and the SHA-256 of `out/local/aoss
 
 ## Prepare the inputs
 
-Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools, emulator, Platform Tools, Build Tools, Command-Line Tools and WebView against `locks/inputs.json`. To stage already downloaded archives, set `AVD_RELEASE_CACHE` to a directory containing one subdirectory per upstream repository. Set `AVD_WEBVIEW_ARCHIVE` to use a local copy of the locked WebView Release archive. The lock verifies both the archive and the APK. The system build imports the APK and applies the product's Android signing configuration.
+Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools, Platform Tools, Build Tools, Command-Line Tools and WebView against `locks/inputs.json`. To stage already downloaded archives, set `AVD_RELEASE_CACHE` to a directory containing one subdirectory per upstream repository. Set `AVD_WEBVIEW_ARCHIVE` to use a local copy of the locked WebView Release archive. The lock verifies both the archive and the APK. The system build imports the APK and applies the product's Android signing configuration.
 
 Set these variables for the prepared LineageOS build environment.
 
@@ -53,7 +53,7 @@ AVD_KOTLIN_APK=/path/to/kotlin-app-debug.apk \
 make verify
 ```
 
-The ZIP and input record are written under `out/local/`. The image uses Goldfish `SdkSetup` for noninteractive first boot. It completes Android setup, joins AndroidWifi and enables the soft keyboard alongside the hardware keyboard. Verification installs the ZIP and released emulator into a clean SDK root using SDK Manager and creates a fresh AVD. It checks the packaged kernel against the released bytes and checks the guest build variant, ART and SystemUI precompiled files. On first boot and after a cold restart it checks Launcher3, both keyboards, AndroidWifi and the SystemUI ANR log. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
+The ZIP and input record are written under `out/local/`. The image uses Goldfish `SdkSetup` for noninteractive first boot. It completes Android setup, joins AndroidWifi and enables the soft keyboard alongside the hardware keyboard. Verification downloads the newest Linux GNU Emulator for the host architecture from the Emulator repository's `latest` Nightly. It installs the Emulator and the built ZIP into a clean SDK root using SDK Manager and creates a fresh AVD. It checks the packaged kernel against the released bytes and checks the guest build variant, ART and SystemUI precompiled files. On first boot and after a cold restart it checks Launcher3, both keyboards, AndroidWifi and the SystemUI ANR log. It compares the installed WebView's code and native libraries against the imported APK after Android product signing, renders a page in Jelly and checks the Java and Kotlin sample UI. The expected samples are `demo.javaapp` and `demo.kotlinapp` from the AOSStudio SDK verification fixtures.
 
 Set `AVD_VERIFY_GUI=1` and provide Xvfb and xdotool on `PATH` to exercise both keyboards on first boot. Verification attaches a host keyboard through the AVD hardware profile. The GUI check focuses a Jelly text field, waits for the on-screen keyboard and types into the emulator's X11 window with host key events.
 

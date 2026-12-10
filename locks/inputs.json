@@ -47,11 +47,6 @@
       "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333",
       "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
     },
-    "emulator": {
-      "name": "aosstudio-emulator-37.3.10-x86_64-linux-gnu.zip",
-      "sha256": "388cbb41550185d4b5f90cca2224c9b5290fe6dac12214ce6d1390881cd2e6be",
-      "url": "https://github.com/aosstudio/emulator/releases/download/latest/aosstudio-emulator-37.3.10-x86_64-linux-gnu.zip"
-    },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
       "sha256": "d3762c8e44f486ab97e68979a681506edb9ef4945b56d7a01b7ef8be8661fb8b",
@@ -103,11 +98,6 @@
       "name": "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
       "sha256": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674",
       "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
-    },
-    "emulator": {
-      "name": "aosstudio-emulator-37.3.10-aarch64-linux-gnu.zip",
-      "sha256": "a0fe31d268ad10d97477aedd1bb9fb50bb1df808f4182c9a136c55b631086d04",
-      "url": "https://github.com/aosstudio/emulator/releases/download/latest/aosstudio-emulator-37.3.10-aarch64-linux-gnu.zip"
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip",

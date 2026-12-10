@@ -105,7 +105,6 @@ def fetch_releases(stage: str) -> None:
     if stage == "verify":
         roles.extend(
             [
-                "emulator",
                 "platform-tools",
                 "cmdline-tools",
                 "sdk-platform",

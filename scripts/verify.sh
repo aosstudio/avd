@@ -18,13 +18,27 @@ python=${PYTHON:-python3}
 work=$(mktemp -d "$root/out/verify.XXXXXXXX")
 printf 'AVD verification logs: %s\n' "$work"
 trap 'printf "AVD verification failed at line %s. See %s\n" "$LINENO" "$work" >&2' ERR
-read -r kernel_path oat_arch emulator_name < <(jq -er --arg abi "$abi" --arg host "$host" '
-    [.targets[$abi].kernel, .targets[$abi].android_arch,
-     (if $host == "aarch64" then .arm64_verify_releases.emulator.name else .releases.emulator.name end)]
-    | @tsv
+read -r kernel_path oat_arch < <(jq -er --arg abi "$abi" '
+    .targets[$abi] | [.kernel, .android_arch] | @tsv
 ' locks/inputs.json)
 kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
 unzip -p "$archive" "$abi/kernel-ranchu" | cmp - "$kernel"
+
+fetch=(curl --disable --fail --silent --show-error --location --retry 4 --proto '=https' --proto-redir '=https')
+emulator_version=$(
+    "${fetch[@]}" https://api.github.com/repos/aosstudio/emulator/releases/tags/latest |
+        jq -er --arg host "$host" '
+            [.assets[] | select(.state == "uploaded") | .name
+             | capture("^aosstudio-emulator-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-" + $host + "-linux-gnu\\.zip$")
+             | .version]
+            | max_by(split(".") | map(tonumber)) // error("No Linux GNU Emulator Nightly for " + $host)
+        '
+)
+emulator_name=aosstudio-emulator-$emulator_version-$host-linux-gnu.zip
+emulator_archive=$work/$emulator_name
+printf 'Downloading Emulator Nightly %s\n' "$emulator_name"
+"${fetch[@]}" "https://github.com/aosstudio/emulator/releases/download/latest/$emulator_name" --output "$emulator_archive"
+
 export ANDROID_HOME=$work/sdk ANDROID_SDK_ROOT=$work/sdk ANDROID_AVD_HOME=$work/avds
 export ANDROID_USER_HOME=$work/android JAVA_HOME=$inputs/jdk
 export HOME=$work/home XDG_RUNTIME_DIR=$work/run TMPDIR=$work/tmp
@@ -33,7 +47,6 @@ cp -a -- "$inputs/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/24.0
 ln -s -- "$inputs/platform-tools/platform-tools" "$ANDROID_HOME/platform-tools"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
-emulator_archive=$root/out/archives/$emulator_name
 "$python" scripts/system_image.py "$archive" --out "$work/repo" --emulator "$emulator_archive"
 ln -s -- "$archive" "$work/repo/${archive##*/}"
 ln -s -- "$emulator_archive" "$work/repo/${emulator_archive##*/}"

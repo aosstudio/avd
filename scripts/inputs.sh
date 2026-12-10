@@ -22,10 +22,10 @@ check_sha() {
 
 components=(jdk guest-kernel)
 case ${1:-all} in
-    all) components+=(aosp-host-tools aosp-host-tools-java build-tools emulator platform-tools cmdline-tools) ;;
+    all) components+=(aosp-host-tools aosp-host-tools-java build-tools platform-tools cmdline-tools) ;;
     plan) components+=(aosp-host-tools aosp-host-tools-java build-tools cmdline-tools go sdk-platform kotlin-compiler) ;;
     build) components+=(aosp-host-tools aosp-host-tools-java build-tools cmdline-tools go kotlin-compiler) ;;
-    verify) components+=(emulator platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
+    verify) components+=(platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
     *) exit 2 ;;
 esac
 for component in "${components[@]}"; do
