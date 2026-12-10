@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo
 
 from input_cache import Download
+from target import ABI, TARGET
 
 LOCKS = Path(__file__).resolve().parents[1] / "locks"
 ANDROIDX_MAVEN = PurePosixPath("prebuilts/sdk/current/androidx/m2repository")
@@ -103,6 +104,7 @@ def files() -> dict[PurePosixPath, Download]:
     inputs = {
         relative(entry["path"]): Download(entry["name"], entry["url"], entry["sha256"])
         for entry in entries
+        if entry.get("abi", ABI) == ABI
     }
     modules: dict[str, dict[str, dict[str, str]]] = json.loads(
         (LOCKS / "sdk-module-apis.json").read_text()
@@ -198,6 +200,8 @@ def projects(archive_lock: str = "source-archives.json") -> list[Project]:
 
     result = []
     for value, expected in hashes.items():
+        if expected.get("abi", ABI) != ABI:
+            continue
         path = relative(value)
         owner = next(
             (entry for entry in (path, *path.parents) if str(entry) in entries), None
@@ -572,15 +576,18 @@ def prepare(archives: Path, source: Path) -> None:
         "prebuilts/build-tools/path/linux-x86",
         "prebuilts/go/linux-x86",
         "prebuilts/jdk/jdk21/linux-x86",
-        "prebuilts/qemu-kernel/x86_64/6.12",
-        "external/chromium-webview/prebuilt/x86_64",
+        f"prebuilts/qemu-kernel/{PurePosixPath(TARGET['kernel']).parent}",
+        f"external/chromium-webview/prebuilt/{TARGET['android_arch']}",
     ):
         (source / mount_dir).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(
         LOCKS.parent / "configs/jdk21.Android.bp",
         source / "prebuilts/jdk/jdk21/Android.bp",
     )
-    for webview_file in ("NOTICE.html", "prebuilt/x86_64/webview.apk"):
+    for webview_file in (
+        "NOTICE.html",
+        f"prebuilt/{TARGET['android_arch']}/webview.apk",
+    ):
         (source / "external/chromium-webview" / webview_file).touch(exist_ok=False)
     (source / "tools/metalava/metalava/aosstudio-metalava.jar").touch(exist_ok=False)
 

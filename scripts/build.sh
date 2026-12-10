@@ -5,9 +5,14 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 mode=${1:?Expected preflight, build, graph, minidebug, or stage}
 [[ $mode == preflight || $mode == build || $mode == graph || $mode == minidebug || $mode == stage ]]
 root=$PWD
+abi=${AVD_ABI:-x86_64}
+if [[ $(uname -m) != x86_64 ]]; then
+    printf 'Both AVD guest ABIs build on a Linux x86_64 host.\n' >&2
+    exit 1
+fi
 out=${AVD_BUILD_OUTPUT:-$root/out}
-work=${AVD_WORK_DIR:-$out/work}
-inputs=$root/out/inputs
+work=${AVD_WORK_DIR:-$out/work/$abi}
+inputs=$root/out/inputs/$abi/x86_64
 source=$(realpath -e -- "${AVD_SOURCE:?Set AVD_SOURCE to the audited, prepared LineageOS tree}")
 runtime=$(realpath -e -- "${AVD_BUILDER_ROOT:?Set AVD_BUILDER_ROOT to the prepared Linux builder root}")
 host_tools=$(realpath -e -- "${AVD_HOST_TOOLS:?Set AVD_HOST_TOOLS to the supplemental AOSP host tools}")
@@ -17,14 +22,17 @@ history=$(realpath -e -- "${AVD_SDK_HISTORY:?Set AVD_SDK_HISTORY to the source-b
 lock=$root/locks/inputs.json
 manifest=$root/locks/lineage-24.0.xml
 build=/mnt/work/soong-avd-probe
-IFS=- read -r product target_release variant < <(jq -er .lineage.lunch "$lock")
+read -r lunch device kernel_path android_arch webview_sha < <(jq -er --arg abi "$abi" '
+    .targets[$abi] | [.lunch,.device,.kernel,.android_arch,.webview.apk_sha256] | @tsv
+' "$lock")
+IFS=- read -r product target_release variant <<< "$lunch"
 ninja=/mnt/source/prebuilts/build-tools/linux-x86/bin/ninja
 jdk=/mnt/source/prebuilts/jdk/jdk21/linux-x86
-artifact=$build/target/product/emu64x/sdk-repo-linux-system-images.zip
-archive=$out/local/aosstudio-lineageos-24.0-api-37-x86_64.zip
-kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/x86_64/6.12
-kernel_mount=/mnt/source/prebuilts/qemu-kernel/x86_64/6.12
-installed_kernel=$build/target/product/emu64x/kernel-ranchu
+artifact=$build/target/product/$device/sdk-repo-linux-system-images.zip
+archive=$out/local/aosstudio-lineageos-24.0-api-37-$abi.zip
+kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
+kernel_mount=/mnt/source/prebuilts/qemu-kernel/${kernel_path%/*}
+installed_kernel=$build/target/product/$device/kernel-ranchu
 
 mkdir -p "$work"/{tmp,home,go-cache,tools,soong-avd-probe} "$out/local"
 for path in "$work" "$source"; do
@@ -33,7 +41,7 @@ for path in "$work" "$source"; do
     esac
 done
 printf '%s  %s\n' "$(jq -er .lineage.manifest_sha256 "$lock")" "$manifest" | sha256sum --check --status
-printf '%s  %s\n' "$(jq -er .webview.apk_sha256 "$lock")" "$inputs/webview/SystemWebView64.apk" | sha256sum --check --status
+printf '%s  %s\n' "$webview_sha" "$inputs/webview/SystemWebView64.apk" | sha256sum --check --status
 test -f "$source/Android.bp"
 if [[ -e $source/external/aac || -L $source/external/aac ]]; then
     printf 'Prepare a source tree without external/aac using scripts/prepare-aac.sh.\n' >&2
@@ -91,8 +99,8 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
     --ro-bind "$history" /mnt/source/build/source-avd-sdk-history
     "${history_mounts[@]}"
     --ro-bind "$inputs/aosp-host-tools-java/framework/metalava.jar" /mnt/source/tools/metalava/metalava/aosstudio-metalava.jar
-    --ro-bind "$kernel" "$kernel_mount"
-    --ro-bind "$inputs/webview/SystemWebView64.apk" /mnt/source/external/chromium-webview/prebuilt/x86_64/webview.apk
+    --ro-bind "${kernel%/*}" "$kernel_mount"
+    --ro-bind "$inputs/webview/SystemWebView64.apk" "/mnt/source/external/chromium-webview/prebuilt/$android_arch/webview.apk"
     --ro-bind "$work/webview-notice.html" /mnt/source/external/chromium-webview/NOTICE.html
     --setenv HOME /mnt/work/home --setenv TMPDIR /tmp --setenv OUT_DIR "$build" --setenv GOCACHE /mnt/work/go-cache
     --setenv SOURCE_DATE_EPOCH "$epoch" --setenv BUILD_DATETIME "$epoch" --setenv BUILD_NUMBER "aosstudio.${commit:0:12}"
@@ -131,18 +139,18 @@ if [[ $mode != minidebug ]]; then
     "${sandbox[@]}" /bin/bash build/soong/soong_ui.bash --make-mode --skip-ninja -j"${BUILD_JOBS:-8}" emu_img_zip >&2
 fi
 if [[ $mode == build ]] &&
-    ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/kernel-6.12" "$installed_kernel"; then
+    ! "${sandbox[@]}" /usr/bin/cmp -s "$kernel_mount/${kernel_path##*/}" "$installed_kernel"; then
     "${sandbox[@]}" /bin/rm -f -- "$installed_kernel"
 fi
 if [[ $mode != minidebug ]]; then
-    "${run[@]}" -t commands emu_img_zip | awk '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
-     /external\/chromium-webview\/prebuilt\/x86_64\/webview\.apk/ { webview++ }
+    "${run[@]}" -t commands emu_img_zip | awk -v arch="$android_arch" '/&& false[[:space:]]*$/ { if (blocked++ < 8) print substr($0, 1, 350) }
+     index($0, "external/chromium-webview/prebuilt/" arch "/webview.apk") { webview++ }
      /external\/aac\/|libFraunhofer(AAC|XHEAACEnc)|libaac_ffi/ { fdk++ }
      /\/bin\/dex2oatd([[:space:]]|$)|\/apex\/com\.android\.art\.(debug|testing)\/(bin|lib64)\// {
          if (debug_art++ < 4) print "Debug ART target: " substr($0, 1, 350)
      }
      /\/bin\/r8[[:space:]]/ && /\/SystemUI\/android_common\// { systemui_r8++ }
-     /\/priv-app\/SystemUI\/oat\/x86_64\/SystemUI\.odex/ { systemui_preopt++ }
+     index($0, "/priv-app/SystemUI/oat/" arch "/SystemUI.odex") { systemui_preopt++ }
      END { printf "AVD graph: %d commands, %d blocked, %d WebView, %d FDK AAC references\n", NR, blocked, webview, fdk
            printf "Release checks: %d debug ART, %d SystemUI R8, %d SystemUI preopt commands\n", debug_art, systemui_r8, systemui_preopt
            exit !NR || blocked || !webview || fdk || debug_art || !systemui_r8 || !systemui_preopt }' | tee "$out/graph.log" >&2
@@ -183,6 +191,6 @@ fi
 "${PYTHON:-python3}" scripts/measure.py --stage image-build --disk "$out" --min-free-gib 100 \
     --report "$out/build-disk.jsonl" -- "${run[@]}" -j"${BUILD_JOBS:-8}" emu_img_zip >"$out/build.log" 2>&1
 "${sandbox[@]}" /bin/cp -- "$artifact" "/mnt/artifacts/${archive##*/}.new"
-unzip -p "$archive.new" x86_64/kernel-ranchu | cmp - "$kernel/kernel-6.12"
+unzip -p "$archive.new" "$abi/kernel-ranchu" | cmp - "$kernel"
 mv -T -- "$archive.new" "$archive"
 printf '%s\n' "$archive"

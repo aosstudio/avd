@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 output=$(realpath -m -- "${1:?Expected a new verification-sample directory}")
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-inputs=$PWD/out/inputs
+inputs=$PWD/out/inputs/${AVD_ABI:-x86_64}/$(uname -m)
 sdk=$inputs/sdk-platform/android-37.0/android.jar
 tools=$inputs/build-tools/build-tools
 kotlin=$inputs/kotlin-compiler/kotlinc

@@ -3,19 +3,49 @@
     "manifest_url": "https://github.com/LineageOS/android.git",
     "commit": "913c6baa35ffa32be9ae33368cac69dbec6ead4b",
     "manifest_sha256": "cd2c4cc846dd4c10fad592576738ad425734c4bcc98fa2c435b38a47e05c6dcb",
-    "source_date": "2026-11-21",
-    "lunch": "lineage_sdk_phone_x86_64-cp2a-user"
+    "source_date": "2026-11-21"
+  },
+  "targets": {
+    "x86_64": {
+      "lunch": "lineage_sdk_phone_x86_64-cp2a-user",
+      "device": "emu64x",
+      "kernel": "x86_64/6.12/kernel-6.12",
+      "android_arch": "x86_64",
+      "guest-kernel": {
+        "name": "aosstudio-guest-kernel-6.12.96-x86_64.tar.gz",
+        "sha256": "ef6bf6249875941785cbf8a51503849c6c679bc1b1998f0347a6e5b722137879",
+        "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
+      },
+      "webview": {
+        "name": "aosstudio-webview-x86_64.tar.zst",
+        "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
+        "archive_sha256": "8906ae7a0ab09f395ff557bebad1e10fa9c65e319cd9310afd64254524444a02",
+        "apk_sha256": "ade0ecf87bda80a9705024908a4d02db7c016398697837f0d1795db11a0a51b5"
+      }
+    },
+    "arm64-v8a": {
+      "lunch": "lineage_sdk_phone_arm64-cp2a-user",
+      "device": "emu64a",
+      "kernel": "arm64/6.12/kernel-6.12-gz",
+      "android_arch": "arm64",
+      "guest-kernel": {
+        "name": "aosstudio-guest-kernel-6.12.96-arm64.tar.gz",
+        "sha256": "3c8be6750122a0c6a3022fa9d5240a9cdf261476b6d9abf502ab995ac50ea141",
+        "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-arm64.tar.gz"
+      },
+      "webview": {
+        "name": "aosstudio-webview-arm64-v8a.tar.zst",
+        "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-arm64-v8a.tar.zst",
+        "archive_sha256": "43d8b05ba99ef4012b4a476831313dbb5677bad0676e43e6a23de7a9b458e749",
+        "apk_sha256": "c56e98d62067c723d6d455519652b5cb078c68349e9ee554a929a2801911abc4"
+      }
+    }
   },
   "releases": {
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
       "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333",
       "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
-    },
-    "guest-kernel": {
-      "name": "aosstudio-guest-kernel-6.12.96-x86_64.tar.gz",
-      "sha256": "ef6bf6249875941785cbf8a51503849c6c679bc1b1998f0347a6e5b722137879",
-      "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
     },
     "emulator": {
       "name": "aosstudio-emulator-37.3.10-x86_64-linux-gnu.zip",
@@ -68,10 +98,41 @@
       "url": "https://codeload.github.com/aosstudio/sdk/tar.gz/432510af35854f312e2c090a551ee9766ae74d62"
     }
   },
+  "arm64_verify_releases": {
+    "jdk": {
+      "name": "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
+      "sha256": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674",
+      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
+    },
+    "emulator": {
+      "name": "aosstudio-emulator-37.3.10-aarch64-linux-gnu.zip",
+      "sha256": "a0fe31d268ad10d97477aedd1bb9fb50bb1df808f4182c9a136c55b631086d04",
+      "url": "https://github.com/aosstudio/emulator/releases/download/latest/aosstudio-emulator-37.3.10-aarch64-linux-gnu.zip"
+    },
+    "platform-tools": {
+      "name": "aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip",
+      "sha256": "9fedecbceb82082ef6baa7417b5b8f93f6496cac83ddc743a73d5f9c80190509",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip"
+    },
+    "cmdline-tools": {
+      "name": "aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip",
+      "sha256": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip"
+    },
+    "build-tools": {
+      "name": "aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip",
+      "sha256": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip"
+    }
+  },
   "github_cli": {
     "version": "2.106.0",
     "url": "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.tar.gz",
-    "sha256": "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033"
+    "sha256": "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033",
+    "arm64": {
+      "url": "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_arm64.tar.gz",
+      "sha256": "5e8a0c51e1a8345f36bd0b8bb88604b6a5388df16f3ab3e3b9b6d794fa223a67"
+    }
   },
   "historical_sdk_apis": {
     "29": [
@@ -668,11 +729,5 @@
     "sha256": "d4733560e3f875a76a5d467ad6d62e6a16b04cc51ecd70a92fef6df9ccdd8986",
     "tree": "c24c5ee4113033384843ee7306cb2a9e7ec2bf13",
     "url": "https://android.googlesource.com/platform/external/libxaac/+archive/8d9809f480fb56c68ff6b76927aceb382d55045e.tar.gz"
-  },
-  "webview": {
-    "name": "aosstudio-webview-x86_64.tar.zst",
-    "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
-    "archive_sha256": "8906ae7a0ab09f395ff557bebad1e10fa9c65e319cd9310afd64254524444a02",
-    "apk_sha256": "ade0ecf87bda80a9705024908a4d02db7c016398697837f0d1795db11a0a51b5"
   }
 }

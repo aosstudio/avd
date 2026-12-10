@@ -24,11 +24,19 @@ apt-get update
 apt-get install --yes --no-install-recommends "${packages[@]}"
 rm -rf -- /var/lib/apt/lists/*
 
-read -r version digest url < <(jq -er '.github_cli | [.version, .sha256, .url] | @tsv' locks/inputs.json)
+case $(uname -m) in
+    x86_64) cli_arch=amd64 ;;
+    aarch64) cli_arch=arm64 ;;
+    *) printf 'Unsupported Debian host architecture.\n' >&2; exit 2 ;;
+esac
+read -r version digest url < <(jq -er --arg arch "$cli_arch" '
+    .github_cli | .version as $version | (.[ $arch ] // .)
+    | [$version, .sha256, .url] | @tsv
+' locks/inputs.json)
 archive=$(mktemp)
 trap 'rm -f -- "$archive"' EXIT
 curl --disable --fail --silent --show-error --location --retry 3 \
     --proto '=https' --proto-redir '=https' --output "$archive" "$url"
 printf '%s  %s\n' "$digest" "$archive" | sha256sum --check
-tar -xOzf "$archive" "gh_${version}_linux_amd64/bin/gh" > /usr/local/bin/gh
+tar -xOzf "$archive" "gh_${version}_linux_$cli_arch/bin/gh" > /usr/local/bin/gh
 chmod 0755 -- /usr/local/bin/gh

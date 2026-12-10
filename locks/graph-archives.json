@@ -64,5 +64,11 @@
     "tree": "35ed795ac56c907127e5b8e4704e8138981f791e"
   },
   "prebuilts/ndk/current/sources/cxx-stl/system/include": {"sha256": "cb5a54e24914b7ecfd6f534a6d59f5ee3033fc1f62ea9b02bb8349a80e4a419c", "tree": "d971fd842f48346fe931c02b455a02c79be32093"},
-  "prebuilts/ndk/current/sources/android/cpufeatures": {"sha256": "6ab28ad444ea3ab8d84a41f029d1197c50b6adb90c47f676ed84c6909d46545d", "tree": "91a88b642a76175f244abf49285797379bf15a40"}
+  "prebuilts/ndk/current/sources/android/cpufeatures": {"sha256": "6ab28ad444ea3ab8d84a41f029d1197c50b6adb90c47f676ed84c6909d46545d", "tree": "91a88b642a76175f244abf49285797379bf15a40"},
+  "external/lfi/disarm": {"abi": "arm64-v8a", "sha256": "e1672fa315a415c4c8dbc5b4342a6e14a7a39c0a21a4016474859998aaf2654c", "tree": "090cb446c29a41e4fcbd49fc69b12b7a51e47f87"},
+  "external/lfi/fadec": {"abi": "arm64-v8a", "sha256": "ae317a9bfbddd0772414c2cc72d2b6821433991b9cdc45e04233091cd9523f24", "tree": "64f9f02a6991e9f984754e50e4a18e21fadc9021"},
+  "external/lfi/lfi-bind": {"abi": "arm64-v8a", "sha256": "790948dd85ee85485b905104f838deb7153cce380da90a468162a37797707a1d", "tree": "83753b2fd3c374aec1b94b40c9f55ed4ef6bd69b"},
+  "external/lfi/lfi-runtime": {"abi": "arm64-v8a", "sha256": "7564a0d4e5c4108ca3509234dfde1d755fd6e02be7fa1269ac19a57d145b57a1", "tree": "f5d8cd791fa06e6c97ad790ace06fd14972a4cd2"},
+  "external/lfi/lfi-verifier": {"abi": "arm64-v8a", "sha256": "efdaf52869f8a4ad56229e6bd7d95ebc663922ec50a1306ee38765d738073773", "tree": "a497de769021a0883b3082850a734be777b152a8"},
+  "system/lfi": {"abi": "arm64-v8a", "sha256": "af5e13c18011e0640cc803e2e0afe325389935cef42d98dcae98e058eed59162", "tree": "e7ce16c43d2e4dca1590152b106a8892213fcc30"}
 }

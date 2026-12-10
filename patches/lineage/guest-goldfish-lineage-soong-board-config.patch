@@ -1,4 +1,4 @@
-Export the common LineageOS settings to Soong for the SDK phone board.
+Export the common LineageOS settings to Soong for both SDK phone boards.
 Related upstream reports:
 https://gitlab.com/LineageOS/issues/android/-/issues/2850
 https://gitlab.com/LineageOS/issues/android/-/issues/4510
@@ -7,6 +7,14 @@ https://gitlab.com/LineageOS/issues/android/-/issues/4510
 @@ -24,3 +24,6 @@
  $(call soong_config_set,cpython3,force_build_host,true)
  
+ BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800
++
++# Export the LineageOS build settings for the LineageOS SDK phone.
++include vendor/lineage/config/BoardConfigSoong.mk
+--- a/device/generic/goldfish/board/emu64a/BoardConfig.mk
++++ b/device/generic/goldfish/board/emu64a/BoardConfig.mk
+@@ -27,2 +27,5 @@ include device/generic/goldfish/board/BoardConfigCommon.mk
+ BOARD_BOOTIMAGE_PARTITION_SIZE := 0x02000000
  BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800
 +
 +# Export the LineageOS build settings for the LineageOS SDK phone.

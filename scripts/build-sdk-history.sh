@@ -5,7 +5,7 @@ texts=$(realpath -e -- "${1:?Expected the verified API signature inputs}")
 output=$(realpath -m -- "${2:?Expected a new SDK history directory}")
 source_root=$(realpath -e -- "${3:?Expected the prepared LineageOS source directory}")
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-inputs=$PWD/out/inputs
+inputs=$PWD/out/inputs/${AVD_ABI:-x86_64}/$(uname -m)
 sdk=$inputs/sdk-platform/android-37.0
 metalava=$inputs/aosp-host-tools-java/framework/metalava.jar
 kotlinc=$inputs/kotlin-compiler/kotlinc/bin/kotlinc

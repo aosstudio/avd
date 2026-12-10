@@ -10,9 +10,11 @@ import re
 import shutil
 from typing import Iterator, TextIO, TypedDict
 
+from target import ABI, TARGET
+
 
 BUILD = "/mnt/work/soong-avd-probe/"
-PRODUCT = BUILD + "target/product/emu64x/"
+PRODUCT = BUILD + f"target/product/{TARGET['device']}/"
 HOST = BUILD + "host/linux-x86/"
 NDK_HEADERS_STAMP = "soong/ndk_headers.timestamp"
 NDK_INCLUDE = "soong/ndk/sysroot/usr/include/"
@@ -56,6 +58,7 @@ class Stage(TypedDict):
 
 
 class Plan(TypedDict):
+    abi: str
     stages: dict[str, Stage]
     matrices: dict[str, list[str]]
 
@@ -629,6 +632,7 @@ def plan(graph: Graph, validations: set[str]) -> tuple[Plan, dict[str, set[str]]
         stage["exports"] = sorted(exported[name])
         stage["configured"] = sorted(configured[name])
     return Plan(
+        abi=ABI,
         stages=dict(sorted(stages.items())),
         matrices={wave: sorted(names) for wave, names in matrices.items()},
     ), dict(manifests)

@@ -1,7 +1,7 @@
 Subject: Build the Goldfish host Python tools from the pinned CPython source
 
 The Soong cpython3 force_build_host option selects the source-built Linux
-launcher and changing it also selects the corresponding standard library.
+launcher and corresponding standard library for both SDK phone boards.
 
 --- a/device/generic/goldfish/board/emu64x/BoardConfig.mk
 +++ b/device/generic/goldfish/board/emu64x/BoardConfig.mk
@@ -11,4 +11,11 @@ launcher and changing it also selects the corresponding standard library.
  
 +$(call soong_config_set,cpython3,force_build_host,true)
 +
+ BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800
+--- a/device/generic/goldfish/board/emu64a/BoardConfig.mk
++++ b/device/generic/goldfish/board/emu64a/BoardConfig.mk
+@@ -27,2 +27,4 @@ include device/generic/goldfish/board/BoardConfigCommon.mk
++$(call soong_config_set,cpython3,force_build_host,true)
++
+ BOARD_BOOTIMAGE_PARTITION_SIZE := 0x02000000
  BOARD_USERDATAIMAGE_PARTITION_SIZE := 576716800

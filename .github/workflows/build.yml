@@ -2,6 +2,13 @@ name: Build LineageOS AVD
 
 on:
   workflow_dispatch:
+    inputs:
+      abi:
+        description: Android guest ABI
+        type: choice
+        options: [x86_64, arm64-v8a]
+        default: x86_64
+        required: true
 
 permissions:
   contents: read
@@ -18,6 +25,7 @@ jobs:
       packages: write
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: plan
 
   prepare:
@@ -31,6 +39,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices).prepare }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   platform:
@@ -44,6 +53,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices).platform }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   framework-base:
@@ -57,6 +67,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-base'] }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   framework-core:
@@ -70,6 +81,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core'] }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   framework-core-system:
@@ -83,6 +95,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core-system'] }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   framework:
@@ -96,6 +109,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices).framework }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   framework-products:
@@ -109,6 +123,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-products'] }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   components:
@@ -122,6 +137,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices).components }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   install:
@@ -131,6 +147,7 @@ jobs:
       packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: install
 
   partitions:
@@ -144,6 +161,7 @@ jobs:
         stage: ${{ fromJSON(needs.plan.outputs.matrices).partitions }}
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
 
   image:
@@ -153,6 +171,7 @@ jobs:
       packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: image
 
   verify:
@@ -162,4 +181,5 @@ jobs:
       packages: read
     uses: ./.github/workflows/build-stage.yml
     with:
+      abi: ${{ inputs.abi }}
       stage: verify

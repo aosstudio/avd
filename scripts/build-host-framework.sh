@@ -3,7 +3,7 @@ set -euo pipefail
 source=$(realpath -e -- "${1:?Expected the upstream Jar Jar source}")
 target=$(realpath -m -- "${2:?Expected a new host-framework directory}")
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-inputs=$PWD/out/inputs
+inputs=$PWD/out/inputs/${AVD_ABI:-x86_64}/$(uname -m)
 export JAVA_HOME=$inputs/jdk
 export PATH="$JAVA_HOME/bin:$PATH"
 

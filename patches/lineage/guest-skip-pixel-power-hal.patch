@@ -13,3 +13,11 @@ https://github.com/LineageOS/android_hardware_lineage_interfaces/tree/lineage-24
 +
 +# The emulator uses the Goldfish power HAL.
 +PRODUCT_SOURCE_ROOT_DIRS += -hardware/lineage/interfaces/power-libperfmgr
+--- a/vendor/lineage/build/target/product/lineage_sdk_phone_arm64.mk
++++ b/vendor/lineage/build/target/product/lineage_sdk_phone_arm64.mk
+@@ -33,2 +33,5 @@ PRODUCT_SDK_ADDON_SYS_IMG_SOURCE_PROP := vendor/lineage/build/target/product/source.properties
+ # Keep Adobe-dependent CTS targets outside the AVD build graph.
+ PRODUCT_SOURCE_ROOT_DIRS += -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-0081 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-22423 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2026-0067 -cts/tests/camera
++
++# The emulator uses the Goldfish power HAL.
++PRODUCT_SOURCE_ROOT_DIRS += -hardware/lineage/interfaces/power-libperfmgr

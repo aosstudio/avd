@@ -1,6 +1,8 @@
 # Build the LineageOS system image
 
-Build on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. The pinned LineageOS target is `lineage_sdk_phone_x86_64-cp2a-user`. This selects release ART for the guest, enables SystemUI's R8 optimization and precompiles system app DEX. The build uses release `dex2oat` on the host. The build script executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve. KVM is required for the boot check.
+Build either guest on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. The pinned LineageOS targets are `lineage_sdk_phone_x86_64-cp2a-user` and `lineage_sdk_phone_arm64-cp2a-user`. Both select release ART, enable SystemUI's R8 optimization and precompile system app DEX. The build uses release `dex2oat` on the host and executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve.
+
+Select `x86_64` or `arm64-v8a` with the **Android guest ABI** input in **Build LineageOS AVD**, or set `AVD_ABI` for local commands. The default is `x86_64`. Verification runs on a Linux host with the matching CPU architecture. The x86-64 verifier uses KVM. On `ubuntu-26.04-arm`, Verify uses KVM when available and uses the emulator's TCG software emulation otherwise.
 
 ## Independent cold builds
 
@@ -16,7 +18,7 @@ Verify a cold build with the same SDK installation, sample builds and first-boot
 bash ci/run-debian.sh verify python3 scripts/stage.py local verify
 ```
 
-Compare `out/debian-packages.tsv` and the SHA-256 of `out/local/aosstudio-lineageos-24.0-api-37-x86_64.zip` from two independent runs. The ZIP comes from the upstream packaging target. The image build epoch comes from the pinned LineageOS source date, and the upstream ZIP writer sets its own fixed entry timestamps. If the ZIPs differ, compare the uncompressed members to identify which image or metadata changed.
+Compare `out/split/<abi>/debian-packages.tsv` and the SHA-256 of `out/local/aosstudio-lineageos-24.0-api-37-<abi>.zip` from two independent runs. The ZIP comes from the upstream packaging target. The image build epoch comes from the pinned LineageOS source date, and the upstream ZIP writer sets its own fixed entry timestamps. If the ZIPs differ, compare the uncompressed members to identify which image or metadata changed.
 
 ## Prepare the inputs
 
@@ -65,7 +67,7 @@ The `plan` job fetches the locked source and SDK history inputs through the shar
 
 Qualify the Debian migration and the `user` variant on a fresh branch. Before rebuilding on a branch with an existing draft, retire the graph, stage and image assets from the previous environment or variant. Reuse the host support archive when its inputs are unchanged.
 
-The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components. The verification runner needs access to `/dev/kvm`.
+The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components.
 
 Entries with a `snapshot` pin identify individual Apache-2.0 AndroidX or Android Support artifacts and their POMs at the AOSP revision selected by the LineageOS manifest. Their package-specific grants cover those artifacts under the open-source component clause of the SDK terms. The lock covers the artifact and POM downloads, and input preparation preserves their original embedded notices. [Android SDK terms](https://developer.android.com/studio/terms)
 
@@ -105,10 +107,10 @@ Jobs restore the files that their Ninja rules need. This includes installed host
 
 ### Reuse outputs between commits
 
-Use the branch's draft Release to download and reuse completed jobs. Each job has a fixed asset name. If the archive reaches 2 GiB, the upload uses segments plus a fixed-name manifest uploaded last. Each downloaded segment is checked against GitHub's asset digest. To rebuild a job, delete its asset or the corresponding multipart manifest and delete the downstream assets affected by the change. Apply the same procedure when changing an input. The cleanup workflow removes the matching draft after the branch is deleted.
+Use the branch's draft Release to download and reuse completed jobs. x86-64 keeps its existing stage names, and ARM64 uses the `-arm64-v8a` suffix for its graph, stage and image assets. Each multipart upload publishes its manifest after the segments have been uploaded. Each downloaded segment is checked against GitHub's asset digest. To rebuild a job, delete its asset or the corresponding multipart manifest and delete the downstream assets affected by the change. Apply the same procedure when changing an input. The cleanup workflow removes the matching draft after the branch is deleted.
 
-The Plan job restores `plan-graph.tar.zst` and `plan-support.tar.zst` independently. The graph archive holds the Soong and Kati manifests, Ninja dependencies and validations, and configured files. The support archive holds the host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. Remove the graph archive when changing graph inputs such as the source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build those files. Changes to sharding alone can reuse both archives. Each Build run generates a fresh `plan.tar.zst` and passes it to that run's jobs as an Actions artifact.
+The Plan job restores the ABI-specific graph and shared `plan-support.tar.zst` independently. Both guests use the same x86-64 host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. The upstream source caches are also shared when the locked inputs match. Remove the applicable graph archive when changing graph inputs such as source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build it. Changes to sharding alone can reuse both archives. Each run passes its fresh `plan-<abi>.tar.zst` Actions artifact to the jobs for that guest.
 
 ### Publish a nightly build
 
-Run **Build LineageOS AVD** on `main`. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow uploads that ZIP to the `latest` tag as the `Nightly build` prerelease, including when the image job reused the ZIP.
+Run **Build LineageOS AVD** on `main` with the guest ABI to publish. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow replaces that ABI's ZIP on the `latest` Nightly release. The other ABI keeps its current asset.
