@@ -2,7 +2,7 @@
 
 Build either guest on a Linux x86-64 Docker host with disk-backed storage. Initialize the shared build tools with `git submodule update --init`. The pinned LineageOS targets are `lineage_sdk_phone_x86_64-cp2a-user` and `lineage_sdk_phone_arm64-cp2a-user`. Both select release ART, enable SystemUI's R8 optimization and precompile system app DEX. The build uses release `dex2oat` on the host and executes the upstream `emu_img_zip` target offline in the pinned Debian 13 environment. Reserve 250–300 GiB for sources, intermediate files and verification, plus the configured free-space reserve.
 
-Select `x86_64` or `arm64-v8a` with the **Android guest ABI** input in **Build LineageOS AVD**, or set `AVD_ABI` for local commands. The default is `x86_64`. Verification runs on a Linux host with the matching CPU architecture. The x86-64 verifier uses KVM. On `ubuntu-26.04-arm`, Verify uses KVM when available and uses the emulator's TCG software emulation otherwise.
+Check **x86_64**, **arm64-v8a**, or both in **Build LineageOS AVD**. Only **x86_64** is checked by default. For local commands, set `AVD_ABI` for the guest to build. Verification runs on a Linux host with the matching CPU architecture. The x86-64 verifier uses KVM. On `ubuntu-26.04-arm`, Verify uses KVM when available and uses the emulator's TCG software emulation otherwise.
 
 ## Independent cold builds
 
@@ -109,7 +109,7 @@ Jobs restore the files that their Ninja rules need. This includes installed host
 
 Use the branch's draft Release to download and reuse completed jobs. x86-64 keeps its existing stage names, and ARM64 uses the `-arm64-v8a` suffix for its graph, stage and image assets. Each multipart upload publishes its manifest after the segments have been uploaded. Each downloaded segment is checked against GitHub's asset digest. To rebuild a job, delete its asset or the corresponding multipart manifest and delete the downstream assets affected by the change. Apply the same procedure when changing an input. The cleanup workflow removes the matching draft after the branch is deleted.
 
-The Plan job restores the ABI-specific graph and shared `plan-support.tar.zst` independently. Both guests use the same x86-64 host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. The upstream source caches are also shared when the locked inputs match. Remove the applicable graph archive when changing graph inputs such as source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build it. Changes to sharding alone can reuse both archives. Each run passes its fresh `plan-<abi>.tar.zst` Actions artifact to the jobs for that guest.
+The Plan job restores the ABI-specific graph and shared `plan-support.tar.zst` independently. When both guests are selected, their Plan jobs run one at a time so they can reuse the same host support archive. The subsequent build jobs can overlap. Both guests use the same x86-64 host MiniDebugInfo and Java tools, SDK history, and prepared host OpenSSL files. The upstream source caches are also shared when the locked inputs match. Remove the applicable graph archive when changing graph inputs such as source locks, product configuration, or patches. Remove the support archive when changing the inputs or scripts that build it. Changes to sharding alone can reuse both archives. Each run passes its fresh `plan-<abi>.tar.zst` Actions artifact to the jobs for that guest.
 
 ### Publish a nightly build
 
