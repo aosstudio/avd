@@ -24,6 +24,8 @@ Compare `out/split/<abi>/debian-packages.tsv` and the SHA-256 of `out/local/aoss
 
 Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools, Platform Tools, Build Tools, Command-Line Tools and WebView against `locks/inputs.json`. To stage already downloaded archives, set `AVD_RELEASE_CACHE` to a directory containing one subdirectory per upstream repository. Set `AVD_WEBVIEW_ARCHIVE` to use a local copy of the locked WebView Release archive. The lock verifies both the archive and the APK. The system build imports the APK and applies the product's Android signing configuration.
 
+The `partition-product` job adds the official F-Droid APK from `locks/fdroid.json` to `/product/app/FDroid` before generating `product.img`. Both guest ABIs use that same signed APK and Android's standard install confirmation. The build preserves the APK bytes and installs the GPL license and corresponding source link in `/product/etc/licenses/F-Droid.txt`. The release notes also link to the corresponding source.
+
 Set these variables for the prepared LineageOS build environment.
 
 | Variable | Value |
@@ -62,6 +64,8 @@ To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacR
 ## Run the split build
 
 Select **Build LineageOS AVD** in GitHub Actions and choose a branch. Ubuntu 26.04 hosts the fixed Debian 13 build and verification containers. The `plan` job enables extra disk swap on the host before starting a cold Soong graph build.
+
+Build jobs look for each stage output in the current branch's draft first. The plan job records eligible asset IDs and SHA-256 digests from the `main` draft for the duration of the run. Jobs can restore those assets on a branch miss and upload newly built outputs to the current branch. A branch with different locked framework inputs, patches or partition build configuration uses its own draft. An F-Droid lock change excludes `partition-product` and `image` from fallback and leaves the earlier stages eligible. When replacing a cached output, retire the corresponding assets from the current branch draft and exclude any incompatible `main` outputs before running the build.
 
 The `plan` job fetches the locked source and SDK history inputs through the shared downloader and fills `ghcr.io/aosstudio/avd-downloads` with verified third-party files eligible for caching. The shared cache is available to subsequent jobs. GitHub releases, source archives and raw files are fetched directly and checked against the locks. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs replay the source patches before compiling. To reproduce the checkout from materialized input files locally, run `PYTHONPATH=build-common/python python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 

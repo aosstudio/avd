@@ -33,6 +33,7 @@ archive=$out/local/aosstudio-lineageos-24.0-api-37-$abi.zip
 kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
 kernel_mount=/mnt/source/prebuilts/qemu-kernel/${kernel_path%/*}
 installed_kernel=$build/target/product/$device/kernel-ranchu
+product_file_list=$build/target/product/$device/obj/PACKAGING/product_intermediates/file_list.txt
 
 mkdir -p "$work"/{tmp,home,go-cache,tools,soong-avd-probe} "$out/local"
 for path in "$work" "$source"; do
@@ -119,10 +120,17 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
 ninja_command=("${sandbox[@]}"
     --setenv PATH "$jdk/bin:/mnt/source/prebuilts/build-tools/path/linux-x86:/usr/bin:/bin"
     "$ninja")
+stage_fdroid() {
+    "$@" "$product_file_list"
+    "${PYTHON:-python3}" scripts/fdroid.py stage "$work/soong-avd-probe/target/product/$device"
+}
 if [[ $mode == stage ]]; then
-    shift
-    [[ $# -ge 1 && -f $work/stage.ninja ]]
-    exec "${ninja_command[@]}" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}" "$@"
+    [[ $# == 2 && -f $work/stage.ninja ]]
+    stage_run=("${ninja_command[@]}" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}")
+    if [[ $2 == partition-product ]]; then
+        stage_fdroid "${stage_run[@]}"
+    fi
+    exec "${stage_run[@]}" aosstudio_stage
 fi
 run=("${ninja_command[@]}" -f "$build/combined-$product.ninja" -d nothreads -d keepdepfile)
 if [[ $mode == graph && $# -gt 1 ]]; then
@@ -188,6 +196,7 @@ if [[ $mode == preflight ]]; then
     exit
 fi
 
+stage_fdroid "${run[@]}" -j"${BUILD_JOBS:-8}"
 "${PYTHON:-python3}" scripts/measure.py --stage image-build --disk "$out" --min-free-gib 100 \
     --report "$out/build-disk.jsonl" -- "${run[@]}" -j"${BUILD_JOBS:-8}" emu_img_zip >"$out/build.log" 2>&1
 "${sandbox[@]}" /bin/cp -- "$artifact" "/mnt/artifacts/${archive##*/}.new"

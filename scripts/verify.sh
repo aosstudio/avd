@@ -148,6 +148,10 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.boot.veritymode | tr -d '\r') == enforcing ]]
 [[ $("${device[@]}" shell getprop ro.build.type | tr -d '\r') == user ]]
 [[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
+fdroid_path=/product/app/FDroid/FDroid.apk
+[[ $("${device[@]}" shell pm path org.fdroid.fdroid | tr -d '\r') == "package:$fdroid_path" ]]
+"${device[@]}" exec-out cat "$fdroid_path" |
+    sha256sum --check <(printf '%s  -\n' "$(jq -er .apk.sha256 locks/fdroid.json)")
 "${device[@]}" shell 'test ! -e /apex/com.android.art/lib64/libartd.so &&
     test ! -e /system/apex/com.android.art.debug.apex &&
     test ! -e /system/apex/com.android.art.testing.apex'

@@ -9,9 +9,14 @@ on:
       abi:
         required: true
         type: string
+      base-assets:
+        type: string
+        default: '{}'
     outputs:
       matrices:
         value: ${{ jobs.stage.outputs.matrices }}
+      base-assets:
+        value: ${{ jobs.stage.outputs.base-assets }}
 
 jobs:
   stage:
@@ -20,9 +25,11 @@ jobs:
     runs-on: ${{ inputs.stage == 'verify' && inputs.abi == 'arm64-v8a' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     outputs:
       matrices: ${{ steps.matrices.outputs.matrices }}
+      base-assets: ${{ steps.cache.outputs.base_assets }}
     env:
       STAGE: ${{ inputs.stage }}
       AVD_ABI: ${{ inputs.abi }}
+      AVD_BASE_ASSETS: ${{ inputs.base-assets }}
       SPLIT_DIR: out/split/${{ inputs.abi }}
       PLAN_ARCHIVE: plan-${{ inputs.abi }}.tar.zst
       BUILD_JOBS: '4'
@@ -33,12 +40,13 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
+          fetch-depth: ${{ inputs.stage == 'plan' && '0' || '1' }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
 
-      - name: Check the branch draft
+      - name: Check draft build caches
         id: cache
         if: inputs.stage != 'verify'
         env:
@@ -67,6 +75,7 @@ jobs:
         env:
           AVD_GRAPH_MISS: ${{ steps.cache.outputs.graph_miss }}
           AVD_NEEDS_INPUTS: ${{ steps.cache.outputs.needs_inputs }}
+          AVD_BASE_ASSETS: ${{ steps.cache.outputs.base_assets || inputs.base-assets }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$STAGE" == plan && "$AVD_GRAPH_MISS" == true ]]; then
@@ -82,7 +91,7 @@ jobs:
           fi
           bash ci/run-debian.sh "$dependencies" python3 scripts/measure.py \
             --stage "$STAGE" --disk "$SPLIT_DIR" --min-free-gib 8 --report "$SPLIT_DIR/disk.jsonl" \
-            -- python3 scripts/stage.py build "$STAGE"
+            -- python3 scripts/stage.py build "$STAGE" --base-assets "$AVD_BASE_ASSETS"
 
       - name: Upload this run's build plan
         if: inputs.stage == 'plan'
@@ -119,7 +128,7 @@ jobs:
           mkdir -p "$SPLIT_DIR"
           bash ci/run-debian.sh verify python3 scripts/measure.py \
             --stage verify --disk "$SPLIT_DIR" --min-free-gib 8 --report "$SPLIT_DIR/verify-disk.jsonl" \
-            -- python3 scripts/stage.py verify verify
+            -- python3 scripts/stage.py verify verify --base-assets "$AVD_BASE_ASSETS"
 
       - name: Upload failed verification logs
         if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/emulator*.log') != ''
@@ -142,3 +151,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         with:
           assets: ${{ steps.verify.outputs.image }}
+          notes: >-
+            This image includes F-Droid ${{ steps.verify.outputs.fdroid_version }}
+            (GPL-3.0-or-later). [Corresponding source](${{ steps.verify.outputs.fdroid_source }}).
