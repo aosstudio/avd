@@ -35,6 +35,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   platform:
     needs: [plan, prepare]
@@ -49,6 +50,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   framework-base:
     needs: [plan, platform]
@@ -63,6 +65,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   framework-core:
     needs: [plan, framework-base]
@@ -77,6 +80,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   framework-core-system:
     needs: [plan, framework-core]
@@ -91,6 +95,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   framework:
     needs: [plan, framework-core-system]
@@ -105,6 +110,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   framework-products:
     needs: [plan, framework]
@@ -119,6 +125,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   components:
     needs: [plan, framework-products]
@@ -133,9 +140,10 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   install:
-    needs: components
+    needs: [plan, components]
     permissions:
       contents: write
       packages: read
@@ -143,6 +151,7 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: install
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   partitions:
     needs: [plan, install]
@@ -157,9 +166,10 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: ${{ matrix.stage }}
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   image:
-    needs: partitions
+    needs: [plan, partitions]
     permissions:
       contents: write
       packages: read
@@ -167,9 +177,10 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: image
+      base-assets: ${{ needs.plan.outputs.base-assets }}
 
   verify:
-    needs: image
+    needs: [plan, image]
     concurrency:
       # On main both verification jobs publish to the same Nightly release.
       group: avd-verify-${{ github.ref == 'refs/heads/main' && 'nightly' || format('{0}-{1}', github.ref, inputs.abi) }}
@@ -181,3 +192,4 @@ jobs:
     with:
       abi: ${{ inputs.abi }}
       stage: verify
+      base-assets: ${{ needs.plan.outputs.base-assets }}

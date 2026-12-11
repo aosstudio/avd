@@ -11,7 +11,9 @@ from tempfile import TemporaryDirectory
 from typing import cast
 from zipfile import ZipFile
 
-from build_common.release_cache import ReleaseCache
+from build_common.release_cache import Asset, ReleaseCache
+from fdroid import LOCK as FDROID_LOCK
+from fdroid import fetch as fetch_fdroid
 from input_cache import Download, fetch_group
 from plan import (
     BUILD,
@@ -433,12 +435,14 @@ def extract_archive(archive: Path, destination: Path) -> None:
     )
 
 
-def save_plan(destination: Path, cache: ReleaseCache, release: int) -> None:
+def save_plan(
+    destination: Path, cache: ReleaseCache, release: int, fallback: dict[str, Asset]
+) -> None:
     assets = cache.assets(release)
     hits: set[Path] = set()
     for directory in (GRAPH, SUPPORT):
         name = cache_output(directory.name)
-        if receipt := cache.lookup(release, name, assets=assets):
+        if receipt := cache.lookup(release, name, assets=assets, fallback=fallback):
             print(f"Reuse {name}", flush=True)
             archive = STATE / name
             cache.fetch(receipt, archive)
@@ -550,10 +554,65 @@ def register_guest_links(work: Path, paths: list[str]) -> None:
 
 
 def cache_output(stage: str) -> str:
+    version = FDROID_LOCK["version"]
     if stage == "image":
-        return IMAGE
+        return f"fdroid-{version}-{IMAGE}"
+    if stage == "partition-product":
+        stage = f"partition-product-fdroid-{version}"
     suffix = "" if ABI == "x86_64" or stage == "plan-support" else f"-{ABI}"
     return f"{stage}{suffix}.tar.zst"
+
+
+def main_cache_assets(repo: str, branch: str) -> dict[str, Asset]:
+    if branch == "main":
+        return {}
+    baseline = "refs/remotes/origin/main"
+    upstream = subprocess.run(
+        [
+            "git",
+            "diff",
+            "--quiet",
+            baseline,
+            "HEAD",
+            "--",
+            "locks",
+            "patches",
+            "configs",
+            "ci",
+            "scripts/source_inputs.py",
+            "scripts/plan.py",
+            "scripts/input_cache.py",
+            "scripts/inputs.sh",
+            ":(glob)scripts/build-*.sh",
+            ":(exclude)locks/fdroid.json",
+        ],
+        check=False,
+    )
+    if upstream.returncode == 1:
+        print("Build inputs differ from main. Use only the branch draft.")
+        return {}
+    upstream.check_returncode()
+    cache = ReleaseCache(repo, "main", project="AVD")
+    release = cache.find()
+    if release is None:
+        return {}
+    assets = cache.assets(release)
+    product = subprocess.run(
+        ["git", "diff", "--quiet", baseline, "HEAD", "--", "locks/fdroid.json"],
+        check=False,
+    )
+    if product.returncode == 1:
+        names = (cache_output("partition-product"), cache_output("image"))
+        assets = {
+            name: asset
+            for name, asset in assets.items()
+            if not any(
+                name == changed or name.startswith(f"{changed}.") for changed in names
+            )
+        }
+    else:
+        product.check_returncode()
+    return assets
 
 
 def get_plan() -> Plan:
@@ -590,9 +649,17 @@ def restore_support(directory: Path) -> None:
     )
 
 
-def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) -> None:
+def build_job(
+    cache: ReleaseCache,
+    release: int,
+    stage: str,
+    destination: Path,
+    fallback: dict[str, Asset],
+) -> None:
     plan = get_plan()
     info = plan["stages"][stage]
+    if stage == "partition-product":
+        fetch_fdroid()
     env = build_environment("build")
     restore_support(PLAN)
     stage_workspace(PLAN, stage, WORK)
@@ -601,16 +668,16 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
     archive = STATE / "upstream.tar.zst"
     inputs = info["parents"]
     for parent, paths in inputs.items():
-        receipt = cache.lookup(release, cache_output(parent), assets=assets)
+        receipt = cache.lookup(
+            release, cache_output(parent), assets=assets, fallback=fallback
+        )
         if receipt is None:
             raise ValueError(f"The branch has no completed output for {parent}")
         cache.fetch(receipt, archive)
         tar_paths(tree, archive, paths, extract=True)
         archive.unlink()
     register_guest_links(WORK, [path for paths in inputs.values() for path in paths])
-    subprocess.run(
-        ["bash", "scripts/build.sh", "stage", "aosstudio_stage"], env=env, check=True
-    )
+    subprocess.run(["bash", "scripts/build.sh", "stage", stage], env=env, check=True)
     if stage == "image":
         image = tree / IMAGE_OUTPUT
         validate_image(image)
@@ -646,14 +713,16 @@ def verify_image(archive: Path) -> None:
         subprocess.run(["bash", "scripts/verify.sh"], env=env, check=True)
 
 
-def verify(cache: ReleaseCache, release: int) -> None:
-    receipt = cache.lookup(release, IMAGE)
+def verify(cache: ReleaseCache, release: int, fallback: dict[str, Asset]) -> None:
+    receipt = cache.lookup(release, cache_output("image"), fallback=fallback)
     if receipt is None:
         raise ValueError("The branch has no AVD image to verify")
     archive = STATE / IMAGE
     cache.fetch(receipt, archive)
     verify_image(archive)
     output("image", str(archive.relative_to(ROOT)))
+    output("fdroid_version", FDROID_LOCK["version"])
+    output("fdroid_source", FDROID_LOCK["source_url"])
 
 
 def main() -> None:
@@ -673,6 +742,9 @@ def main() -> None:
     parser.add_argument("stage")
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--work", type=Path)
+    parser.add_argument(
+        "--base-assets", default=os.environ.get("AVD_BASE_ASSETS") or "{}"
+    )
     args = parser.parse_args()
     os.chdir(ROOT)
     if args.command == "workspace":
@@ -695,6 +767,8 @@ def main() -> None:
                 stdout=report,
                 check=True,
             )
+        if args.stage == "build":
+            fetch_fdroid()
         env = build_environment("plan", graph_miss=True)
         subprocess.run(["bash", "scripts/build.sh", args.stage], env=env, check=True)
         return
@@ -704,25 +778,38 @@ def main() -> None:
         plan_inputs()
         source_archives()
         return
-    cache = ReleaseCache(
-        os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"], project="AVD"
-    )
+    repo, branch = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"]
+    cache = ReleaseCache(repo, branch, project="AVD")
+    fallback: dict[str, Asset] = json.loads(args.base_assets)
     if args.command == "lookup":
         release = cache.find()
         assets = cache.assets(release) if release is not None else {}
         if args.stage == "plan":
             hit = False
-            graph_miss = release is None or (
-                cache.lookup(release, cache_output(GRAPH.name), assets=assets) is None
+            fallback = main_cache_assets(repo, branch)
+            output("base_assets", json.dumps(fallback, separators=(",", ":")))
+            graph_miss = (
+                cache.lookup(
+                    release, cache_output(GRAPH.name), assets=assets, fallback=fallback
+                )
+                is None
             )
-            support_miss = release is None or (
-                cache.lookup(release, cache_output(SUPPORT.name), assets=assets) is None
+            support_miss = (
+                cache.lookup(
+                    release,
+                    cache_output(SUPPORT.name),
+                    assets=assets,
+                    fallback=fallback,
+                )
+                is None
             )
             output("graph_miss", str(graph_miss).lower())
             needs_inputs = graph_miss or support_miss
         else:
-            hit = release is not None and (
-                cache.lookup(release, cache_output(args.stage), assets=assets)
+            hit = (
+                cache.lookup(
+                    release, cache_output(args.stage), assets=assets, fallback=fallback
+                )
                 is not None
             )
             needs_inputs = not hit
@@ -732,13 +819,13 @@ def main() -> None:
         return
     if args.command == "build":
         if args.stage == "plan":
-            save_plan(STATE / PLAN_ARCHIVE, cache, cache.ensure())
+            save_plan(STATE / PLAN_ARCHIVE, cache, cache.ensure(), fallback)
             return
         destination = STATE / cache_output(args.stage)
         release = cache.find()
         if release is None:
             raise ValueError("The branch draft Release disappeared")
-        build_job(cache, release, args.stage, destination)
+        build_job(cache, release, args.stage, destination, fallback)
         cache.store(release, destination.name, destination)
         return
     if args.command == "matrices":
@@ -749,7 +836,7 @@ def main() -> None:
     release = cache.find()
     if release is None:
         raise ValueError("The branch draft Release disappeared")
-    verify(cache, release)
+    verify(cache, release, fallback)
 
 
 if __name__ == "__main__":

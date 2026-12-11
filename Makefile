@@ -21,6 +21,7 @@ out:
 	mkdir -p out
 
 fetch:
+	flock out/build.lock $(PYTHON) scripts/fdroid.py fetch
 	flock out/build.lock bash scripts/inputs.sh
 
 preflight:
