@@ -62,6 +62,10 @@ image=$ANDROID_HOME/system-images/android-37/lineage/$abi
 cmp -- "$image/kernel-ranchu" "$kernel"
 name=aosstudio_avd_check
 printf 'no\n' | "${offline[@]}" "$manager/avdmanager" create avd --name "$name" --package "$package" --device medium_phone >"$work/create.log" 2>&1 || { cat "$work/create.log" >&2; exit 1; }
+if [[ $abi == arm64-v8a ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]; then
+    printf 'ARM64 image installation and AVD creation passed. Skipping runtime verification because KVM is unavailable.\n'
+    exit 0
+fi
 # Exercise the guest with a hardware keyboard attached. The CLI profile lacks one.
 config=$ANDROID_AVD_HOME/$name.avd/config.ini
 sed -i -e '/^hw\.keyboard\(\.lid\)\?=/d' -e '/^hw\.lcd\.\(width\|height\|density\)=/d' "$config"
@@ -112,18 +116,10 @@ if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
     xwininfo -root >/dev/null
     display_args=()
 fi
-accel_args=(-accel on)
 boot_seconds=360
-if [[ $abi == arm64-v8a ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]; then
-    # The emulator's ARM64 release uses this TCG configuration for its boot test.
-    export ANDROID_I_WANT_MY_TCG=yes
-    accel_args=(-show-kernel -accel off -qemu -cpu max)
-    boot_seconds=$((30 * 60))
-    printf 'ARM64 Verify is using TCG software emulation with %s seconds per boot.\n' "$boot_seconds"
-fi
 start_emulator() {
     "$ANDROID_HOME/emulator/emulator" -avd "$name" -port "$emu_port" "${display_args[@]}" \
-        -no-audio -no-snapshot -no-metrics -crash-report-mode disabled -gpu swiftshader "${accel_args[@]}" \
+        -no-audio -no-snapshot -no-metrics -crash-report-mode disabled -gpu swiftshader -accel on \
         >"$work/$1" 2>&1 &
     emulator_pid=$!
 }

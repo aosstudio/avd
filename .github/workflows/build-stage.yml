@@ -110,7 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py matrices "$STAGE"
 
-      - name: Install and boot the stored AVD
+      - name: Verify the stored AVD
         id: verify
         if: inputs.stage == 'verify'
         env:
