@@ -34,17 +34,16 @@ from source_inputs import (
     prepare,
     projects,
 )
+from target import ABI, HOST_ARCH, IMAGE, INPUTS, LOCK, PLAN_ARCHIVE, ROOT, TARGET
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
-STATE = OUT / "split"
+STATE = OUT / "split" / ABI
 PLAN = STATE / "plan"
 GRAPH = STATE / "plan-graph"
 SUPPORT = STATE / "plan-support"
 WORK = STATE / "work"
-IMAGE = "aosstudio-lineageos-24.0-api-37-x86_64.zip"
 IMAGE_OUTPUT = Path(PRODUCT.removeprefix(BUILD) + "sdk-repo-linux-system-images.zip")
-ENTRY = "combined-lineage_sdk_phone_x86_64.ninja"
+ENTRY = f"combined-{TARGET['lunch'].split('-')[0]}.ninja"
 HOST_OPENSSL = Path("prebuilts/build-tools/aosstudio-host-openssl")
 MINIDEBUG = [
     "create_minidebuginfo",
@@ -88,12 +87,17 @@ def ensure_disk() -> None:
 
 
 def fetch_releases(stage: str) -> None:
-    lock = json.loads((ROOT / "locks/inputs.json").read_text())
+    releases = {
+        **LOCK["releases"],
+        "guest-kernel": LOCK["targets"][ABI]["guest-kernel"],
+    }
+    if stage == "verify" and HOST_ARCH == "aarch64":
+        releases.update(LOCK["arm64_verify_releases"])
     entries = {
         role: Download(entry["name"], entry["url"], entry["sha256"])
-        for role, entry in lock["releases"].items()
+        for role, entry in releases.items()
     }
-    webview = lock["webview"]
+    webview = TARGET["webview"]
     entries["webview"] = Download(
         webview["name"], webview["url"], webview["archive_sha256"]
     )
@@ -101,7 +105,6 @@ def fetch_releases(stage: str) -> None:
     if stage == "verify":
         roles.extend(
             [
-                "emulator",
                 "platform-tools",
                 "cmdline-tools",
                 "sdk-platform",
@@ -188,7 +191,7 @@ def build_host_tools(source: Path, host_tools: Path, host_path: Path) -> None:
 
 
 def stage_kotlin(source: Path) -> None:
-    distribution = OUT / "inputs/kotlin-compiler/kotlinc"
+    distribution = INPUTS / "kotlin-compiler/kotlinc"
     compiler = source / "external/kotlinc"
     shutil.copytree(distribution / "bin", compiler / "bin")
     shutil.copytree(distribution / "lib", compiler / "lib", dirs_exist_ok=True)
@@ -198,7 +201,7 @@ def stage_kotlin(source: Path) -> None:
 
 
 def stage_lint_api(source: Path) -> None:
-    distribution = OUT / "inputs/cmdline-tools/cmdline-tools"
+    distribution = INPUTS / "cmdline-tools/cmdline-tools"
     lint = source / "prebuilts/cmdline-tools"
     notices = lint / "notices"
     notices.mkdir(parents=True)
@@ -231,7 +234,7 @@ def stage_lint_api(source: Path) -> None:
 
 
 def stage_r8(source: Path) -> None:
-    distribution = OUT / "inputs/build-tools/build-tools"
+    distribution = INPUTS / "build-tools/build-tools"
     r8 = source / "prebuilts/aosstudio-r8"
     libraries = r8 / "lib"
     libraries.mkdir()
@@ -252,6 +255,8 @@ def build_environment(
     graph_miss: bool = False,
     support_hit: bool = False,
 ) -> dict[str, str]:
+    if HOST_ARCH != "x86_64":
+        raise ValueError("Both AVD guest ABIs build on a Linux x86_64 host")
     source = STATE / "source"
     host_tools = STATE / "host-tools"
     host_path = STATE / "host-path"
@@ -274,7 +279,7 @@ def build_environment(
     subprocess.run(
         ["bash", "scripts/inputs.sh", stage, "--offline"], env=env, check=True
     )
-    env["AVD_GO"] = str((OUT / "inputs/go").resolve(strict=True))
+    env["AVD_GO"] = str((INPUTS / "go").resolve(strict=True))
     prepare(source_archives(), source)
     stage_kotlin(source)
     stage_lint_api(source)
@@ -351,7 +356,10 @@ def tar_paths(
 
 
 def load_plan(directory: Path) -> Plan:
-    return cast(Plan, json.loads((directory / "plan.json").read_text()))
+    plan = cast(Plan, json.loads((directory / "plan.json").read_text()))
+    if plan["abi"] != ABI:
+        raise ValueError(f"Expected a build plan for {ABI}, got {plan['abi']}")
+    return plan
 
 
 def generate_graph(env: dict[str, str]) -> list[str]:
@@ -495,9 +503,9 @@ def stage_workspace(plan: Path, stage: str, work: Path) -> None:
 
 
 def validate_image(archive: Path) -> None:
-    kernel = OUT / "inputs/guest-kernel/prebuilts/qemu-kernel/x86_64/6.12/kernel-6.12"
+    kernel = INPUTS / "guest-kernel/prebuilts/qemu-kernel" / TARGET["kernel"]
     with subprocess.Popen(
-        ["unzip", "-p", archive, "x86_64/kernel-ranchu"], stdout=subprocess.PIPE
+        ["unzip", "-p", archive, f"{ABI}/kernel-ranchu"], stdout=subprocess.PIPE
     ) as reader:
         assert reader.stdout is not None
         subprocess.run(["cmp", "-", kernel], stdin=reader.stdout, check=True)
@@ -542,11 +550,14 @@ def register_guest_links(work: Path, paths: list[str]) -> None:
 
 
 def cache_output(stage: str) -> str:
-    return IMAGE if stage == "image" else f"{stage}.tar.zst"
+    if stage == "image":
+        return IMAGE
+    suffix = "" if ABI == "x86_64" or stage == "plan-support" else f"-{ABI}"
+    return f"{stage}{suffix}.tar.zst"
 
 
 def get_plan() -> Plan:
-    archive = STATE / "plan.tar.zst"
+    archive = STATE / PLAN_ARCHIVE
     extract_archive(archive, PLAN)
     archive.unlink()
     return load_plan(PLAN)
@@ -611,6 +622,9 @@ def build_job(cache: ReleaseCache, release: int, stage: str, destination: Path) 
 def verify_image(archive: Path) -> None:
     if not archive.is_file():
         raise FileNotFoundError(archive)
+    expected_host = {"x86_64": "x86_64", "arm64-v8a": "aarch64"}[ABI]
+    if HOST_ARCH != expected_host:
+        raise ValueError(f"Verification of {ABI} requires a {expected_host} host")
     fetch_releases("verify")
     with TemporaryDirectory(prefix="samples.", dir=STATE) as directory:
         samples = Path(directory) / "built"
@@ -664,6 +678,7 @@ def main() -> None:
     if args.command == "workspace":
         if args.directory is None or args.work is None:
             parser.error("workspace requires --directory and --work")
+        load_plan(args.directory)
         stage_workspace(args.directory, args.stage, args.work)
         return
     ensure_disk()
@@ -674,7 +689,7 @@ def main() -> None:
             return
         if args.stage not in {"build", "preflight"}:
             parser.error("The local stage must be build, preflight, or verify")
-        with (OUT / "debian-packages.tsv").open("w") as report:
+        with (STATE / "debian-packages.tsv").open("w") as report:
             subprocess.run(
                 ["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\n"],
                 stdout=report,
@@ -697,8 +712,12 @@ def main() -> None:
         assets = cache.assets(release) if release is not None else {}
         if args.stage == "plan":
             hit = False
-            graph_miss = cache_output(GRAPH.name) not in assets
-            support_miss = cache_output(SUPPORT.name) not in assets
+            graph_miss = release is None or (
+                cache.lookup(release, cache_output(GRAPH.name), assets=assets) is None
+            )
+            support_miss = release is None or (
+                cache.lookup(release, cache_output(SUPPORT.name), assets=assets) is None
+            )
             output("graph_miss", str(graph_miss).lower())
             needs_inputs = graph_miss or support_miss
         else:
@@ -712,10 +731,10 @@ def main() -> None:
         print(f"{'Reuse' if hit else 'Build'} {cache_output(args.stage)}")
         return
     if args.command == "build":
-        destination = STATE / cache_output(args.stage)
         if args.stage == "plan":
-            save_plan(destination, cache, cache.ensure())
+            save_plan(STATE / PLAN_ARCHIVE, cache, cache.ensure())
             return
+        destination = STATE / cache_output(args.stage)
         release = cache.find()
         if release is None:
             raise ValueError("The branch draft Release disappeared")

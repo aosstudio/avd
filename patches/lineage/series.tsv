@@ -26,6 +26,7 @@ external/chromium-webview	guest-webview-m156-import.patch
 .	guest-skip-pixel-power-hal.patch
 .	goldfish-source-python-host.patch
 .	guest-goldfish-lineage-soong-board-config.patch
+vendor/lineage	guest-arm64-super-partition.patch
 .	guest-use-pocketfft.patch
 frameworks/base	systemui-source-graphics-core-jni.patch
 frameworks/base	systemui-flags-listenablefuture.patch

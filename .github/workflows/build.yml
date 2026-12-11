@@ -2,164 +2,33 @@ name: Build LineageOS AVD
 
 on:
   workflow_dispatch:
+    inputs:
+      x86_64:
+        description: x86_64
+        type: boolean
+        default: true
+      arm64-v8a:
+        description: arm64-v8a
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
+  packages: write
 
 concurrency:
   group: avd-build-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  plan:
-    if: github.ref_type == 'branch'
-    permissions:
-      contents: write
-      packages: write
-    uses: ./.github/workflows/build-stage.yml
+  x86-64:
+    if: github.ref_type == 'branch' && inputs.x86_64
+    uses: ./.github/workflows/build-abi.yml
     with:
-      stage: plan
+      abi: x86_64
 
-  prepare:
-    needs: plan
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices).prepare }}
-    uses: ./.github/workflows/build-stage.yml
+  arm64:
+    if: github.ref_type == 'branch' && inputs['arm64-v8a']
+    uses: ./.github/workflows/build-abi.yml
     with:
-      stage: ${{ matrix.stage }}
-
-  platform:
-    needs: [plan, prepare]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices).platform }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  framework-base:
-    needs: [plan, platform]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-base'] }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  framework-core:
-    needs: [plan, framework-base]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core'] }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  framework-core-system:
-    needs: [plan, framework-core]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core-system'] }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  framework:
-    needs: [plan, framework-core-system]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices).framework }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  framework-products:
-    needs: [plan, framework]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-products'] }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  components:
-    needs: [plan, framework-products]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices).components }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  install:
-    needs: components
-    permissions:
-      contents: write
-      packages: read
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: install
-
-  partitions:
-    needs: [plan, install]
-    permissions:
-      contents: write
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: ${{ fromJSON(needs.plan.outputs.matrices).partitions }}
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: ${{ matrix.stage }}
-
-  image:
-    needs: partitions
-    permissions:
-      contents: write
-      packages: read
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: image
-
-  verify:
-    needs: image
-    permissions:
-      contents: write
-      packages: read
-    uses: ./.github/workflows/build-stage.yml
-    with:
-      stage: verify
+      abi: arm64-v8a

@@ -402,6 +402,69 @@
     "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/libandroid_runtime.afdo?format=TEXT"
   },
   {
+    "name": "pgo-libart_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/libart_arm64.afdo",
+    "sha256": "47d1b7a7c4650e01c1d9e704224fee363db7fdfa8d0c745c3ef13714fca5acca",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/libart_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libartbase_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/libartbase_arm64.afdo",
+    "sha256": "08c3277cfae097e1929529d70f6cb4262b134b57a2c337d1f992f031e2eb05bf",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/libartbase_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libcrypto_httpengine_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libcrypto_httpengine_arm64.afdo",
+    "sha256": "6d95fcab048bcad71ce27e07850e1b10e76922d5fc3c32c1a0ca9af27f4c017b",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libcrypto_httpengine_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libhttpengine_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libhttpengine_arm64.afdo",
+    "sha256": "765e4a189387fe73a2faea5b37612653884c9cf1a8023b1a56bdb2f20d2022ea",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libhttpengine_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libhwui_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libhwui_arm64.afdo",
+    "sha256": "ba627f7cdcbe35eb6b4dc191966e0d9b67baacc0308bfd705aa3f23e5e3343e8",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libhwui_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libjpeg_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libjpeg_arm64.afdo",
+    "sha256": "3ad4327076b5e06d54e0ebce62682f247a93e2094828b130d880ff240db1fa15",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libjpeg_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libminikin.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libminikin.afdo",
+    "sha256": "79c5754929efd918d72d50d47cbbdff1a5c6dbc621ba36286d96c78280cc4d35",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libminikin.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-libz_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/libz_arm64.afdo",
+    "sha256": "cfd634485dd5a0c0aa6ba94caccfc7c76673004d5258680ce7d95fee559e6d31",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/libz_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
+    "name": "pgo-linker_arm64.afdo.b64",
+    "path": "toolchain/pgo-profiles/sampling/15119254-next/linker_arm64.afdo",
+    "sha256": "e45dea9804bbdf4344edbfbac1766fb9ab8a65b10f7afb2044ae73949269f926",
+    "url": "https://android.googlesource.com/toolchain/pgo-profiles/+/44bae3346df2d8657cde54a5ee069067d607e689/sampling/15119254-next/linker_arm64.afdo?format=TEXT",
+    "abi": "arm64-v8a"
+  },
+  {
     "name": "sdk-35-finalized-flags.b64",
     "path": "prebuilts/sdk/35/finalized-flags.txt",
     "sha256": "ec4f359c7e3839c3d5707cae96bd2bdefef2f5d325e1417df25b0e0ce0be2759",

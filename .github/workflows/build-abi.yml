@@ -1,0 +1,183 @@
+name: Build one AVD guest ABI
+
+on:
+  workflow_call:
+    inputs:
+      abi:
+        type: string
+        required: true
+
+jobs:
+  plan:
+    if: github.ref_type == 'branch'
+    concurrency:
+      # Both guest plans use the same branch draft and host support archive.
+      group: avd-plan-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: plan
+
+  prepare:
+    needs: plan
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).prepare }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  platform:
+    needs: [plan, prepare]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).platform }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  framework-base:
+    needs: [plan, platform]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-base'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  framework-core:
+    needs: [plan, framework-base]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  framework-core-system:
+    needs: [plan, framework-core]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-core-system'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  framework:
+    needs: [plan, framework-core-system]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).framework }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  framework-products:
+    needs: [plan, framework]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices)['framework-products'] }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  components:
+    needs: [plan, framework-products]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).components }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  install:
+    needs: components
+    permissions:
+      contents: write
+      packages: read
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: install
+
+  partitions:
+    needs: [plan, install]
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: ${{ fromJSON(needs.plan.outputs.matrices).partitions }}
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: ${{ matrix.stage }}
+
+  image:
+    needs: partitions
+    permissions:
+      contents: write
+      packages: read
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: image
+
+  verify:
+    needs: image
+    concurrency:
+      # On main both verification jobs publish to the same Nightly release.
+      group: avd-verify-${{ github.ref == 'refs/heads/main' && 'nightly' || format('{0}-{1}', github.ref, inputs.abi) }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: read
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      abi: ${{ inputs.abi }}
+      stage: verify

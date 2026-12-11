@@ -3,17 +3,42 @@ set -euo pipefail
 umask 077
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 root=$PWD
-inputs=$root/out/inputs
-package='system-images;android-37;lineage;x86_64'
-archive=$(realpath -e -- "${AVD_ARCHIVE:-out/local/aosstudio-lineageos-24.0-api-37-x86_64.zip}")
+abi=${AVD_ABI:-x86_64}
+host=$(uname -m)
+case "$abi:$host" in
+    x86_64:x86_64 | arm64-v8a:aarch64) ;;
+    *) printf 'Verification requires a native host for guest ABI %s (got %s).\n' "$abi" "$host" >&2; exit 1 ;;
+esac
+inputs=$root/out/inputs/$abi/$host
+package="system-images;android-37;lineage;$abi"
+archive=$(realpath -e -- "${AVD_ARCHIVE:-out/local/aosstudio-lineageos-24.0-api-37-$abi.zip}")
 java_apk=$(realpath -e -- "${AVD_JAVA_APK:?Set AVD_JAVA_APK to the SDK Java sample APK}")
 kotlin_apk=$(realpath -e -- "${AVD_KOTLIN_APK:?Set AVD_KOTLIN_APK to the SDK Kotlin sample APK}")
 python=${PYTHON:-python3}
 work=$(mktemp -d "$root/out/verify.XXXXXXXX")
 printf 'AVD verification logs: %s\n' "$work"
 trap 'printf "AVD verification failed at line %s. See %s\n" "$LINENO" "$work" >&2' ERR
-kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/x86_64/6.12/kernel-6.12
-unzip -p "$archive" x86_64/kernel-ranchu | cmp - "$kernel"
+read -r kernel_path oat_arch < <(jq -er --arg abi "$abi" '
+    .targets[$abi] | [.kernel, .android_arch] | @tsv
+' locks/inputs.json)
+kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
+unzip -p "$archive" "$abi/kernel-ranchu" | cmp - "$kernel"
+
+fetch=(curl --disable --fail --silent --show-error --location --retry 4 --proto '=https' --proto-redir '=https')
+emulator_version=$(
+    "${fetch[@]}" https://api.github.com/repos/aosstudio/emulator/releases/tags/latest |
+        jq -er --arg host "$host" '
+            [.assets[] | select(.state == "uploaded") | .name
+             | capture("^aosstudio-emulator-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-" + $host + "-linux-gnu\\.zip$")
+             | .version]
+            | max_by(split(".") | map(tonumber)) // error("No Linux GNU Emulator Nightly for " + $host)
+        '
+)
+emulator_name=aosstudio-emulator-$emulator_version-$host-linux-gnu.zip
+emulator_archive=$work/$emulator_name
+printf 'Downloading Emulator Nightly %s\n' "$emulator_name"
+"${fetch[@]}" "https://github.com/aosstudio/emulator/releases/download/latest/$emulator_name" --output "$emulator_archive"
+
 export ANDROID_HOME=$work/sdk ANDROID_SDK_ROOT=$work/sdk ANDROID_AVD_HOME=$work/avds
 export ANDROID_USER_HOME=$work/android JAVA_HOME=$inputs/jdk
 export HOME=$work/home XDG_RUNTIME_DIR=$work/run TMPDIR=$work/tmp
@@ -22,7 +47,6 @@ cp -a -- "$inputs/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/24.0
 ln -s -- "$inputs/platform-tools/platform-tools" "$ANDROID_HOME/platform-tools"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
-emulator_archive="$root/out/archives/$(jq -er .releases.emulator.name locks/inputs.json)"
 "$python" scripts/system_image.py "$archive" --out "$work/repo" --emulator "$emulator_archive"
 ln -s -- "$archive" "$work/repo/${archive##*/}"
 ln -s -- "$emulator_archive" "$work/repo/${emulator_archive##*/}"
@@ -34,10 +58,14 @@ offline=(bwrap --unshare-net --die-with-parent --ro-bind / / --dev /dev --proc /
 "${offline[@]}" "$manager/sdkmanager" --sdk_root="$ANDROID_HOME" --install emulator "$package" >"$work/install.log" 2>&1 || { cat "$work/install.log" >&2; exit 1; }
 "${offline[@]}" "$manager/sdkmanager" --sdk_root="$ANDROID_HOME" --list_installed >"$work/installed.log"
 grep -Fq "$package" "$work/installed.log"
-image=$ANDROID_HOME/system-images/android-37/lineage/x86_64
+image=$ANDROID_HOME/system-images/android-37/lineage/$abi
 cmp -- "$image/kernel-ranchu" "$kernel"
 name=aosstudio_avd_check
 printf 'no\n' | "${offline[@]}" "$manager/avdmanager" create avd --name "$name" --package "$package" --device medium_phone >"$work/create.log" 2>&1 || { cat "$work/create.log" >&2; exit 1; }
+if [[ $abi == arm64-v8a ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]]; then
+    printf 'ARM64 image installation and AVD creation passed. Skipping runtime verification because KVM is unavailable.\n'
+    exit 0
+fi
 # Exercise the guest with a hardware keyboard attached. The CLI profile lacks one.
 config=$ANDROID_AVD_HOME/$name.avd/config.ini
 sed -i -e '/^hw\.keyboard\(\.lid\)\?=/d' -e '/^hw\.lcd\.\(width\|height\|density\)=/d' "$config"
@@ -88,6 +116,7 @@ if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
     xwininfo -root >/dev/null
     display_args=()
 fi
+boot_seconds=360
 start_emulator() {
     "$ANDROID_HOME/emulator/emulator" -avd "$name" -port "$emu_port" "${display_args[@]}" \
         -no-audio -no-snapshot -no-metrics -crash-report-mode disabled -gpu swiftshader -accel on \
@@ -97,7 +126,7 @@ start_emulator() {
 start_emulator emulator.log
 
 boot() {
-    local previous=${1:-} deadline=$((SECONDS + 360)) boot_id
+    local previous=${1:-} deadline=$((SECONDS + boot_seconds)) boot_id
     while ((SECONDS < deadline)); do
         kill -0 "$emulator_pid" 2>/dev/null || { tail -30 "$work/emulator.log" >&2; return 1; }
         boot_id=$(timeout 5s "${device[@]}" shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r' || true)
@@ -108,10 +137,11 @@ boot() {
         sleep 2
     done
     timeout 10s "${device[@]}" logcat -d >"$work/boot-timeout-logcat.log" 2>&1 || true
-    printf 'Timed out waiting for LineageOS. See %s/emulator.log\n' "$work" >&2
+    printf 'Timed out waiting for LineageOS after %s seconds. See %s/emulator.log\n' "$boot_seconds" "$work" >&2
     return 1
 }
 first_boot=$(boot)
+[[ $("${device[@]}" shell getprop ro.product.cpu.abi | tr -d '\r') == "$abi" ]]
 [[ $("${device[@]}" shell getprop ro.lineage.build.version | tr -d '\r') == 24.0 ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r') == 37 ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r') == 37.0 ]]
@@ -120,9 +150,9 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
 "${device[@]}" shell 'test ! -e /apex/com.android.art/lib64/libartd.so &&
     test ! -e /system/apex/com.android.art.debug.apex &&
-    test ! -e /system/apex/com.android.art.testing.apex &&
-    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.odex &&
-    test -s /system_ext/priv-app/SystemUI/oat/x86_64/SystemUI.vdex'
+    test ! -e /system/apex/com.android.art.testing.apex'
+"${device[@]}" shell test -s "/system_ext/priv-app/SystemUI/oat/$oat_arch/SystemUI.odex"
+"${device[@]}" shell test -s "/system_ext/priv-app/SystemUI/oat/$oat_arch/SystemUI.vdex"
 "${device[@]}" shell cat /proc/mounts >"$work/mounts.log"
 grep -Eq '^[^ ]+ / ext4 ro,' "$work/mounts.log"
 grep -Eq '^[^ ]+ /data ext4 rw,' "$work/mounts.log"
@@ -191,7 +221,7 @@ grep -Fq 'Current WebView package (name, version): (com.android.webview, 156.0.8
 provider=$("${device[@]}" shell pm path com.android.webview | tr -d '\r' | sed -n '1s/^package://p')
 [[ $provider == /product/app/webview/webview.apk ]]
 "${device[@]}" exec-out cat "$provider" >"$work/webview.apk"
-"$python" - "$inputs/webview/SystemWebView64.apk" "$work/webview.apk" <<'PY'
+"$python" - "$inputs/webview/SystemWebView64.apk" "$work/webview.apk" "$abi" <<'PY'
 import hashlib
 import sys
 from zipfile import ZipFile
@@ -200,7 +230,7 @@ with ZipFile(sys.argv[1]) as candidate, ZipFile(sys.argv[2]) as installed:
     members = set(candidate.namelist())
     if members != set(installed.namelist()):
         raise SystemExit("The image WebView does not contain the candidate payload members")
-    if "classes.dex" not in members or "lib/x86_64/libwebviewchromium.so" not in members:
+    if "classes.dex" not in members or f"lib/{sys.argv[3]}/libwebviewchromium.so" not in members:
         raise SystemExit("The WebView DEX or native library is absent")
     for name in sorted(members):
         with candidate.open(name) as source, installed.open(name) as output:

@@ -117,3 +117,11 @@ The excluded CTS packages separately require the Adobe implementation.
 +
 +# Keep Adobe-dependent CTS targets outside the AVD build graph.
 +PRODUCT_SOURCE_ROOT_DIRS += -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-0081 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-22423 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2026-0067 -cts/tests/camera
+--- a/vendor/lineage/build/target/product/lineage_sdk_phone_arm64.mk
++++ b/vendor/lineage/build/target/product/lineage_sdk_phone_arm64.mk
+@@ -30,2 +30,5 @@ PRODUCT_MODEL := LineageOS Android SDK built for arm64
+ PRODUCT_SDK_ADDON_NAME := lineage
+ PRODUCT_SDK_ADDON_SYS_IMG_SOURCE_PROP := vendor/lineage/build/target/product/source.properties
++
++# Keep Adobe-dependent CTS targets outside the AVD build graph.
++PRODUCT_SOURCE_ROOT_DIRS += -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-0081 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2025-22423 -cts/hostsidetests/securitybulletin/securityPatch/CVE-2026-0067 -cts/tests/camera

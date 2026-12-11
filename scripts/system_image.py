@@ -11,10 +11,11 @@ from typing import TypedDict
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
+from target import ABI, HOST_ARCH
+
 
 API = "37"
 TAG = "lineage"
-ABI = "x86_64"
 PACKAGE = ("system-images", f"android-{API}", TAG, ABI)
 PACKAGE_PATH = ";".join(PACKAGE)
 SYS_IMG = "http://schemas.android.com/sdk/android/repo/sys-img2/05"
@@ -181,7 +182,9 @@ def emulator_index(archive: Path, destination: Path) -> None:
         ).hexdigest()
     ET.SubElement(complete, "url").text = archive.name
     ET.SubElement(choice, "host-os").text = "linux"
-    ET.SubElement(choice, "host-arch").text = "x64"
+    ET.SubElement(choice, "host-arch").text = {"x86_64": "x64", "aarch64": "aarch64"}[
+        HOST_ARCH
+    ]
     ET.indent(repository)
     ET.ElementTree(repository).write(
         destination, encoding="utf-8", xml_declaration=True

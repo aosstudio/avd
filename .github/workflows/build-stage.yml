@@ -6,6 +6,9 @@ on:
       stage:
         required: true
         type: string
+      abi:
+        required: true
+        type: string
     outputs:
       matrices:
         value: ${{ jobs.stage.outputs.matrices }}
@@ -13,12 +16,15 @@ on:
 jobs:
   stage:
     if: github.ref_type == 'branch' && github.event_name == 'workflow_dispatch'
-    name: ${{ inputs.stage }}
-    runs-on: ubuntu-26.04
+    name: ${{ inputs.stage }} (${{ inputs.abi }})
+    runs-on: ${{ inputs.stage == 'verify' && inputs.abi == 'arm64-v8a' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     outputs:
       matrices: ${{ steps.matrices.outputs.matrices }}
     env:
       STAGE: ${{ inputs.stage }}
+      AVD_ABI: ${{ inputs.abi }}
+      SPLIT_DIR: out/split/${{ inputs.abi }}
+      PLAN_ARCHIVE: plan-${{ inputs.abi }}.tar.zst
       BUILD_JOBS: '4'
       PYTHONPATH: build-common/python
       PYTHONDONTWRITEBYTECODE: '1'
@@ -43,18 +49,18 @@ jobs:
         if: inputs.stage == 'plan' || inputs.stage == 'verify' || steps.cache.outputs.needs_inputs == 'true'
 
       - name: Fetch locked upstream inputs
-        if: inputs.stage == 'plan'
+        if: inputs.stage == 'plan' && steps.cache.outputs.needs_inputs == 'true'
         run: |
-          mkdir -p out/split
-          python scripts/measure.py --stage inputs --disk out --min-free-gib 8 \
-            --report out/split/input-disk.jsonl -- python scripts/stage.py inputs plan
+          mkdir -p "$SPLIT_DIR"
+          python scripts/measure.py --stage inputs --disk "$SPLIT_DIR" --min-free-gib 8 \
+            --report "$SPLIT_DIR/input-disk.jsonl" -- python scripts/stage.py inputs plan
 
       - name: Download this run's build plan
         if: inputs.stage != 'plan' && steps.cache.outputs.hit == 'false'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: plan.tar.zst
-          path: out/split
+          name: ${{ env.PLAN_ARCHIVE }}
+          path: ${{ env.SPLIT_DIR }}
 
       - name: Build and save the stage output
         if: steps.cache.outputs.hit == 'false'
@@ -75,15 +81,15 @@ jobs:
             dependencies=build
           fi
           bash ci/run-debian.sh "$dependencies" python3 scripts/measure.py \
-            --stage "$STAGE" --disk out --min-free-gib 8 --report out/split/disk.jsonl \
+            --stage "$STAGE" --disk "$SPLIT_DIR" --min-free-gib 8 --report "$SPLIT_DIR/disk.jsonl" \
             -- python3 scripts/stage.py build "$STAGE"
 
       - name: Upload this run's build plan
         if: inputs.stage == 'plan'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: plan.tar.zst
-          path: out/split/plan.tar.zst
+          name: ${{ env.PLAN_ARCHIVE }}
+          path: ${{ env.SPLIT_DIR }}/${{ env.PLAN_ARCHIVE }}
           archive: false
           if-no-files-found: error
           overwrite: true
@@ -91,7 +97,7 @@ jobs:
       - name: Report stage disk measurements
         if: always() && (steps.cache.outputs.hit == 'false' || inputs.stage == 'plan')
         run: |
-          for report in out/split/input-disk.jsonl out/split/disk.jsonl; do
+          for report in "$SPLIT_DIR/input-disk.jsonl" "$SPLIT_DIR/disk.jsonl"; do
             if [[ -f "$report" ]]; then
               jq -c 'select(.event != "sample")' "$report"
             fi
@@ -104,29 +110,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/stage.py matrices "$STAGE"
 
-      - name: Install and boot the stored AVD
+      - name: Verify the stored AVD
         id: verify
         if: inputs.stage == 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out/split
+          mkdir -p "$SPLIT_DIR"
           bash ci/run-debian.sh verify python3 scripts/measure.py \
-            --stage verify --disk out --min-free-gib 8 --report out/split/verify-disk.jsonl \
+            --stage verify --disk "$SPLIT_DIR" --min-free-gib 8 --report "$SPLIT_DIR/verify-disk.jsonl" \
             -- python3 scripts/stage.py verify verify
 
-      - name: Upload failed boot logs
-        if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/*-anr.log') != ''
+      - name: Upload failed verification logs
+        if: failure() && inputs.stage == 'verify' && hashFiles('out/verify.*/emulator*.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: avd-verify-logs
+          name: avd-verify-${{ inputs.abi }}-logs
           path: out/verify.*/*.log
 
       - name: Report verification disk measurements
         if: always() && inputs.stage == 'verify'
         run: |
-          if [[ -f out/split/verify-disk.jsonl ]]; then
-            jq -c 'select(.event != "sample")' out/split/verify-disk.jsonl
+          if [[ -f "$SPLIT_DIR/verify-disk.jsonl" ]]; then
+            jq -c 'select(.event != "sample")' "$SPLIT_DIR/verify-disk.jsonl"
           fi
 
       - name: Publish Nightly release

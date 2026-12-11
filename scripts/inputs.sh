@@ -8,6 +8,11 @@ case $(findmnt -n -o FSTYPE -T out) in
 esac
 offline=${2:-}
 [[ -z $offline || $offline == --offline ]]
+abi=${AVD_ABI:-x86_64}
+host=$(uname -m)
+jq -e --arg abi "$abi" '.targets[$abi] != null' locks/inputs.json >/dev/null
+inputs="out/inputs/$abi/$host"
+mkdir -p -- "$inputs"
 
 stage=$(mktemp -d "$PWD/out/tmp/intake.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
@@ -17,14 +22,18 @@ check_sha() {
 
 components=(jdk guest-kernel)
 case ${1:-all} in
-    all) components+=(aosp-host-tools aosp-host-tools-java build-tools emulator platform-tools cmdline-tools) ;;
+    all) components+=(aosp-host-tools aosp-host-tools-java build-tools platform-tools cmdline-tools) ;;
     plan) components+=(aosp-host-tools aosp-host-tools-java build-tools cmdline-tools go sdk-platform kotlin-compiler) ;;
     build) components+=(aosp-host-tools aosp-host-tools-java build-tools cmdline-tools go kotlin-compiler) ;;
-    verify) components+=(emulator platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
+    verify) components+=(platform-tools cmdline-tools sdk-platform build-tools kotlin-compiler sdk-examples) ;;
     *) exit 2 ;;
 esac
 for component in "${components[@]}"; do
-    read -r name digest url < <(jq -er --arg component "$component" '.releases[$component] | [.name,.sha256,.url] | @tsv' locks/inputs.json)
+    read -r name digest url < <(jq -er --arg abi "$abi" --arg host "$host" --arg component "$component" '
+        if $component == "guest-kernel" then .targets[$abi][$component]
+        elif $host == "aarch64" then .arm64_verify_releases[$component] // .releases[$component]
+        else .releases[$component] end | [.name,.sha256,.url] | @tsv
+    ' locks/inputs.json)
     archive="out/archives/$name"
     if ! [[ -f $archive ]]; then
         if [[ $offline == --offline ]]; then
@@ -63,10 +72,10 @@ for component in "${components[@]}"; do
         fi
         mv -T -- "$stage/$component" "$destination"
     fi
-    ln -sfn -- "${destination##*/}" "out/inputs/$component"
+    ln -sfn -- "../../${destination##*/}" "$inputs/$component"
 done
 
-read -r name archive_sha apk_sha url < <(jq -er '.webview | [.name,.archive_sha256,.apk_sha256,.url] | @tsv' locks/inputs.json)
+read -r name archive_sha apk_sha url < <(jq -er --arg abi "$abi" '.targets[$abi].webview | [.name,.archive_sha256,.apk_sha256,.url] | @tsv' locks/inputs.json)
 webview_archive=${AVD_WEBVIEW_ARCHIVE:-}
 if [[ -z $webview_archive ]]; then
     webview_archive="out/archives/$name"
@@ -89,4 +98,4 @@ if [[ ! -d $destination ]]; then
     mv -T -- "$stage/apks" "$destination"
 fi
 check_sha "$apk_sha" "$destination/SystemWebView64.apk"
-ln -sfn -- "${destination##*/}" out/inputs/webview
+ln -sfn -- "../../${destination##*/}" "$inputs/webview"
