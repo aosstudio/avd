@@ -1,0 +1,38 @@
+Restrict the AVD root request to adbd and init.
+
+Goldfish compiles the platform private policy for both user images.
+Assign service.adb.root a dedicated type so shell cannot bypass the
+request path by writing the generic shell property.
+
+--- a/private/adbd.te
++++ b/private/adbd.te
+@@ -82,6 +82,8 @@
+
+ # Set service.adb.*, sys.powerctl, and sys.usb.ffs.ready properties.
+ set_prop(adbd, shell_prop)
++set_prop(adbd, avd_adb_root_prop)
++neverallow { domain -init -adbd } avd_adb_root_prop:property_service set;
+ set_prop(adbd, powerctl_prop)
+ get_prop(adbd, ffs_config_prop)
+ set_prop(adbd, ffs_control_prop)
+--- a/private/property.te
++++ b/private/property.te
+@@ -6,6 +6,7 @@
+ system_internal_prop(apexd_payload_metadata_prop)
+ system_internal_prop(apexd_private_prop)
+ system_internal_prop(appsearch_vm_prop)
++system_internal_prop(avd_adb_root_prop)
+ system_internal_prop(bluetooth_lea_prop)
+ system_internal_prop(casefolding_status_prop)
+ system_internal_prop(casefolding_override_prop)
+--- a/private/property_contexts
++++ b/private/property_contexts
+@@ -50,7 +50,7 @@
+ persist.simpleperf.profile_app_uid              u:object_r:shell_prop:s0
+ persist.simpleperf.profile_app_expiration_time  u:object_r:shell_prop:s0
+ security.lower_kptr_restrict u:object_r:lower_kptr_restrict_prop:s0
+-service.adb.root        u:object_r:shell_prop:s0
++service.adb.root        u:object_r:avd_adb_root_prop:s0 exact bool
+ service.adb.tls.port    u:object_r:adbd_prop:s0
+ persist.adb.tradeinmode u:object_r:adbd_tradeinmode_prop:s0
+ persist.adb.test_tradeinmode u:object_r:adbd_tradeinmode_prop:s0

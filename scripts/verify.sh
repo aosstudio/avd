@@ -23,6 +23,14 @@ read -r kernel_path oat_arch < <(jq -er --arg abi "$abi" '
 ' locks/inputs.json)
 kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
 unzip -p "$archive" "$abi/kernel-ranchu" | cmp - "$kernel"
+if ! unzip -p "$archive" "$abi/build.prop" | grep -Fx 'ro.build.type=user' >/dev/null; then
+    printf 'AVD archive must use the user build variant.\n' >&2
+    exit 1
+fi
+if ! unzip -p "$archive" "$abi/source.properties" | grep -Ex 'Pkg\.Revision=([2-9]|[1-9][0-9]+)' >/dev/null; then
+    printf 'AVD archive must be revision 2 or later for rooted ADB.\n' >&2
+    exit 1
+fi
 
 fetch=(curl --disable --fail --silent --show-error --location --retry 4 --proto '=https' --proto-redir '=https')
 emulator_version=$(
@@ -147,7 +155,18 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r') == 37.0 ]]
 [[ $("${device[@]}" shell getprop ro.boot.veritymode | tr -d '\r') == enforcing ]]
 [[ $("${device[@]}" shell getprop ro.build.type | tr -d '\r') == user ]]
+[[ $("${device[@]}" shell getprop ro.debuggable | tr -d '\r') == 0 ]]
+[[ $("${device[@]}" shell getprop ro.adb.secure | tr -d '\r') == 1 ]]
 [[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
+[[ $(timeout 30s "${device[@]}" shell id -u | tr -d '\r') == 2000 ]]
+timeout 30s "${device[@]}" root >"$work/adb-root.log" 2>&1
+timeout 30s "${device[@]}" wait-for-device shell id -u |
+    tr -d '\r' | tee -a "$work/adb-root.log" | grep -Fx 0
+timeout 30s "${device[@]}" shell getenforce | tr -d '\r' | grep -Fx Enforcing
+timeout 30s "${device[@]}" unroot >"$work/adb-unroot.log" 2>&1
+timeout 30s "${device[@]}" wait-for-device shell id -u |
+    tr -d '\r' | tee -a "$work/adb-unroot.log" | grep -Fx 2000
+printf 'Verified adb root and adb unroot on a fresh AVD.\n'
 fdroid_path=/product/app/FDroid/FDroid.apk
 [[ $("${device[@]}" shell pm path org.fdroid.fdroid | tr -d '\r') == "package:$fdroid_path" ]]
 "${device[@]}" exec-out cat "$fdroid_path" |

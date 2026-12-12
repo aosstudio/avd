@@ -6,6 +6,8 @@ https://github.com/LineageOS/android_development/commit/d58dd3d4e85094881ec6f41a
 SDK image uses its own template and needs the major SDK level in the
 AndroidVersion.ApiLevel property.
 
+Revision 2 adds rooted ADB to the user image.
+
 --- a/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
 +++ b/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
 @@ -6,7 +6,11 @@
@@ -26,6 +28,7 @@ AndroidVersion.ApiLevel property.
 @@ -1,4 +1,4 @@
 -Pkg.Desc=LineageOS System Image API ${PLATFORM_VERSION} ${TARGET_CPU_ABI}
 +Pkg.Desc=LineageOS System Image API ${PLATFORM_SDK_VERSION} ${TARGET_CPU_ABI}
- Pkg.Revision=1
+-Pkg.Revision=1
++Pkg.Revision=2
  AndroidVersion.ApiLevel=${PLATFORM_SDK_VERSION}
  SystemImage.Abi=${TARGET_CPU_ABI}
