@@ -4,6 +4,7 @@ An authenticated ADB connection can request UID 0. Boot still starts with
 an unprivileged ADB shell. Leave adbd in its existing enforcing domain
 and use the same root request property for adb root and adb unroot.
 Restart adbd after the root reply is delivered, including on user builds.
+Keep the shell group so adbd can read authorized host keys in root mode.
 
 --- a/apex/adbd.rc
 +++ b/apex/adbd.rc
@@ -43,6 +44,17 @@ Restart adbd after the root reply is delivered, including on user builds.
 +    if (adb_root) {
          drop = false;
      }
+@@ -113,8 +103,9 @@
+     // AID_EXT_OBB_RW for writing to /sdcard/Android/obb (devices without sdcardfs)
+     // AID_READTRACEFS for reading tracefs entries
++    // AID_SHELL to read the authorized host keys in root mode
+     gid_t groups[] = {AID_ADB,          AID_LOG,          AID_INPUT,    AID_INET,
+                       AID_NET_BT,       AID_NET_BT_ADMIN, AID_SDCARD_R, AID_SDCARD_RW,
+                       AID_NET_BW_STATS, AID_READPROC,     AID_UHID,     AID_EXT_DATA_RW,
+-                      AID_EXT_OBB_RW,   AID_READTRACEFS};
++                      AID_EXT_OBB_RW,   AID_READTRACEFS,  AID_SHELL};
+     minijail_set_supplementary_gids(jail.get(), arraysize(groups), groups);
+
 --- a/daemon/restart_service.cpp
 +++ b/daemon/restart_service.cpp
 @@ -17,9 +17,4 @@
