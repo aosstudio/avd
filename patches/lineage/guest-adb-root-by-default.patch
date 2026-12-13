@@ -3,6 +3,7 @@ Allow rooted ADB on the emulator's user build.
 An authenticated ADB connection can request UID 0. Boot still starts with
 an unprivileged ADB shell. Leave adbd in its existing enforcing domain
 and use the same root request property for adb root and adb unroot.
+Restart adbd after the root reply is delivered, including on user builds.
 
 --- a/apex/adbd.rc
 +++ b/apex/adbd.rc
@@ -107,3 +108,14 @@ and use the same root request property for adb root and adb unroot.
 +    }
      WriteFdExactly(fd.get(), "restarting adbd as non root\n");
  }
+--- a/sockets.cpp
++++ b/sockets.cpp
+@@ -475,7 +475,6 @@
+ #if !ADB_HOST
+-    if ((name.starts_with("root:") && getuid() != 0 &&
+-         (ANDROID_DEBUGGABLE || __android_log_is_debuggable())) ||
++    if ((name.starts_with("root:") && getuid() != 0) ||
+         (name.starts_with("unroot:") && getuid() == 0) || name.starts_with("usb:") ||
+         name.starts_with("tcpip:")) {
+         D("LS(%d): enabling exit_on_close", s->id);
+         s->exit_on_close = 1;
