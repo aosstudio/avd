@@ -34,7 +34,11 @@ fi
 
 fetch=(curl --disable --fail --silent --show-error --location --retry 4 --proto '=https' --proto-redir '=https')
 emulator_version=$(
-    "${fetch[@]}" https://api.github.com/repos/aosstudio/emulator/releases/tags/latest |
+    if [[ -n ${AVD_EMULATOR_RELEASE_JSON:-} ]]; then
+        cat -- "$AVD_EMULATOR_RELEASE_JSON"
+    else
+        "${fetch[@]}" https://api.github.com/repos/aosstudio/emulator/releases/tags/latest
+    fi |
         jq -er --arg host "$host" '
             [.assets[] | select(.state == "uploaded") | .name
              | capture("^aosstudio-emulator-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-" + $host + "-linux-gnu\\.zip$")

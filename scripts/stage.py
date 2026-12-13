@@ -659,7 +659,15 @@ def verify_image(archive: Path) -> None:
             "AVD_KOTLIN_APK": str(samples / "kotlin-app-debug.apk"),
             "AVD_AAC_PROBE": str(samples / "aac-codec-probe.jar"),
         }
-        env.pop("GH_TOKEN", None)
+        if env.pop("GH_TOKEN", None):
+            emulator_release = Path(directory) / "emulator-release.json"
+            with emulator_release.open("wb") as metadata:
+                subprocess.run(
+                    ["gh", "api", "repos/aosstudio/emulator/releases/tags/latest"],
+                    stdout=metadata,
+                    check=True,
+                )
+            env["AVD_EMULATOR_RELEASE_JSON"] = str(emulator_release)
         subprocess.run(
             ["bash", "scripts/inputs.sh", "verify", "--offline"], env=env, check=True
         )
