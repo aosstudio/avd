@@ -59,17 +59,19 @@ The ZIP and input record are written under `out/local/`. The image uses Goldfish
 
 Set `AVD_VERIFY_GUI=1` and provide Xvfb and xdotool on `PATH` to exercise both keyboards on first boot. Verification attaches a host keyboard through the AVD hardware profile. The GUI check focuses a Jelly text field, waits for the on-screen keyboard and types into the emulator's X11 window with host key events.
 
+Revision 2 adds rooted ADB. Verification checks the packaged revision and build variant before starting the emulator. On a fresh boot it checks that ADB starts as UID 2000, `adb root` changes it to UID 0 and `adb unroot` returns it to UID 2000. The root session runs under enforcing SELinux, and the image keeps ADB authentication and the `user` build's non-debuggable setting.
+
 To also exercise the guest AAC codecs, compile [AacRoundTrip.java](../tests/AacRoundTrip.java) with the released JDK against the AOSStudio API 37 `android.jar` and use the released SDK's D8 with `--min-api 37` to package the classes as `aac-codec-probe.jar`. Set `AVD_AAC_PROBE` to that JAR for local verification. The guest MediaCodec round trip uses split PCM buffers and a partial final frame. It checks that real AAC output decodes to non-silent PCM at the requested rate and channel count.
 
 ## Run the split build
 
 Select **Build LineageOS AVD** in GitHub Actions and choose a branch. Ubuntu 26.04 hosts the fixed Debian 13 build and verification containers. The `plan` job enables extra disk swap on the host before starting a cold Soong graph build.
 
-Build jobs look for each stage output in the current branch's draft first. The plan job records eligible asset IDs and SHA-256 digests from the `main` draft for the duration of the run. Jobs can restore those assets on a branch miss and upload newly built outputs to the current branch. A branch with different locked framework inputs, patches or partition build configuration uses its own draft. An F-Droid lock change excludes `partition-product` and `image` from fallback and leaves the earlier stages eligible. When replacing a cached output, retire the corresponding assets from the current branch draft and exclude any incompatible `main` outputs before running the build.
+Build jobs look for each stage output in the current branch's draft first, then in the `main` draft. The plan job records the `main` asset IDs and SHA-256 digests for the duration of the run. Jobs upload newly built outputs to the current branch. If a change invalidates a cached output, remove the affected assets from the branch draft and the `main` draft before running the build.
 
 The `plan` job fetches the locked source and SDK history inputs through the shared downloader and fills `ghcr.io/aosstudio/avd-downloads` with verified third-party files eligible for caching. The shared cache is available to subsequent jobs. GitHub releases, source archives and raw files are fetched directly and checked against the locks. Gitiles archives with verified Git tree hashes can be repacked upstream without invalidating their content lock. Build jobs replay the source patches before compiling. To reproduce the checkout from materialized input files locally, run `PYTHONPATH=build-common/python python3 scripts/source_inputs.py <archive-directory> <new-source-directory>`.
 
-Qualify the Debian migration and the `user` variant on a fresh branch. Before rebuilding on a branch with an existing draft, retire the graph, stage and image assets from the previous environment or variant. Reuse the host support archive when its inputs are unchanged.
+Qualify a guest build variant change on a fresh branch. Before rebuilding on a branch with an existing draft, retire the graph, stage and image assets from the previous environment or variant. Reuse the host support archive when its inputs are unchanged.
 
 The `plan` job compiles host OpenSSL, Jar Jar, MiniDebugInfo and Soong's `pom2bp` from the locked checkout. It generates AndroidX imports from the cached publisher artifacts and POMs. The SDK handoff carries the released AOSStudio API 37.0 public and system stubs, source-built MediaProvider Extension 22 stubs, and API baselines derived from the pinned sources and release flags. Verification builds the Java, Kotlin and AAC samples using the cached SDK components.
 
