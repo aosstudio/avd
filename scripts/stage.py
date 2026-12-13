@@ -566,53 +566,9 @@ def cache_output(stage: str) -> str:
 def main_cache_assets(repo: str, branch: str) -> dict[str, Asset]:
     if branch == "main":
         return {}
-    baseline = "refs/remotes/origin/main"
-    upstream = subprocess.run(
-        [
-            "git",
-            "diff",
-            "--quiet",
-            baseline,
-            "HEAD",
-            "--",
-            "locks",
-            "patches",
-            "configs",
-            "ci",
-            "scripts/source_inputs.py",
-            "scripts/plan.py",
-            "scripts/input_cache.py",
-            "scripts/inputs.sh",
-            ":(glob)scripts/build-*.sh",
-            ":(exclude)locks/fdroid.json",
-        ],
-        check=False,
-    )
-    if upstream.returncode == 1:
-        print("Build inputs differ from main. Use only the branch draft.")
-        return {}
-    upstream.check_returncode()
     cache = ReleaseCache(repo, "main", project="AVD")
     release = cache.find()
-    if release is None:
-        return {}
-    assets = cache.assets(release)
-    product = subprocess.run(
-        ["git", "diff", "--quiet", baseline, "HEAD", "--", "locks/fdroid.json"],
-        check=False,
-    )
-    if product.returncode == 1:
-        names = (cache_output("partition-product"), cache_output("image"))
-        assets = {
-            name: asset
-            for name, asset in assets.items()
-            if not any(
-                name == changed or name.startswith(f"{changed}.") for changed in names
-            )
-        }
-    else:
-        product.check_returncode()
-    return assets
+    return cache.assets(release) if release is not None else {}
 
 
 def get_plan() -> Plan:
