@@ -1,0 +1,14 @@
+Include the upstream LineageOS SELinux policy in the Goldfish boards.
+
+The SDK phone advertises LineageOS services such as Profiles. The policy
+supplies their Binder service labels so that the system server can publish
+them and SystemUI can enumerate their tiles in the Quick Settings editor.
+
+--- a/board/BoardConfigCommon.mk
++++ b/board/BoardConfigCommon.mk
+@@ -91,3 +91,5 @@
++include device/lineage/sepolicy/common/sepolicy.mk
++
+ # Wifi.
+ BOARD_WLAN_DEVICE           := emulator
+ BOARD_HOSTAPD_DRIVER        := NL80211

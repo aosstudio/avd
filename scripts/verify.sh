@@ -269,30 +269,34 @@ page='data:text/html,%3Cmeta%20name%3Dviewport%20content%3Dwidth%3Ddevice-width%
 "${device[@]}" shell am start -W -n org.lineageos.jelly/.MainActivity -a android.intent.action.VIEW -d "$page" >"$work/jelly.log"
 
 check_text() {
-    local label=$1 output=$2
+    local label=$1 output=$2 attribute=${3:-text}
     for _ in {1..8}; do
         if "${device[@]}" shell uiautomator dump --compressed /data/local/tmp/aosstudio-avd-check.xml >"$work/ui.log" 2>&1 &&
             "${device[@]}" exec-out cat /data/local/tmp/aosstudio-avd-check.xml >"$output" &&
-            grep -Fq "text=\"$label\"" "$output"; then return; fi
+            grep -Fq "$attribute=\"$label\"" "$output"; then return; fi
         sleep 2
     done
     printf 'Text not visible in the guest: %s. See %s\n' "$label" "$output" >&2
     return 1
 }
-check_text 'AOSStudio WebView' "$work/jelly-window.xml"
-if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
-    read -r x y < <("$python" - "$work/jelly-window.xml" <<'PY'
+
+ui_node_center() {
+    "$python" - "$1" "$2" <<'PY'
 import re
 import sys
 from xml.etree import ElementTree
 
-fields = ElementTree.parse(sys.argv[1]).findall(".//node[@class='android.widget.EditText']")
-if len(fields) != 1:
-    raise SystemExit("Expected a single visible text field on the Jelly test page")
-left, top, right, bottom = map(int, re.findall(r"\d+", fields[0].attrib["bounds"]))
+nodes = ElementTree.parse(sys.argv[1]).findall(sys.argv[2])
+if len(nodes) != 1:
+    raise SystemExit(f"Expected one visible node matching {sys.argv[2]} in {sys.argv[1]}")
+left, top, right, bottom = map(int, re.findall(r"\d+", nodes[0].attrib["bounds"]))
 print((left + right) // 2, (top + bottom) // 2)
 PY
-)
+}
+
+check_text 'AOSStudio WebView' "$work/jelly-window.xml"
+if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
+    read -r x y < <(ui_node_center "$work/jelly-window.xml" ".//node[@class='android.widget.EditText']")
     "${device[@]}" shell input tap "$x" "$y"
     for _ in {1..20}; do
         "${device[@]}" shell dumpsys input_method >"$work/ime.log"
@@ -314,6 +318,21 @@ for sample in java kotlin; do
     "${device[@]}" shell am start -W -n "demo.${sample}app/.MainActivity" >"$work/$sample-start.log"
     check_text "Hello from $label" "$work/$sample-window.xml"
 done
+
+"${device[@]}" shell cmd statusbar expand-settings
+check_text 'Edit order of Quick Settings.' "$work/quick-settings.xml" content-desc
+read -r x y < <(ui_node_center "$work/quick-settings.xml" ".//node[@content-desc='Edit order of Quick Settings.']")
+systemui_pid=$("${device[@]}" shell pidof com.android.systemui | tr -d '\r')
+"${device[@]}" shell input tap "$x" "$y"
+if ! check_text 'Edit tiles' "$work/quick-settings-editor.xml" ||
+    [[ $("${device[@]}" shell pidof com.android.systemui | tr -d '\r') != "$systemui_pid" ]]; then
+    timeout 15s "${device[@]}" logcat -b crash -d >"$work/quick-settings-crash.log" 2>&1 || true
+    printf 'SystemUI failed to open the Quick Settings editor.\n' >&2
+    exit 1
+fi
+"${device[@]}" shell cmd statusbar collapse
+printf 'Verified the Quick Settings editor opens without restarting SystemUI.\n'
+
 "${device[@]}" logcat -d >"$work/logcat.log"
 stop_emulator
 mv -- "$work/emulator.log" "$work/emulator-first.log"

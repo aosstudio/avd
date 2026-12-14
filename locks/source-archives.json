@@ -16,6 +16,9 @@
   "device/generic/goldfish": {
     "sha256": "0169887c665115ce0893a17ea21aba702e1e94cf0efedfe0d4cb50bad802432f"
   },
+  "device/lineage/sepolicy": {
+    "sha256": "47c8212afd5c01eaee69651e6152a8554456119067c46cff2d3c1c4c21d0815a"
+  },
   "external/golang-protobuf": {
     "sha256": "0d388112a02e2ed877b2166f4f308aa371f062070d8bab35c670a962d529c834",
     "tree": "7491db0593370a208c0222ca1913cf9e7b0e97bf"
