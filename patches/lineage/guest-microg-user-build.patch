@@ -1,0 +1,20 @@
+Enable the existing microG signature check on the user AVD.
+
+MicrogUtils.isDebuggable is a dedicated JNI check used only by the
+microG signer verification. The package, certificate and requested
+signature checks remain in MicrogUtils.java. Changing only this native
+translation unit preserves Java boot classpath and dexpreopt outputs.
+
+https://github.com/lineageos4microg/docker-lineage-cicd/issues/681
+
+--- a/core/jni/com_android_internal_content_MicrogUtils.cpp
++++ b/core/jni/com_android_internal_content_MicrogUtils.cpp
+@@ -21,7 +21,4 @@
+ static jboolean isDebuggable(JNIEnv*, jclass) {
+-#ifdef ANDROID_DEBUGGABLE
++    // Allow the restricted microG signature check on the user AVD.
+     return true;
+-#else
+-    return false;
+-#endif
+ }

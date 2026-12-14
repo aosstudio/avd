@@ -153,3 +153,4 @@ jobs:
           notes: >-
             This image includes F-Droid ${{ steps.verify.outputs.fdroid_version }}
             (GPL-3.0-or-later). [Corresponding source](${{ steps.verify.outputs.fdroid_source }}).
+            It also includes [microG ${{ steps.verify.outputs.microg_version }}](${{ steps.verify.outputs.microg_source }}).

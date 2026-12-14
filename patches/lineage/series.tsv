@@ -43,3 +43,4 @@ art	guest-release-art-only.patch
 system/apex	guest-apexd-empty-erofs-root.patch
 packages/modules/IntentResolver	guest-intentresolver-r8-determinism.patch
 build/make	guest-emulator-stable-gpt-guids.patch
+frameworks/base	guest-microg-user-build.patch

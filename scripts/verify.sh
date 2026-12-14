@@ -27,8 +27,8 @@ if ! unzip -p "$archive" "$abi/build.prop" | grep -Fx 'ro.build.type=user' >/dev
     printf 'AVD archive must use the user build variant.\n' >&2
     exit 1
 fi
-if ! unzip -p "$archive" "$abi/source.properties" | grep -Ex 'Pkg\.Revision=([2-9]|[1-9][0-9]+)' >/dev/null; then
-    printf 'AVD archive must be revision 2 or later for rooted ADB.\n' >&2
+if ! unzip -p "$archive" "$abi/source.properties" | grep -Ex 'Pkg\.Revision=([3-9]|[1-9][0-9]+)' >/dev/null; then
+    printf 'AVD archive must be revision 3 or later for microG.\n' >&2
     exit 1
 fi
 
@@ -175,6 +175,18 @@ fdroid_path=/product/app/FDroid/FDroid.apk
 [[ $("${device[@]}" shell pm path org.fdroid.fdroid | tr -d '\r') == "package:$fdroid_path" ]]
 "${device[@]}" exec-out cat "$fdroid_path" |
     sha256sum --check <(printf '%s  -\n' "$(jq -er .apk.sha256 locks/fdroid.json)")
+microg_packages=(com.google.android.gms com.android.vending)
+microg_paths=(/product/priv-app/GmsCore/GmsCore.apk /product/app/MicroGCompanion/MicroGCompanion.apk)
+microg_roles=(services companion)
+for i in "${!microg_packages[@]}"; do
+    apk_path=${microg_paths[i]}
+    [[ $("${device[@]}" shell pm path "${microg_packages[i]}" | tr -d '\r') == "package:$apk_path" ]]
+    "${device[@]}" exec-out cat "$apk_path" |
+        sha256sum --check <(printf '%s  -\n' "$(jq -er --arg role "${microg_roles[i]}" '.[$role].sha256' locks/microg.json)")
+done
+"${device[@]}" shell test -s "/product/priv-app/GmsCore/lib/$oat_arch/libconscrypt_gmscore_jni.so"
+"${device[@]}" shell dumpsys package com.google.android.gms >"$work/microg-permissions.log"
+grep -Fq 'android.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST: granted=true' "$work/microg-permissions.log"
 "${device[@]}" shell 'test ! -e /apex/com.android.art/lib64/libartd.so &&
     test ! -e /system/apex/com.android.art.debug.apex &&
     test ! -e /system/apex/com.android.art.testing.apex'
@@ -186,7 +198,7 @@ grep -Eq '^[^ ]+ /data ext4 rw,' "$work/mounts.log"
 "${device[@]}" shell uname -r >"$work/kernel-release.log"
 "${device[@]}" shell cat /proc/modules >"$work/kernel-modules.log"
 "${device[@]}" shell pm list packages -a | tr -d '\r' >"$work/packages.log"
-if grep -Ex 'package:(com.android.vending|com.google.android.gms|org.microg.gms|com.google.android.gsf)' "$work/packages.log"; then exit 1; fi
+if grep -Ex 'package:(org.microg.gms|com.google.android.gsf)' "$work/packages.log"; then exit 1; fi
 
 check_boot_defaults() {
     local boot_name=$1
@@ -294,6 +306,13 @@ print((left + right) // 2, (top + bottom) // 2)
 PY
 }
 
+tap_text() {
+    local label=$1 output=$2 x y
+    check_text "$label" "$output"
+    read -r x y < <(ui_node_center "$output" ".//node[@text='$label']")
+    "${device[@]}" shell input tap "$x" "$y"
+}
+
 check_text 'AOSStudio WebView' "$work/jelly-window.xml"
 if [[ ${AVD_VERIFY_GUI:-} == 1 ]]; then
     read -r x y < <(ui_node_center "$work/jelly-window.xml" ".//node[@class='android.widget.EditText']")
@@ -333,10 +352,32 @@ fi
 "${device[@]}" shell cmd statusbar collapse
 printf 'Verified the Quick Settings editor opens without restarting SystemUI.\n'
 
+for app in "${microg_packages[@]}"; do
+    "${device[@]}" shell am start -W -a android.settings.APPLICATION_DETAILS_SETTINGS \
+        -d "package:$app" >"$work/$app-settings.log"
+    tap_text Disable "$work/$app-disable.xml"
+    tap_text 'Disable app' "$work/$app-confirm.xml"
+    check_text Enable "$work/$app-disabled.xml"
+done
+"${device[@]}" shell input keyevent KEYCODE_HOME
+
 "${device[@]}" logcat -d >"$work/logcat.log"
 stop_emulator
 mv -- "$work/emulator.log" "$work/emulator-first.log"
 start_emulator emulator.log
 boot "$first_boot" >"$work/boot-id"
 check_boot_defaults second-boot
+"${device[@]}" shell pm list packages -d | tr -d '\r' >"$work/disabled-packages.log"
+for app in "${microg_packages[@]}"; do
+    grep -Fxq "package:$app" "$work/disabled-packages.log"
+    "${device[@]}" shell am start -W -a android.settings.APPLICATION_DETAILS_SETTINGS \
+        -d "package:$app" >"$work/$app-restore.log"
+    tap_text Enable "$work/$app-enable.xml"
+    check_text Disable "$work/$app-enabled.xml"
+done
+"${device[@]}" shell pm list packages -e | tr -d '\r' >"$work/enabled-packages.log"
+for app in "${microg_packages[@]}"; do
+    grep -Fxq "package:$app" "$work/enabled-packages.log"
+done
+printf 'Verified microG defaults, upstream-signed APK bytes, and Settings disable/enable across a cold restart.\n'
 printf 'Verified SDK installation, first boot directly into Launcher3, cold restart, Wi-Fi, the WebView payload and rendering, and Java/Kotlin sample launches.\n'

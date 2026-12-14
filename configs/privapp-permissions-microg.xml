@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.google.android.gms">
+        <!-- Cloud Messaging uses this permission to allow the receiving app to connect during Doze. -->
+        <permission name="android.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST" />
+        <permission name="android.permission.INSTALL_LOCATION_PROVIDER" />
+        <permission name="android.permission.LOCATION_HARDWARE" />
+        <permission name="android.permission.UPDATE_APP_OPS_STATS" />
+        <deny-permission name="android.permission.DUMP" />
+        <deny-permission name="android.permission.INTERACT_ACROSS_USERS" />
+        <deny-permission name="android.permission.MANAGE_USB" />
+        <deny-permission name="android.permission.MODIFY_PHONE_STATE" />
+        <deny-permission name="android.permission.NETWORK_SCAN" />
+        <deny-permission name="android.permission.PROVIDE_DEFAULT_ENABLED_CREDENTIAL_SERVICE" />
+        <deny-permission name="android.permission.PROVIDE_REMOTE_CREDENTIALS" />
+        <deny-permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+        <deny-permission name="android.permission.UPDATE_DEVICE_STATS" />
+        <deny-permission name="android.permission.WATCH_APPOPS" />
+    </privapp-permissions>
+</permissions>
