@@ -7,6 +7,7 @@ SDK image uses its own template and needs the major SDK level in the
 AndroidVersion.ApiLevel property.
 
 Revision 2 adds rooted ADB to the user image.
+Revision 3 includes microG Services and Companion.
 
 --- a/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
 +++ b/device/generic/goldfish/build/tasks.workaround/emu_img_zip.mk
@@ -29,6 +30,6 @@ Revision 2 adds rooted ADB to the user image.
 -Pkg.Desc=LineageOS System Image API ${PLATFORM_VERSION} ${TARGET_CPU_ABI}
 +Pkg.Desc=LineageOS System Image API ${PLATFORM_SDK_VERSION} ${TARGET_CPU_ABI}
 -Pkg.Revision=1
-+Pkg.Revision=2
++Pkg.Revision=3
  AndroidVersion.ApiLevel=${PLATFORM_SDK_VERSION}
  SystemImage.Abi=${TARGET_CPU_ABI}

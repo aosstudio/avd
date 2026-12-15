@@ -12,9 +12,9 @@ from typing import cast
 from zipfile import ZipFile
 
 from build_common.release_cache import Asset, ReleaseCache
-from fdroid import LOCK as FDROID_LOCK
-from fdroid import fetch as fetch_fdroid
 from input_cache import Download, fetch_group
+from product_apps import FDROID, MICROG
+from product_apps import fetch as fetch_product_apps
 from plan import (
     BUILD,
     PRODUCT,
@@ -554,11 +554,11 @@ def register_guest_links(work: Path, paths: list[str]) -> None:
 
 
 def cache_output(stage: str) -> str:
-    version = FDROID_LOCK["version"]
+    apps = f"fdroid-{FDROID['version']}-microg-{MICROG['version']}"
     if stage == "image":
-        return f"fdroid-{version}-{IMAGE}"
+        return f"{apps}-{IMAGE}"
     if stage == "partition-product":
-        stage = f"partition-product-fdroid-{version}"
+        stage = f"{stage}-{apps}"
     suffix = "" if ABI == "x86_64" or stage == "plan-support" else f"-{ABI}"
     return f"{stage}{suffix}.tar.zst"
 
@@ -615,7 +615,7 @@ def build_job(
     plan = get_plan()
     info = plan["stages"][stage]
     if stage == "partition-product":
-        fetch_fdroid()
+        fetch_product_apps()
     env = build_environment("build")
     restore_support(PLAN)
     stage_workspace(PLAN, stage, WORK)
@@ -685,8 +685,10 @@ def verify(cache: ReleaseCache, release: int, fallback: dict[str, Asset]) -> Non
     cache.fetch(receipt, archive)
     verify_image(archive)
     output("image", str(archive.relative_to(ROOT)))
-    output("fdroid_version", FDROID_LOCK["version"])
-    output("fdroid_source", FDROID_LOCK["source_url"])
+    output("fdroid_version", FDROID["version"])
+    output("fdroid_source", FDROID["source_url"])
+    output("microg_version", MICROG["version"])
+    output("microg_source", MICROG["source_url"])
 
 
 def main() -> None:
@@ -732,7 +734,7 @@ def main() -> None:
                 check=True,
             )
         if args.stage == "build":
-            fetch_fdroid()
+            fetch_product_apps()
         env = build_environment("plan", graph_miss=True)
         subprocess.run(["bash", "scripts/build.sh", args.stage], env=env, check=True)
         return

@@ -120,15 +120,15 @@ sandbox=(bwrap --unshare-all --die-with-parent --new-session --clearenv
 ninja_command=("${sandbox[@]}"
     --setenv PATH "$jdk/bin:/mnt/source/prebuilts/build-tools/path/linux-x86:/usr/bin:/bin"
     "$ninja")
-stage_fdroid() {
+stage_product_apps() {
     "$@" "$product_file_list"
-    "${PYTHON:-python3}" scripts/fdroid.py stage "$work/soong-avd-probe/target/product/$device"
+    "${PYTHON:-python3}" scripts/product_apps.py stage "$work/soong-avd-probe/target/product/$device"
 }
 if [[ $mode == stage ]]; then
     [[ $# == 2 && -f $work/stage.ninja ]]
     stage_run=("${ninja_command[@]}" -f /mnt/work/stage.ninja -d nothreads -d keepdepfile -j"${BUILD_JOBS:-8}")
     if [[ $2 == partition-product ]]; then
-        stage_fdroid "${stage_run[@]}"
+        stage_product_apps "${stage_run[@]}"
     fi
     exec "${stage_run[@]}" aosstudio_stage
 fi
@@ -196,7 +196,7 @@ if [[ $mode == preflight ]]; then
     exit
 fi
 
-stage_fdroid "${run[@]}" -j"${BUILD_JOBS:-8}"
+stage_product_apps "${run[@]}" -j"${BUILD_JOBS:-8}"
 "${PYTHON:-python3}" scripts/measure.py --stage image-build --disk "$out" --min-free-gib 100 \
     --report "$out/build-disk.jsonl" -- "${run[@]}" -j"${BUILD_JOBS:-8}" emu_img_zip >"$out/build.log" 2>&1
 "${sandbox[@]}" /bin/cp -- "$artifact" "/mnt/artifacts/${archive##*/}.new"

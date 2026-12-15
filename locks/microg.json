@@ -1,0 +1,51 @@
+{
+  "version": "0.3.18.252432",
+  "source_url": "https://github.com/microg/GmsCore/tree/f686900c68aa84d1605b52304f6615f3593c6f50",
+  "services": {
+    "name": "com.google.android.gms-252432036.apk",
+    "url": "https://github.com/microg/GmsCore/releases/download/v0.3.18.252432/com.google.android.gms-252432036.apk",
+    "sha256": "1094fa60ace2367ac52bd08d1bd4f33fa8144ba930e355121b28234b8ebbf382"
+  },
+  "companion": {
+    "name": "com.android.vending-84022636.apk",
+    "url": "https://github.com/microg/GmsCore/releases/download/v0.3.18.252432/com.android.vending-84022636.apk",
+    "sha256": "3f1bde2f72bca746fbb53b61a32c2a85fcb026f886ee96d6fe9a05de9a6c6d5b"
+  },
+  "licenses": [
+    {
+      "name": "GmsCore-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/microg/GmsCore/f686900c68aa84d1605b52304f6615f3593c6f50/LICENSE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "name": "MapLibre-Native-LICENSE.md",
+      "url": "https://raw.githubusercontent.com/maplibre/maplibre-native/d5fae9910d985f86f39e5d9f97249d5511b6b76a/LICENSE.md",
+      "sha256": "554cff8b6f6d2e77629e8c6eab769844ab86adc610ca2d60401ba2e0dce3c229"
+    },
+    {
+      "name": "Mapbox-Open-Styles-LICENSE.md",
+      "url": "https://raw.githubusercontent.com/mapbox/mapbox-gl-styles/cdaa4c195b007a59129c812843be141c4d9a1978/LICENSE.md",
+      "sha256": "0f31d178eb67c5832ce4ef315e39f711fea9e535ae348b0d145fe71aa9fd3667"
+    },
+    {
+      "name": "microG-Map-Styles-NOTICE.md",
+      "url": "https://raw.githubusercontent.com/microg/GmsCore/f686900c68aa84d1605b52304f6615f3593c6f50/artwork/styles/README.md",
+      "sha256": "be6d7d742a88832b4e84cbc3fccc70bd69e10a9d4a51184be4c8ee7c7a02fabf"
+    },
+    {
+      "name": "OpenCV-4.11.0-LICENSE",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/31b0eeea0b44b370fd0712312df4214d4ae1b158/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "Conscrypt-GmsCore-2.5.2-LICENSE",
+      "url": "https://raw.githubusercontent.com/microg/conscrypt-gmscore/a0b6138cc7a62d31578bfb4abc3f6d482ba14b70/LICENSES/Apache-2.0.txt",
+      "sha256": "67ab84426c5e2f7a0d23dfce4b7a75ee1ab3e8c88176280aaa6d6df2078c22e8"
+    },
+    {
+      "name": "Chromium-102.0.5005.125-LICENSE",
+      "url": "https://raw.githubusercontent.com/chromium/chromium/102.0.5005.125/LICENSE",
+      "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+    }
+  ]
+}

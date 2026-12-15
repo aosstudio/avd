@@ -26,6 +26,18 @@ Run `make fetch` to check and unpack the AOSStudio JDK, guest kernel, host tools
 
 The `partition-product` job adds the official F-Droid APK from `locks/fdroid.json` to `/product/app/FDroid` before generating `product.img`. Both guest ABIs use that same signed APK and Android's standard install confirmation. The build preserves the APK bytes and installs the GPL license and corresponding source link in `/product/etc/licenses/F-Droid.txt`. The release notes also link to the corresponding source.
 
+The same stage adds the official microG Services and Companion APKs locked in `locks/microg.json`. It preserves their upstream signatures, extracts each guest ABI's native libraries beside GmsCore, and installs the source reference and license material in `/product/etc/licenses/microg`. Companion is a regular preinstalled app. Services is a privileged app with an allowlist for the location provider and Cloud Messaging's temporary Doze exemption. The `user` build keeps LineageOS's package name and signing certificate checks for microG.
+
+## Compare Play Services compatibility
+
+Download [OwnTracks 2.6.0 GMS](https://github.com/owntracks/android/releases/download/v2.6.0/owntracks-release-gms-420600069.apk) from the OwnTracks release. Its SHA-256 is `4ae93e0a53729231d5f8b578e0eefc0368c3511960d4e41722f2f28bb2d448da`. The F-Droid build uses the Android location APIs and serves as a control for basic location support. [OwnTracks build flavors](https://github.com/owntracks/android#build-flavours)
+
+1. Install the same GMS APK on a clean older AVD without Play Services and on the microG AVD. Use a fresh app installation so that the welcome screens appear on both.
+2. Open OwnTracks and advance through the welcome screens, granting precise location permission. Continue past **Set up a connection** without setting up a server. No Google account is needed. The old image should display **Google Play Services are not available**. The microG image should skip the Play Services screen and reach the final welcome page. OwnTracks decides whether to display the screen using `GoogleApiAvailability`. [OwnTracks Play Services check](https://github.com/owntracks/android/blob/v2.6.0/project/app/src/gms/java/org/owntracks/android/ui/welcome/fragments/PlayFragment.kt)
+3. After setup, select **Move** monitoring in OwnTracks. In the emulator's **Extended controls → Location**, send a new position to the running microG AVD. Check that the current position in OwnTracks changes to the injected location. Move mode requests a GPS fix regularly, and the GMS build routes that request through `FusedLocationProviderClient`. [OwnTracks Move mode](https://owntracks.org/booklet/features/location/#android) · [OwnTracks location client](https://github.com/owntracks/android/blob/v2.6.0/project/app/src/gms/java/org/owntracks/android/gms/location/GMSLocationProviderClient.kt)
+
+Use **Settings → Apps → See all apps** to disable or re-enable microG Services and microG Companion individually. The build verification checks that both remain disabled after a cold restart and can be enabled again.
+
 Set these variables for the prepared LineageOS build environment.
 
 | Variable | Value |
