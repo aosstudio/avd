@@ -152,6 +152,25 @@ boot() {
     printf 'Timed out waiting for LineageOS after %s seconds. See %s/emulator.log\n' "$boot_seconds" "$work" >&2
     return 1
 }
+
+adb_restart_as() {
+    local operation=$1 expected_uid=$2 log=$work/adb-$1.log response
+    for _ in {1..3}; do
+        if response=$(timeout 30s "${device[@]}" wait-for-device "$operation" 2>&1); then
+            printf '%s\n' "$response" >>"$log"
+            timeout 30s "${device[@]}" wait-for-device shell id -u |
+                tr -d '\r' | tee -a "$log" | grep -Fx "$expected_uid"
+            return
+        fi
+        printf '%s\n' "$response" >>"$log"
+        # adbd can close the transport while restarting immediately after boot or root.
+        [[ $response == "adb: unable to connect for $operation: closed" ]] || break
+        sleep 1
+    done
+    cat "$log" >&2
+    return 1
+}
+
 first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.product.cpu.abi | tr -d '\r') == "$abi" ]]
 [[ $("${device[@]}" shell getprop ro.lineage.build.version | tr -d '\r') == 24.0 ]]
@@ -163,13 +182,9 @@ first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.adb.secure | tr -d '\r') == 1 ]]
 [[ $("${device[@]}" shell getprop persist.sys.dalvik.vm.lib.2 | tr -d '\r') == libart.so ]]
 [[ $(timeout 30s "${device[@]}" shell id -u | tr -d '\r') == 2000 ]]
-timeout 30s "${device[@]}" root >"$work/adb-root.log" 2>&1
-timeout 30s "${device[@]}" wait-for-device shell id -u |
-    tr -d '\r' | tee -a "$work/adb-root.log" | grep -Fx 0
+adb_restart_as root 0
 timeout 30s "${device[@]}" shell getenforce | tr -d '\r' | grep -Fx Enforcing
-timeout 30s "${device[@]}" unroot >"$work/adb-unroot.log" 2>&1
-timeout 30s "${device[@]}" wait-for-device shell id -u |
-    tr -d '\r' | tee -a "$work/adb-unroot.log" | grep -Fx 2000
+adb_restart_as unroot 2000
 printf 'Verified adb root and adb unroot on a fresh AVD.\n'
 fdroid_path=/product/app/FDroid/FDroid.apk
 [[ $("${device[@]}" shell pm path org.fdroid.fdroid | tr -d '\r') == "package:$fdroid_path" ]]
@@ -362,9 +377,8 @@ done
 "${device[@]}" shell input keyevent KEYCODE_HOME
 
 "${device[@]}" logcat -d >"$work/logcat.log"
-stop_emulator
-mv -- "$work/emulator.log" "$work/emulator-first.log"
-start_emulator emulator.log
+# Android saves pending PackageManager state during an orderly shutdown.
+timeout 30s "${device[@]}" shell svc power reboot --no-wait >"$work/reboot.log" 2>&1
 boot "$first_boot" >"$work/boot-id"
 check_boot_defaults second-boot
 "${device[@]}" shell pm list packages -d | tr -d '\r' >"$work/disabled-packages.log"
