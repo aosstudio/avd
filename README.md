@@ -4,6 +4,9 @@ AOSStudio AVD builds LineageOS 24.0 system images for the Android emulator. The 
 
 [LICENSE](LICENSE) covers this repository’s build and packaging code. The system image and its components retain their upstream licenses.
 
+## Use with AOSStudio Emulator
+The system image can be used with a standalone emulator. See emulator's [doc](https://github.com/aosstudio/emulator/blob/main/README.md).
+
 ## Use with Android Studio
 
 Although built for [AOSStudio](https://github.com/aosstudio/studio), you can install the system image into an existing Android Studio SDK and use it with the Android Emulator.
