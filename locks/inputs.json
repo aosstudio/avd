@@ -14,7 +14,7 @@
       "guest-kernel": {
         "name": "aosstudio-guest-kernel-6.12.96-x86_64.tar.gz",
         "sha256": "ef6bf6249875941785cbf8a51503849c6c679bc1b1998f0347a6e5b722137879",
-        "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
+        "url": "https://github.com/aosstudio/guest-kernel/releases/download/v6.12.96-1/aosstudio-guest-kernel-6.12.96-x86_64.tar.gz"
       },
       "webview": {
         "name": "aosstudio-webview-x86_64.tar.zst",
@@ -31,7 +31,7 @@
       "guest-kernel": {
         "name": "aosstudio-guest-kernel-6.12.96-arm64.tar.gz",
         "sha256": "3c8be6750122a0c6a3022fa9d5240a9cdf261476b6d9abf502ab995ac50ea141",
-        "url": "https://github.com/aosstudio/guest-kernel/releases/download/latest/aosstudio-guest-kernel-6.12.96-arm64.tar.gz"
+        "url": "https://github.com/aosstudio/guest-kernel/releases/download/v6.12.96-1/aosstudio-guest-kernel-6.12.96-arm64.tar.gz"
       },
       "webview": {
         "name": "aosstudio-webview-arm64-v8a.tar.zst",
@@ -45,27 +45,27 @@
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
       "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333",
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
-      "sha256": "d3762c8e44f486ab97e68979a681506edb9ef4945b56d7a01b7ef8be8661fb8b",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip"
+      "sha256": "4d0a512bbd6369766bf1236e477aa185c7a1bbc08dca588ecb1594b808120c62",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-1/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip"
     },
     "cmdline-tools": {
       "name": "aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip",
       "sha256": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
-      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip"
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/v24.0-1/aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip"
     },
     "aosp-host-tools": {
       "name": "aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-x86_64-linux-gnu.tar.gz",
       "sha256": "439743568c9a0a5d2853c038f7a58fc57e5cb955734e8fc9da5be81b0ea7ebdf",
-      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-x86_64-linux-gnu.tar.gz"
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/v17.0.0_r1-1/aosstudio-aosp-host-tools-bootstrap-17.0.0_r1-x86_64-linux-gnu.tar.gz"
     },
     "aosp-host-tools-java": {
       "name": "aosstudio-aosp-host-tools-java-17.0.0_r1.tar.gz",
       "sha256": "175957c2c9f6a25f04cebb09cf7d6cc7df52a2a0044bc52b8e73edd99850daaa",
-      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/latest/aosstudio-aosp-host-tools-java-17.0.0_r1.tar.gz"
+      "url": "https://github.com/aosstudio/aosp-host-tools/releases/download/v17.0.0_r1-1/aosstudio-aosp-host-tools-java-17.0.0_r1.tar.gz"
     },
     "go": {
       "name": "go1.25.4.linux-amd64.tar.gz",
@@ -74,13 +74,13 @@
     },
     "sdk-platform": {
       "name": "aosstudio-sdk-platform-37.0.zip",
-      "sha256": "0b3aa3cb26c1837432cda4fbdde4ce0ab785f95c358cb6eec8dafd0c16dbc554",
-      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-37.0.zip"
+      "sha256": "b60e928a09126c9ebe9b3937c3e40a3b5b4d5f20d1d8cdef3e15bee8a58925a7",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/v37.0-1/aosstudio-sdk-platform-37.0.zip"
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
       "sha256": "4d3083812cb4ef3ad87fc28e2c4d3fd2ee0dff3dcaf59faf3e2cc67050a7633a",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip"
+      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-1/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip"
     },
     "kotlin-compiler": {
       "name": "kotlin-compiler-2.2.0.zip",
@@ -97,22 +97,22 @@
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
       "sha256": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674",
-      "url": "https://github.com/aosstudio/jdk/releases/download/latest/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip",
-      "sha256": "9fedecbceb82082ef6baa7417b5b8f93f6496cac83ddc743a73d5f9c80190509",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip"
+      "sha256": "27530522f43f4361d1ac8e6467cac05eb4fb1c45c6a17c9be36fe22e4bacfdd0",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-1/aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip"
     },
     "cmdline-tools": {
       "name": "aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip",
       "sha256": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
-      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip"
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/v24.0-1/aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip"
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip",
       "sha256": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip"
+      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-1/aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip"
     }
   },
   "github_cli": {
@@ -710,8 +710,8 @@
     },
     {
       "name": "aosstudio-system-stubs-37.0.jar",
-      "sha256": "d20ed1513bd483768476624502b0c13ef298afedb72bf672ea8ae5c01385cbf6",
-      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-system-stubs-37.0.jar"
+      "sha256": "22b47f8c1f21ab36048aa6c7377f31471ab6cbb9357e88115a47e84f3b48e56f",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/v37.0-1/aosstudio-system-stubs-37.0.jar"
     }
   ],
   "libxaac": {

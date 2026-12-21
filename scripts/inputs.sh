@@ -35,9 +35,9 @@ for component in "${components[@]}"; do
         else .releases[$component] end | [.name,.sha256,.url] | @tsv
     ' locks/inputs.json)
     archive="out/archives/$name"
-    if ! [[ -f $archive ]]; then
+    if [[ ! -f $archive ]] || ! check_sha "$digest" "$archive"; then
         if [[ $offline == --offline ]]; then
-            printf 'Missing cached input %s\n' "$archive" >&2
+            printf 'Missing or invalid cached input %s\n' "$archive" >&2
             exit 1
         elif [[ -n ${AVD_RELEASE_CACHE:-} ]]; then
             cp -- "$AVD_RELEASE_CACHE/$component/$name" "$stage/$name"
@@ -47,7 +47,6 @@ for component in "${components[@]}"; do
         check_sha "$digest" "$stage/$name"
         mv -- "$stage/$name" "$archive"
     fi
-    check_sha "$digest" "$archive"
     destination="out/inputs/$component-$digest"
     if [[ ! -d $destination ]]; then
         mkdir -- "$stage/$component"
