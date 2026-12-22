@@ -1,5 +1,6 @@
 {
   "lineage": {
+    "version": "24.0",
     "manifest_url": "https://github.com/LineageOS/android.git",
     "commit": "913c6baa35ffa32be9ae33368cac69dbec6ead4b",
     "manifest_sha256": "cd2c4cc846dd4c10fad592576738ad425734c4bcc98fa2c435b38a47e05c6dcb",
@@ -18,9 +19,9 @@
       },
       "webview": {
         "name": "aosstudio-webview-x86_64.tar.zst",
-        "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-x86_64.tar.zst",
-        "archive_sha256": "8906ae7a0ab09f395ff557bebad1e10fa9c65e319cd9310afd64254524444a02",
-        "apk_sha256": "ade0ecf87bda80a9705024908a4d02db7c016398697837f0d1795db11a0a51b5"
+        "url": "https://github.com/aosstudio/webview/releases/download/v156.0.8078.93-1/aosstudio-webview-x86_64.tar.zst",
+        "archive_sha256": "87df2937c9f2603b5a140f4c146c2567fe96c7210ab175ff94fd12f87172bf3d",
+        "apk_sha256": "74227941fcc15f8fd1e0ad0210600ea879facac23c2eeb8fcba511f98159682a"
       }
     },
     "arm64-v8a": {
@@ -35,9 +36,9 @@
       },
       "webview": {
         "name": "aosstudio-webview-arm64-v8a.tar.zst",
-        "url": "https://github.com/aosstudio/webview/releases/download/latest/aosstudio-webview-arm64-v8a.tar.zst",
-        "archive_sha256": "43d8b05ba99ef4012b4a476831313dbb5677bad0676e43e6a23de7a9b458e749",
-        "apk_sha256": "c56e98d62067c723d6d455519652b5cb078c68349e9ee554a929a2801911abc4"
+        "url": "https://github.com/aosstudio/webview/releases/download/v156.0.8078.93-1/aosstudio-webview-arm64-v8a.tar.zst",
+        "archive_sha256": "7ff1969baffa438f013a78a086d97c6c97e607cf38ef4053746453fdd9ab064b",
+        "apk_sha256": "67d85d7a8c9cfba0ac358075151151fcb972f843933e89022b3439e6a0412ec0"
       }
     }
   },

@@ -76,11 +76,13 @@ done
 
 read -r name archive_sha apk_sha url < <(jq -er --arg abi "$abi" '.targets[$abi].webview | [.name,.archive_sha256,.apk_sha256,.url] | @tsv' locks/inputs.json)
 webview_archive=${AVD_WEBVIEW_ARCHIVE:-}
-if [[ -z $webview_archive ]]; then
+if [[ -n $webview_archive ]]; then
+    check_sha "$archive_sha" "$webview_archive"
+else
     webview_archive="out/archives/$name"
-    if [[ ! -f $webview_archive ]]; then
+    if [[ ! -f $webview_archive ]] || ! check_sha "$archive_sha" "$webview_archive"; then
         if [[ $offline == --offline ]]; then
-            printf 'Missing cached input %s\n' "$webview_archive" >&2
+            printf 'Missing or invalid cached input %s\n' "$webview_archive" >&2
             exit 1
         fi
         curl --disable --fail --location --retry 4 --proto '=https' --proto-redir '=https' "$url" --output "$stage/$name"
@@ -88,7 +90,6 @@ if [[ -z $webview_archive ]]; then
         mv -- "$stage/$name" "$webview_archive"
     fi
 fi
-check_sha "$archive_sha" "$webview_archive"
 destination="out/inputs/webview-$apk_sha"
 if [[ ! -d $destination ]]; then
     tar --zstd -xf "$webview_archive" -C "$stage" apks/SystemWebView64.apk apks/NOTICE apks/SystemWebView64.spdx.json
