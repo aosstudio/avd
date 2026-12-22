@@ -132,3 +132,9 @@ The Plan job restores the ABI-specific graph and shared `plan-support.tar.zst` i
 ### Publish a nightly build
 
 Run **Build LineageOS AVD** on `main` with the guest ABI to publish. The image job uploads every newly built ZIP to the branch draft before verification. After the boot and runtime checks pass, the workflow replaces that ABI's ZIP on the `latest` Nightly release. The other ABI keeps its current asset.
+
+### Publish a versioned release
+
+After changing the WebView lock, invalidate the affected framework stages and their downstream outputs for both guests before running **Build LineageOS AVD**. Clearing only the final ZIPs can leave the old APK in the product partition. Wait until both guests pass the on-device WebView payload check and update Nightly.
+
+Run **Release** on `main` with a positive `build_revision` starting at `1`. The workflow checks both Nightly ZIPs against the guest ABIs, Android package metadata and pinned LineageOS commit. Both images must have the same SDK package revision. The release tag uses the LineageOS version and the independent AOSStudio build revision, for example `v24.0-1`. Publication copies the verified ZIPs without rebuilding them.

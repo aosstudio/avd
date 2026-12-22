@@ -23,5 +23,5 @@ if ABI not in LOCK["targets"]:
     raise ValueError(f"Unsupported AVD ABI: {ABI}")
 TARGET: Target = LOCK["targets"][ABI]
 INPUTS = ROOT / "out" / "inputs" / ABI / HOST_ARCH
-IMAGE = f"aosstudio-lineageos-24.0-api-37-{ABI}.zip"
+IMAGE = f"aosstudio-lineageos-{LOCK['lineage']['version']}-api-37-{ABI}.zip"
 PLAN_ARCHIVE = f"plan-{ABI}.tar.zst"

@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_revision:
+        description: AOSStudio build revision for the locked LineageOS version
+        required: true
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    concurrency:
+      group: avd-verify-nightly
+    steps:
+      - name: Validate release revision
+        env:
+          BUILD_REVISION: ${{ inputs.build_revision }}
+        run: '[[ "$BUILD_REVISION" =~ ^[1-9][0-9]*$ ]]'
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the Nightly system images
+        id: images
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er '.lineage.version' locks/inputs.json)
+          commit=$(jq -er '.lineage.commit[:12]' locks/inputs.json)
+          abis=$(jq -er '.targets | keys[]' locks/inputs.json)
+          assets=()
+          revision=
+          for abi in $abis; do
+            export AVD_ABI="$abi"
+            name=$(PYTHONPATH=scripts python3 -c 'from target import IMAGE; print(IMAGE)')
+            gh release download latest --pattern "$name" --dir "$RUNNER_TEMP"
+            archive="$RUNNER_TEMP/$name"
+            unzip -tq "$archive"
+            python3 scripts/system_image.py "$archive" --out "$RUNNER_TEMP/$abi"
+            current=$(jq -er '.revision' "$RUNNER_TEMP/$abi/manifest.json")
+            [[ $current -ge 3 && $current == "${revision:-$current}" ]]
+            revision=$current
+            unzip -p "$archive" "$abi/build.prop" > "$RUNNER_TEMP/$abi/build.prop"
+            grep -Fx "ro.build.version.incremental=aosstudio.$commit" "$RUNNER_TEMP/$abi/build.prop"
+            grep -Fx "ro.product.cpu.abi=$abi" "$RUNNER_TEMP/$abi/build.prop"
+            grep -Fx 'ro.build.type=user' "$RUNNER_TEMP/$abi/build.prop"
+            assets+=("$name")
+          done
+          printf '%s\n' 'assets<<EOF' "${assets[@]}" EOF >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          for app in fdroid microg; do
+            jq -er --arg app "$app" '"\($app)_version=\(.version)\n\($app)_source=\(.source_url)"' "locks/$app.json" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Publish versioned release
+        uses: aosstudio/build-common/actions/publish-versioned@d0fc4e88eeca2369bfb763ca95436d5e2121fc2c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          version: ${{ steps.images.outputs.version }}
+          build_revision: ${{ inputs.build_revision }}
+          assets: ${{ steps.images.outputs.assets }}
+          notes: >-
+            This image includes F-Droid ${{ steps.images.outputs.fdroid_version }}
+            (GPL-3.0-or-later). [Corresponding source](${{ steps.images.outputs.fdroid_source }}).
+            It also includes [microG ${{ steps.images.outputs.microg_version }}](${{ steps.images.outputs.microg_source }}).

@@ -20,6 +20,7 @@ host_path=$(realpath -e -- "${AVD_HOST_PATH:?Set AVD_HOST_PATH to the AOSP host 
 go=$(realpath -e -- "${AVD_GO:?Set AVD_GO to the Go toolchain directory}")
 history=$(realpath -e -- "${AVD_SDK_HISTORY:?Set AVD_SDK_HISTORY to the source-built framework API history}")
 lock=$root/locks/inputs.json
+lineage_version=$(jq -er .lineage.version "$lock")
 manifest=$root/locks/lineage-24.0.xml
 build=/mnt/work/soong-avd-probe
 read -r lunch device kernel_path android_arch webview_sha < <(jq -er --arg abi "$abi" '
@@ -29,7 +30,7 @@ IFS=- read -r product target_release variant <<< "$lunch"
 ninja=/mnt/source/prebuilts/build-tools/linux-x86/bin/ninja
 jdk=/mnt/source/prebuilts/jdk/jdk21/linux-x86
 artifact=$build/target/product/$device/sdk-repo-linux-system-images.zip
-archive=$out/local/aosstudio-lineageos-24.0-api-37-$abi.zip
+archive=$out/local/aosstudio-lineageos-$lineage_version-api-37-$abi.zip
 kernel=$inputs/guest-kernel/prebuilts/qemu-kernel/$kernel_path
 kernel_mount=/mnt/source/prebuilts/qemu-kernel/${kernel_path%/*}
 installed_kernel=$build/target/product/$device/kernel-ranchu

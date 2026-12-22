@@ -11,7 +11,8 @@ case "$abi:$host" in
 esac
 inputs=$root/out/inputs/$abi/$host
 package="system-images;android-37;lineage;$abi"
-archive=$(realpath -e -- "${AVD_ARCHIVE:-out/local/aosstudio-lineageos-24.0-api-37-$abi.zip}")
+lineage_version=$(jq -er .lineage.version locks/inputs.json)
+archive=$(realpath -e -- "${AVD_ARCHIVE:-out/local/aosstudio-lineageos-$lineage_version-api-37-$abi.zip}")
 java_apk=$(realpath -e -- "${AVD_JAVA_APK:?Set AVD_JAVA_APK to the SDK Java sample APK}")
 kotlin_apk=$(realpath -e -- "${AVD_KOTLIN_APK:?Set AVD_KOTLIN_APK to the SDK Kotlin sample APK}")
 python=${PYTHON:-python3}
@@ -173,7 +174,7 @@ adb_restart_as() {
 
 first_boot=$(boot)
 [[ $("${device[@]}" shell getprop ro.product.cpu.abi | tr -d '\r') == "$abi" ]]
-[[ $("${device[@]}" shell getprop ro.lineage.build.version | tr -d '\r') == 24.0 ]]
+[[ $("${device[@]}" shell getprop ro.lineage.build.version | tr -d '\r') == "$lineage_version" ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r') == 37 ]]
 [[ $("${device[@]}" shell getprop ro.build.version.sdk_full | tr -d '\r') == 37.0 ]]
 [[ $("${device[@]}" shell getprop ro.boot.veritymode | tr -d '\r') == enforcing ]]
