@@ -1,0 +1,59 @@
+name: Publish catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    concurrency:
+      group: avd-verify-nightly
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Generate indexes from tagged releases
+        shell: bash
+        run: |
+          export PYTHONPATH="$PWD/build-common/python"
+          mkdir -p out/xml
+          make catalog-releases
+          for abi in x86_64 arm64-v8a; do
+            AVD_ABI="$abi" python scripts/system_image.py --releases out/catalog-releases.jsonl --out "out/$abi"
+            cp "out/$abi/sys-img2-5-$abi.xml" out/xml/
+          done
+          test "$(jq -r .revision out/{x86_64,arm64-v8a}/manifest.json | sort -u | wc -l)" -eq 1
+
+      - name: Update only changed XML assets
+        shell: bash
+        run: |
+          cd out/xml || exit
+          assets() {
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" --jq '.assets[] | select(.state == "uploaded") | [.digest, .name] | @tsv'
+          }
+          assets > ../before.tsv
+          for file in *.xml; do
+            test -s "$file"
+            printf 'sha256:%s\t%s\n' "$(sha256sum "$file" | cut -d' ' -f1)" "$file"
+          done > ../expected.tsv
+          while IFS=$'\t' read -r digest file; do
+            if ! grep -Fxq "$digest"$'\t'"$file" ../before.tsv; then
+              gh release upload latest "$file" --clobber
+            fi
+          done < ../expected.tsv
+          assets > ../after.tsv
+          diff -u <(sort ../expected.tsv) <(grep -Fx -f ../expected.tsv ../after.tsv | sort)

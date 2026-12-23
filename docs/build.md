@@ -138,3 +138,9 @@ Run **Build LineageOS AVD** on `main` with the guest ABI to publish. The image j
 After changing the WebView lock, invalidate the affected framework stages and their downstream outputs for both guests before running **Build LineageOS AVD**. Clearing only the final ZIPs can leave the old APK in the product partition. Wait until both guests pass the on-device WebView payload check and update Nightly.
 
 Run **Release** on `main` with a positive `build_revision` starting at `1`. The workflow checks both Nightly ZIPs against the guest ABIs, Android package metadata and pinned LineageOS commit. Both images must have the same SDK package revision. The release tag uses the LineageOS version and the independent AOSStudio build revision, for example `v24.0-1`. Publication copies the verified ZIPs without rebuilding them.
+
+### Generate system image catalogs
+
+After publishing both images, run `make catalog AVD_ABI=x86_64` and `make catalog AVD_ABI=arm64-v8a` with an authenticated GitHub CLI. Use `FEED` to choose a fresh output directory instead of `out/catalog-<abi>`. Each command verifies the image for the highest public build revision of the locked LineageOS version and writes `sys-img2-5-<abi>.xml` with a versioned ZIP URL. The SDK catalogs expect both XML files on the AVD repository's `latest` release.
+
+Run **Publish catalog** on `main` after **Release** succeeds. It checks both images from one release listing and requires matching SDK revisions before updating either XML asset on the existing `latest` release. It leaves the tag, release notes and ZIPs in place. Uploads are separate, so rerun the workflow after an interruption. It skips matching SHA-256 digests and checks both digests after uploading.

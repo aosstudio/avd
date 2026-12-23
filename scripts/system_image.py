@@ -11,7 +11,7 @@ from typing import TypedDict
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
-from target import ABI, HOST_ARCH
+from target import ABI, HOST_ARCH, IMAGE, LOCK
 
 
 API = "37"
@@ -110,7 +110,7 @@ def archive_digest(source: BufferedReader) -> tuple[int, str]:
     return size, hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def package_xml(record: ImageRecord) -> bytes:
+def package_xml(record: ImageRecord, url: str | None = None) -> bytes:
     ET.register_namespace("sys-img", SYS_IMG)
     ET.register_namespace("xsi", XSI)
     root = ET.Element(f"{{{SYS_IMG}}}sdk-sys-img")
@@ -133,7 +133,7 @@ def package_xml(record: ImageRecord) -> bytes:
     complete = ET.SubElement(ET.SubElement(archives, "archive"), "complete")
     ET.SubElement(complete, "size").text = str(record["size"])
     ET.SubElement(complete, "checksum", type="sha-256").text = record["sha256"]
-    ET.SubElement(complete, "url").text = record["archive"]
+    ET.SubElement(complete, "url").text = url or record["archive"]
     ET.indent(root)
     buffer = BytesIO()
     ET.ElementTree(root).write(buffer, encoding="utf-8", xml_declaration=True)
@@ -191,13 +191,54 @@ def emulator_index(archive: Path, destination: Path) -> None:
     )
 
 
+def released_image(releases: Path) -> tuple[Path, str]:
+    from build_common.fetch import fetch_verified
+
+    prefix = f"v{LOCK['lineage']['version']}-"
+    candidates = {}
+    for line in releases.read_bytes().splitlines():
+        item = json.loads(line)
+        tag = item["tag_name"]
+        if item["draft"] or item["prerelease"] or not tag.startswith(prefix):
+            continue
+        revision = tag[len(prefix) :]
+        if re.fullmatch(r"[1-9][0-9]*", revision):
+            candidates[int(revision)] = item
+    if not candidates:
+        raise ValueError(f"No published release for {IMAGE}")
+    release = candidates[max(candidates)]
+    tag = release["tag_name"]
+    assets = [a for a in release["assets"] if a["name"] == IMAGE]
+    if len(assets) != 1:
+        raise ValueError(f"Expected one {IMAGE} in {tag}")
+    asset = assets[0]
+    url = f"https://github.com/aosstudio/avd/releases/download/{tag}/{IMAGE}"
+    digest = asset.get("digest") or ""
+    if (
+        asset["browser_download_url"] != url
+        or asset["state"] != "uploaded"
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+    ):
+        raise ValueError(f"Invalid release asset: {IMAGE}")
+    archive = releases.parent / "catalog-inputs" / IMAGE
+    fetch_verified(archive, url, digest[7:])
+    if archive.stat().st_size != asset["size"]:
+        raise ValueError(f"Incorrect archive size: {IMAGE}")
+    return archive, url
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Index a LineageOS AVD ZIP.")
-    parser.add_argument("archive", type=Path)
+    source_group = parser.add_mutually_exclusive_group(required=True)
+    source_group.add_argument("archive", type=Path, nargs="?")
+    source_group.add_argument("--releases", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--emulator", type=Path)
     args = parser.parse_args()
     try:
+        url = None
+        if args.releases:
+            args.archive, url = released_image(args.releases)
         name = args.archive.name
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip", name):
             raise ValueError(f"Invalid archive asset name: {name!r}")
@@ -226,8 +267,11 @@ def main() -> int:
             (stage / "manifest.json").write_text(
                 json.dumps(record, indent=2) + "\n", encoding="utf-8"
             )
-            (stage / SYSTEM_IMAGE_INDEX).write_bytes(package_xml(record))
-            (stage / "addons_list-7.xml").write_bytes(addons_xml())
+            if url:
+                (stage / f"sys-img2-5-{ABI}.xml").write_bytes(package_xml(record, url))
+            else:
+                (stage / SYSTEM_IMAGE_INDEX).write_bytes(package_xml(record))
+                (stage / "addons_list-7.xml").write_bytes(addons_xml())
             if args.emulator is not None:
                 emulator_index(args.emulator, stage / "repository2-4.xml")
             stage.rename(output)

@@ -6,7 +6,7 @@ export PYTHON BUILD_JOBS AVD_ABI
 export PYTHONPATH := $(BUILD_COMMON_PYTHON)$(if $(PYTHONPATH),:$(PYTHONPATH))
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check fetch preflight build verify
+.PHONY: check fetch preflight build verify catalog catalog-releases
 
 check: check-scripts
 	shellcheck ci/*.sh
@@ -32,3 +32,9 @@ build:
 
 verify:
 	flock out/build.lock bash scripts/verify.sh
+
+catalog-releases: | out
+	gh api --paginate --jq '.[] | @json' 'repos/aosstudio/avd/releases?per_page=100' > out/catalog-releases.jsonl
+
+catalog: catalog-releases
+	$(PYTHON) scripts/system_image.py --releases out/catalog-releases.jsonl --out "$(or $(FEED),out/catalog-$(AVD_ABI))"
