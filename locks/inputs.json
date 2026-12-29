@@ -45,13 +45,13 @@
   "releases": {
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
-      "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333",
-      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
+      "sha256": "205086b46005ac89fd2d815594507295a30462d88debb4f2ce3a292b6e843a8b",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz"
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
-      "sha256": "4d0a512bbd6369766bf1236e477aa185c7a1bbc08dca588ecb1594b808120c62",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-1/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip"
+      "sha256": "8191d37333b0dca73c03fb17330cd821bbac8cd91ae69b831b9c446e13e55d39",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-2/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip"
     },
     "cmdline-tools": {
       "name": "aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip",
@@ -80,8 +80,8 @@
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
-      "sha256": "4d3083812cb4ef3ad87fc28e2c4d3fd2ee0dff3dcaf59faf3e2cc67050a7633a",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-1/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip"
+      "sha256": "090fb3f50baeefcc0b3b2d88216c65bc669533d18c027b4015fdcbd23675308e",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-2/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip"
     },
     "kotlin-compiler": {
       "name": "kotlin-compiler-2.2.0.zip",
@@ -97,13 +97,13 @@
   "arm64_verify_releases": {
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz",
-      "sha256": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674",
-      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
+      "sha256": "c9d040b3f2b552012cf581662193ff1c58bf931f9a519dae58bcb68a938a81e6",
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-aarch64-linux-gnu.tar.gz"
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip",
-      "sha256": "27530522f43f4361d1ac8e6467cac05eb4fb1c45c6a17c9be36fe22e4bacfdd0",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-1/aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip"
+      "sha256": "67521c3b1ea4e08c520e00b5f5db087aac7a5a1ce58852634857905ac5fb8f36",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-2/aosstudio-platform-tools-37.0.0-aarch64-linux-gnu.zip"
     },
     "cmdline-tools": {
       "name": "aosstudio-cmdline-tools-24.0-aarch64-linux-gnu.zip",
@@ -112,8 +112,8 @@
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip",
-      "sha256": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-1/aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip"
+      "sha256": "874469a4e0b6f5f88eb236edc8c2b7e7cfa59b88917825c72a33e08905579396",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-2/aosstudio-build-tools-36.0.0-aarch64-linux-gnu.zip"
     }
   },
   "github_cli": {
